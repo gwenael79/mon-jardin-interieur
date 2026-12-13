@@ -40,6 +40,8 @@ const universKey = (userId) => `mji_univers_choisi_${userId}`
 function universDejaChoisi(userId) { try { return localStorage.getItem(universKey(userId)) === '1' } catch { return true } }
 function marquerUniversChoisi(userId) { try { localStorage.setItem(universKey(userId), '1') } catch {} }
 
+import { ACCES_LIBRE } from './core/acces'
+
 const ADMIN_IDS = ['aca666ad-c7f9-4a33-81bd-8ea2bd89b0e7']
 
 const FLOWER_NAMES = [
@@ -207,7 +209,7 @@ export default function App() {
         const { data: userData } = await supabase
           .from('users').select('onboarding_completed, plan, week_one_completed').eq('id', user.id).maybeSingle()
         const nowPremium = userData?.plan === 'premium' || userData?.plan === 'fondateur_graine'
-        setIsPremium(nowPremium)
+        setIsPremium(ACCES_LIBRE || nowPremium)
         if (!userData?.onboarding_completed) {
           setScreen('onboarding')
         } else if (completedDays.length < 7 && !userData?.week_one_completed) {
@@ -266,7 +268,7 @@ export default function App() {
 
         // Détecter le plan premium
         const userIsPremium = userData?.plan === 'premium' || userData?.plan === 'fondateur_graine'
-        setIsPremium(userIsPremium)
+        setIsPremium(ACCES_LIBRE || userIsPremium)
 
         // Détecter le rôle pro dès le départ
         if (userData?.role === 'pro') {

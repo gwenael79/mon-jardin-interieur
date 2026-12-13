@@ -10,6 +10,7 @@ import RitualSuggestionModalOnboarding from '../components/RitualSuggestionModal
 import { RITUALS as SUGGESTION_RITUALS } from '../components/RitualSuggestionModal'
 import { PremiumModal } from './AccessPage'
 import { logActivity } from '../utils/logActivity'
+import { ACCES_LIBRE } from '../core/acces'
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  DONNÉES SLIDES
@@ -2993,7 +2994,7 @@ function RitualModal({ userId, onClose, onEnterApp, onValidateOnboarding }) {
     if (!userId) return
     supabase.from('users').select('plan').eq('id', userId).maybeSingle()
       .then(({ data }) => {
-        setIsPremium(data?.plan === 'premium' || data?.plan === 'fondateur_graine')
+        setIsPremium(ACCES_LIBRE || data?.plan === 'premium' || data?.plan === 'fondateur_graine')
       })
   }, [userId])
 
