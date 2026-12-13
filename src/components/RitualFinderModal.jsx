@@ -10,6 +10,7 @@ import { completeRitualHealth, RITUAL_DELTA } from '../utils/completeRitualHealt
 import { loadRitualSession, saveRitualSession } from '../utils/ritualSession'
 import { playChime } from '../utils/playChime'
 import { useUnivers } from '../hooks/useAmbiance'
+import { vouvoyer } from './RituelsCatalogue'
 
 const ZONE_LABELS = { roots: 'Racines', stem: 'Tige', leaves: 'Feuilles', flowers: 'Fleurs', breath: 'Souffle' }
 const ZONE_COLORS = { roots: '#c8894a', stem: '#5aaf78', leaves: '#4a9e5c', flowers: '#d4779a', breath: '#6abbe4' }
@@ -27,7 +28,7 @@ const REGISTRES = [
 
 export default function RitualFinderModal({ onClose, userId, plantId, onHealthUpdate, isPremium, onUpgrade }) {
   const isMobile = useIsMobile()
-  const { ton } = useUnivers()
+  const { ton, zen, palette } = useUnivers()
   const [loading, setLoading] = useState(true)
   const [saved, setSaved] = useState(null) // ligne user_ritual_selections existante
   const [step, setStep] = useState('list') // list | vigilance | result | saved
@@ -174,7 +175,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
     <div style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(10,8,5,0.82)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? 0 : 24 }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div style={{
-        width: isMobile ? '100%' : activeExercise ? 'min(900px,95vw)' : step === 'list' ? 'min(820px,95vw)' : 'min(520px,95vw)', height: isMobile ? '100%' : 'auto', maxHeight: isMobile ? '100%' : '88vh',
+        width: isMobile ? '100%' : activeExercise ? 'min(900px,95vw)' : (step === 'list' || step === 'result') ? 'min(820px,95vw)' : 'min(520px,95vw)', height: isMobile ? '100%' : 'auto', maxHeight: isMobile ? '100%' : '88vh',
         background: 'linear-gradient(160deg,#fdf9f4,#f4ede4)', borderRadius: isMobile ? 0 : 24,
         display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 32px 80px rgba(0,0,0,0.4)',
         transition: 'width 0.25s ease',
@@ -283,63 +284,123 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
           )}
 
           {/* ── RÉSULTAT ── */}
-          {!loading && step === 'result' && problematique && !activeExercise && (
-            <div>
-              <p style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontStyle: 'italic', color: '#000', lineHeight: 1.6, marginBottom: 18 }}>{problematique.intro_voix}</p>
+          {!loading && step === 'result' && problematique && !activeExercise && (() => {
+            const principal = ritualDetails.find(ex => problematique.rituels.find(r => r.n === ex.n)?.principal) || ritualDetails[0]
+            const autres = ritualDetails.filter(ex => ex !== principal)
+            const texte = ex => { const t = ex.objective || ex.subtitle || ''; return zen ? vouvoyer(t) : (ex.subtitle || ex.objective || '') }
+
+            // Bouton « garder dans ma routine » : actif une fois le rituel fait
+            const BoutonGarder = ({ ex }) => {
+              const isKept = kept.has(ex.n)
+              const isDone = doneNs.has(ex.n)
+              const possible = isDone || isKept
+              return (
+                <button
+                  onClick={e => { e.stopPropagation(); if (possible) toggleKeepInProtocol(ex) }}
+                  disabled={!possible}
+                  title={possible ? '' : ton('Fais ce rituel pour pouvoir le garder', 'Faites ce rituel pour pouvoir le garder')}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 100,
+                    cursor: possible ? 'pointer' : 'default', fontFamily: "'Jost',sans-serif", fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap',
+                    border: isKept ? `1.5px solid ${palette.accent}` : `1px solid ${possible ? palette.accent + '66' : 'rgba(60,45,30,0.15)'}`,
+                    background: isKept ? palette.accent : 'rgba(255,255,255,0.8)',
+                    color: isKept ? '#fff' : possible ? palette.accent : 'rgba(42,31,20,0.4)',
+                  }}>
+                  {isKept ? '✓ Dans ma routine' : possible ? '＋ Garder dans ma routine' : ton('Fais-le pour le garder', 'Faites-le pour le garder')}
+                </button>
+              )
+            }
+            const Etat = ({ ex }) => doneNs.has(ex.n)
+              ? <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 12, fontWeight: 700, color: '#3a7a46' }}>✓ Fait aujourd’hui</span>
+              : <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 12, color: 'rgba(42,31,20,0.6)' }}>⏱ {ex.dur}</span>
+
+            return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {/* Mot d'accueil */}
+              <div style={{ padding: isMobile ? '12px 16px' : '14px 20px', borderRadius: 16, background: `${palette.accent}0d`, borderLeft: `4px solid ${palette.accent}` }}>
+                <p style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 19 : 22, fontStyle: 'italic', color: '#2a1f14', lineHeight: 1.45, margin: 0 }}>{problematique.intro_voix}</p>
+              </div>
 
               {showExitDoor && (
-                <div style={{ padding: '14px 16px', borderRadius: 14, background: '#fbe1e1', border: '1px solid rgba(212,80,80,0.18)', marginBottom: 18 }}>
-                  <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: '#000', lineHeight: 1.6, margin: 0 }}>{PORTE_DE_SORTIE.message}</p>
+                <div style={{ display: 'flex', gap: 12, padding: '14px 16px', borderRadius: 14, background: '#fdf0ec', border: '1px solid rgba(200,110,90,0.25)' }}>
+                  <span style={{ fontSize: 20, flexShrink: 0 }}>🤝</span>
+                  <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 13.5, color: '#3a2a20', lineHeight: 1.6, margin: 0 }}>{PORTE_DE_SORTIE.message}</p>
                 </div>
               )}
 
-              <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 12, color: '#000', margin: '0 0 12px' }}>
-                {ton('Une fois un rituel fait, coche-le pour le garder dans ta routine.', 'Une fois un rituel fait, cochez-le pour le garder dans votre routine.')}
-              </p>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 8 }}>
-                {ritualDetails.map((ex, i) => {
-                  const isKept = kept.has(ex.n)
-                  const isDone = doneNs.has(ex.n)
-                  const canToggleKeep = isDone || isKept
-                  const isPrincipal = problematique.rituels.find(r => r.n === ex.n)?.principal
-                  return (
-                    <div key={ex.n} style={{ display: 'flex', alignItems: 'center', gap: 12, background: PASTELS[i % PASTELS.length], border: `1px solid ${isPrincipal ? ZONE_COLORS[ex.zone] + '40' : 'rgba(0,0,0,0.06)'}`, borderRadius: 14, padding: '13px 15px' }}>
-                      <button
-                        onClick={() => canToggleKeep && toggleKeepInProtocol(ex)}
-                        disabled={!canToggleKeep}
-                        aria-label={isKept ? 'Retirer de ma routine' : 'Garder dans ma routine'}
-                        title={canToggleKeep ? (isKept ? 'Retirer de ma routine' : 'Garder dans ma routine') : ton('Fais ce rituel pour pouvoir le garder', 'Faites ce rituel pour pouvoir le garder')}
-                        style={{
-                          width: 22, height: 22, borderRadius: 6, flexShrink: 0, cursor: canToggleKeep ? 'pointer' : 'default',
-                          border: `1.5px solid ${isKept ? ZONE_COLORS[ex.zone] : 'rgba(0,0,0,0.25)'}`, background: isKept ? ZONE_COLORS[ex.zone] : 'transparent',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#fff',
-                          opacity: canToggleKeep ? 1 : 0.3,
-                        }}>{isKept ? '✓' : ''}</button>
-                      <button onClick={() => setActiveExercise(ex)} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0 }}>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 17.5, fontWeight: 500, color: '#1a1008', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {isPrincipal && <span style={{ color: ZONE_COLORS[ex.zone] }}>★ </span>}{ex.title}
-                          </div>
-                          <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 13.5, color: ZONE_COLORS[ex.zone] }}>{ex.dur}</div>
-                        </div>
-                        {isDone ? <span style={{ fontSize: 28, color: '#3a8050', flexShrink: 0 }}>✓ fait</span> : <span style={{ color: 'rgba(30,20,8,0.25)', fontSize: 15, flexShrink: 0 }}>›</span>}
-                      </button>
-                    </div>
-                  )
-                })}
+              {/* Mode d'emploi en 3 temps */}
+              <div style={{ display: 'flex', gap: isMobile ? 6 : 10, flexWrap: 'wrap', fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: 'rgba(42,31,20,0.75)' }}>
+                {[ton('1. Fais un rituel', '1. Faites un rituel'), ton('2. Garde ceux qui te font du bien', '2. Gardez ceux qui vous font du bien'), ton('3. Retrouve-les chaque jour', '3. Retrouvez-les chaque jour')].map(t => (
+                  <span key={t} style={{ padding: '5px 11px', borderRadius: 100, background: 'rgba(255,255,255,0.75)', border: '1px solid rgba(60,45,30,0.08)' }}>{t}</span>
+                ))}
               </div>
 
+              {/* Rituel recommandé */}
+              {principal && (
+                <div onClick={() => setActiveExercise(principal)} className="rf-item" style={{
+                  display: 'flex', flexDirection: isMobile ? 'column' : 'row', cursor: 'pointer', overflow: 'hidden',
+                  borderRadius: 20, background: '#fff', border: `2px solid ${palette.accent}`, boxShadow: `0 10px 28px ${palette.accent}26`,
+                  transition: 'transform .15s, box-shadow .15s',
+                }}>
+                  <div style={{ position: 'relative', flexShrink: 0, width: isMobile ? '100%' : 280, aspectRatio: isMobile ? '16 / 9' : undefined, minHeight: isMobile ? undefined : 190, background: '#eee', overflow: 'hidden' }}>
+                    {principal.image_url && <img src={principal.image_url} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+                    <span style={{ position: 'absolute', left: 10, top: 10, padding: '4px 11px', borderRadius: 100, background: palette.accent, color: '#fff', fontFamily: "'Jost',sans-serif", fontSize: 11.5, fontWeight: 700, boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
+                      ★ {ton('Recommandé pour toi', 'Recommandé pour vous')}
+                    </span>
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0, padding: isMobile ? '14px 16px 16px' : '18px 22px', display: 'flex', flexDirection: 'column', gap: 8, justifyContent: 'center' }}>
+                    <Etat ex={principal} />
+                    <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 24 : 27, fontWeight: 700, color: '#2a1f14', lineHeight: 1.1 }}>{principal.title}</div>
+                    <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 13.5, color: 'rgba(42,31,20,0.75)', lineHeight: 1.5 }}>{texte(principal)}</div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 }}>
+                      <span style={{ padding: '9px 20px', borderRadius: 100, background: palette.banniere, color: '#fff', fontFamily: "'Jost',sans-serif", fontSize: 14, fontWeight: 700 }}>
+                        {doneNs.has(principal.n) ? 'Revoir' : 'Commencer'} ›
+                      </span>
+                      <BoutonGarder ex={principal} />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Autres rituels proposés */}
+              {autres.length > 0 && (
+                <div>
+                  <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: '.13em', textTransform: 'uppercase', color: 'rgba(42,31,20,0.55)', margin: '2px 0 10px' }}>
+                    {ton('Pour aller plus loin', 'Pour aller plus loin')}
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : `repeat(${autres.length}, 1fr)`, gap: 10 }}>
+                    {autres.map(ex => (
+                      <div key={ex.n} onClick={() => setActiveExercise(ex)} className="rf-item" style={{
+                        display: 'flex', flexDirection: isMobile ? 'row' : 'column', cursor: 'pointer', overflow: 'hidden',
+                        borderRadius: 16, background: '#fff', border: '1px solid rgba(60,45,30,0.08)', boxShadow: '0 3px 12px rgba(60,40,30,0.07)',
+                        transition: 'transform .15s, box-shadow .15s',
+                      }}>
+                        <div style={{ position: 'relative', flexShrink: 0, width: isMobile ? 96 : '100%', aspectRatio: isMobile ? undefined : '4 / 3', background: '#eee', overflow: 'hidden' }}>
+                          {ex.image_url && <img src={ex.image_url} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: doneNs.has(ex.n) ? 'saturate(0.5)' : 'none' }} />}
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0, padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                          <Etat ex={ex} />
+                          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, fontWeight: 700, color: '#2a1f14', lineHeight: 1.15 }}>{ex.title}</div>
+                          <div style={{ marginTop: 'auto', paddingTop: 4 }}><BoutonGarder ex={ex} /></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <button onClick={() => setStep('saved')} disabled={kept.size === 0} style={{
-                width: '100%', padding: '15px 0', borderRadius: 50, border: 'none', marginTop: 12,
-                cursor: kept.size === 0 ? 'default' : 'pointer', opacity: kept.size === 0 ? 0.5 : 1,
-                fontFamily: "'Jost',sans-serif", fontSize: 15, fontWeight: 600, letterSpacing: '.06em',
-                background: 'linear-gradient(135deg,#a07888,#c8a0b0)', color: '#fff', boxShadow: '0 4px 16px rgba(160,100,120,0.28)',
+                width: '100%', padding: '15px 0', borderRadius: 50, border: 'none', marginTop: 4,
+                cursor: kept.size === 0 ? 'default' : 'pointer', opacity: kept.size === 0 ? 0.45 : 1,
+                fontFamily: "'Jost',sans-serif", fontSize: 15, fontWeight: 700, letterSpacing: '.03em',
+                background: palette.banniere, color: '#fff', boxShadow: kept.size ? `0 6px 18px ${palette.banniereOmbre}` : 'none',
               }}>
-                Valider {kept.size > 0 ? `(${kept.size})` : ''}
+                {kept.size > 0 ? `${ton('Voir ma routine', 'Voir ma routine')} (${kept.size})` : ton('Garde au moins un rituel pour créer ta routine', 'Gardez au moins un rituel pour créer votre routine')}
               </button>
+              <style>{`.rf-item:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(60,40,30,0.14) !important; }`}</style>
             </div>
-          )}
+            )
+          })()}
 
           {/* ── FICHE COMPLÈTE D'UN RITUEL ── */}
           {!loading && activeExercise && (

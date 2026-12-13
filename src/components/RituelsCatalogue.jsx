@@ -417,7 +417,7 @@ export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRouti
 
 // Les objectifs en base sont écrits au tutoiement : passage simple au vouvoiement
 // pour l'univers zen (formes courantes ; la fiche complète garde son texte).
-function vouvoyer(t = '') {
+export function vouvoyer(t = '') {
   return t
     .replace(/\bt'/g, "vous ").replace(/\bT'/g, 'Vous ')
     .replace(/\bte\b/g, 'vous').replace(/\btoi\b/g, 'vous').replace(/\btu\b/g, 'vous')
