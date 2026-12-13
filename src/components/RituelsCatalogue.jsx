@@ -159,35 +159,75 @@ export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRouti
       {routine && routine.length > 0 && (() => {
         const items = routine.map(n => rituels.find(x => x.n === n)).filter(Boolean)
         const nbFaits = items.filter(x => faits.has(x.n)).length
+        const total = items.length
+        const fini = total > 0 && nbFaits === total
+        const suivant = items.find(x => !faits.has(x.n))
+        const message = fini
+          ? ton('Tout est fait pour aujourd’hui. Ta fleur te remercie 🌸', 'Tout est fait pour aujourd’hui. Votre fleur vous remercie 🌸')
+          : nbFaits === 0
+            ? ton(`${total} rituel${total > 1 ? 's' : ''} t’attend${total > 1 ? 'ent' : ''} aujourd’hui`, `${total} rituel${total > 1 ? 's' : ''} vous attend${total > 1 ? 'ent' : ''} aujourd’hui`)
+            : ton(`Plus que ${total - nbFaits} pour aujourd’hui, continue\u00a0!`, `Plus que ${total - nbFaits} pour aujourd’hui, continuez\u00a0!`)
         return (
-          <div>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
-              <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 24 : 28, fontWeight: 600, color: '#2A1F18', lineHeight: 1.1 }}>
-                {ton('Tes rituels du jour', 'Vos rituels du jour')}
-                <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, fontWeight: 600, color: palette.accent, marginLeft: 10 }}>{nbFaits}/{items.length} {nbFaits > 1 ? 'faits' : 'fait'}</span>
+          <div style={{
+            borderRadius: 22, padding: isMobile ? '16px 0 16px 14px' : '20px 22px',
+            background: 'rgba(255,255,255,0.6)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+            border: '1px solid rgba(255,255,255,0.85)', boxShadow: '0 6px 22px rgba(60,40,30,0.08)',
+          }}>
+            {/* En-tête : titre, progression, modifier */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, paddingRight: isMobile ? 14 : 0 }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 24 : 28, fontWeight: 600, color: '#2A1F18', lineHeight: 1.1 }}>
+                  {ton('Tes rituels du jour', 'Vos rituels du jour')}
+                </div>
+                <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 13.5, color: fini ? '#3a7a46' : 'rgba(42,31,20,0.72)', marginTop: 4, fontWeight: fini ? 600 : 400 }}>{message}</div>
               </div>
-              <button onClick={() => onOpenRoutine?.()} style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', fontFamily: "'Jost',sans-serif", fontSize: 13, fontWeight: 600, color: palette.accent, textDecoration: 'underline', textUnderlineOffset: 3 }}>
-                {ton('Modifier ma routine', 'Modifier ma routine')}
-              </button>
+              <button onClick={() => onOpenRoutine?.()} style={{
+                flexShrink: 0, padding: '7px 14px', borderRadius: 100, cursor: 'pointer',
+                background: 'rgba(255,255,255,0.8)', border: `1px solid ${palette.accent}40`, color: palette.accent,
+                fontFamily: "'Jost',sans-serif", fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap',
+              }}>✎ Modifier</button>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
+
+            {/* Barre de progression */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '12px 0 14px', paddingRight: isMobile ? 14 : 0 }}>
+              <div style={{ flex: 1, height: 8, borderRadius: 100, background: 'rgba(60,45,30,0.08)', overflow: 'hidden' }}>
+                <div style={{ width: `${total ? (nbFaits / total) * 100 : 0}%`, height: '100%', borderRadius: 100, background: fini ? 'linear-gradient(90deg,#6fb27a,#3a8a4c)' : palette.banniere, transition: 'width .6s ease' }} />
+              </div>
+              <span style={{ flexShrink: 0, fontFamily: "'Jost',sans-serif", fontSize: 13, fontWeight: 700, color: fini ? '#3a7a46' : palette.accent }}>{nbFaits}/{total}</span>
+            </div>
+
+            {/* Cartes — défilement horizontal sur mobile */}
+            <div style={{
+              display: isMobile ? 'flex' : 'grid', gap: isMobile ? 10 : 12,
+              gridTemplateColumns: isMobile ? undefined : `repeat(${Math.min(Math.max(total, 3), 4)}, 1fr)`,
+              overflowX: isMobile ? 'auto' : 'visible', scrollbarWidth: 'none', paddingRight: isMobile ? 14 : 0, paddingBottom: 2,
+            }}>
               {items.map(x => {
                 const fait = faits.has(x.n)
+                const estSuivant = suivant?.n === x.n
                 return (
                   <button key={x.n} onClick={() => onOpen?.(x)} className="rc-item" style={{
-                    display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', cursor: 'pointer', padding: 8, borderRadius: 16,
-                    background: fait ? 'rgba(236,246,236,0.92)' : 'rgba(255,255,255,0.9)',
-                    border: fait ? '1px solid rgba(70,140,80,0.35)' : '1px solid rgba(255,255,255,0.95)',
-                    boxShadow: '0 3px 12px rgba(60,40,30,0.08)', transition: 'transform .18s, box-shadow .18s',
+                    flex: isMobile ? '0 0 150px' : undefined, display: 'flex', flexDirection: 'column', textAlign: 'left', cursor: 'pointer',
+                    padding: 0, overflow: 'hidden', borderRadius: 16, background: '#fff',
+                    border: estSuivant ? `2px solid ${palette.accent}` : '1px solid rgba(255,255,255,0.95)',
+                    boxShadow: estSuivant ? `0 8px 22px ${palette.accent}33` : '0 3px 12px rgba(60,40,30,0.08)',
+                    transition: 'transform .18s, box-shadow .18s',
                   }}>
-                    <div style={{ flexShrink: 0, width: 60, height: 60, borderRadius: 12, overflow: 'hidden', background: '#eee', position: 'relative' }}>
-                      {x.image_url && <img src={x.image_url} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: fait ? 0.6 : 1 }} />}
-                      {fait && <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>✓</div>}
+                    <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 3', background: '#eee', overflow: 'hidden' }}>
+                      {x.image_url && <img src={x.image_url} alt="" loading="lazy" className="rc-img" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: fait ? 'saturate(0.45) brightness(1.05)' : 'none', transition: 'transform .4s ease' }} />}
+                      {fait && (
+                        <span style={{ position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: '50%', background: '#3a8a4c', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 700, boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>✓</span>
+                      )}
+                      {estSuivant && (
+                        <span style={{ position: 'absolute', left: 8, top: 8, padding: '3px 10px', borderRadius: 100, background: palette.accent, color: '#fff', fontFamily: "'Jost',sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: '.04em', boxShadow: '0 2px 8px rgba(0,0,0,0.18)' }}>
+                          {ton('À faire', 'À faire')}
+                        </span>
+                      )}
                     </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, fontWeight: 700, color: '#2a1f14', lineHeight: 1.15 }}>{x.title}</div>
-                      <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: fait ? '#3a7a46' : 'rgba(42,31,20,0.65)', marginTop: 3, fontWeight: fait ? 600 : 400 }}>
-                        {fait ? ton('Fait aujourd’hui', 'Fait aujourd’hui') : `⏱ ${x.dur}`}
+                    <div style={{ padding: '9px 11px 11px' }}>
+                      <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 16.5 : 18, fontWeight: 700, color: fait ? 'rgba(42,31,20,0.55)' : '#2a1f14', lineHeight: 1.15 }}>{x.title}</div>
+                      <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 12, marginTop: 4, color: fait ? '#3a7a46' : 'rgba(42,31,20,0.62)', fontWeight: fait ? 600 : 400 }}>
+                        {fait ? 'Fait aujourd’hui' : `⏱ ${x.dur}`}
                       </div>
                     </div>
                   </button>
