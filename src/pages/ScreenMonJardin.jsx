@@ -14,6 +14,7 @@ import { useIsMobile, LumenBadge, LumensCard, useProfile, AIInsightBlock } from 
 import { useSlideInsight } from '../hooks/useSlideInsight'
 import { ExerciseDetail, useRituels, PLANT_RITUALS_EMPTY } from './mafleur_rituels'
 import NeedSelectionModal from '../components/NeedSelectionModal'
+import FleurDuJour from '../components/FleurDuJour'
 import { useUnivers } from '../hooks/useAmbiance'
 import RitualSuggestionModal, { RITUALS as SUGGESTION_RITUALS } from '../components/RitualSuggestionModal'
 
@@ -72,7 +73,7 @@ function LevelBadge({ lv, label, badge, unlockInfo, colorU, bgU, bdU, unlocked, 
           style={{
             position:'absolute', bottom:'calc(100% + 8px)', left:'50%', transform:'translateX(-50%)',
             width:164, padding:'9px 11px', borderRadius:10, zIndex:50,
-            background:'var(--overlay-dark)', border:'1px solid rgba(var(--gold-rgb),0.35)',
+            background:'var(--overlay-dark)', border:'1px solid rgba(232,190,80,0.35)',
             boxShadow:'0 4px 20px var(--overlay)',
             fontSize:'var(--fs-h5, 9px)', color:'var(--gold)', lineHeight:1.6, textAlign:'center',
           }}>
@@ -80,7 +81,7 @@ function LevelBadge({ lv, label, badge, unlockInfo, colorU, bgU, bdU, unlocked, 
           <div style={{
             position:'absolute', bottom:-5, left:'50%',
             width:8, height:8, background:'var(--overlay-dark)',
-            border:'1px solid rgba(var(--gold-rgb),0.35)', borderTop:'none', borderLeft:'none',
+            border:'1px solid rgba(232,190,80,0.35)', borderTop:'none', borderLeft:'none',
             transform:'translateX(-50%) rotate(45deg)',
           }}/>
         </div>
@@ -130,7 +131,7 @@ const ALL_SHAPES = [
 const LEVEL_META = {
   1: { label:'Niveau 1', color:'var(--green)', bg:'rgba(var(--green-rgb),0.12)', border:'rgba(var(--green-rgb),0.25)', badge:'🌱' },
   2: { label:'Niveau 2', color:'var(--zone-breath)', bg:'rgba(var(--zone-breath-rgb),0.12)', border:'rgba(var(--zone-stem-rgb),0.25)', badge:'🌿' },
-  3: { label:'Niveau 3', color:'var(--gold)', bg:'rgba(var(--gold-rgb),0.12)', border:'rgba(var(--gold-rgb),0.25)', badge:'🌟' },
+  3: { label:'Niveau 3', color:'var(--gold)', bg:'rgba(232,190,80,0.12)', border:'rgba(232,190,80,0.25)', badge:'🌟' },
 }
 
 function AccordionSection({ title, icon, isOpen, onToggle, children, accent }) {
@@ -679,7 +680,7 @@ function PlantSVG({ health = 5, gardenSettings = DEFAULT_GARDEN_SETTINGS, lumens
             <line x1={0} y1={0} x2={0} y2={fallH*0.82}
               stroke={"rgba("+r2+","+g2+","+b2+",0.48)"} strokeWidth={1.1} strokeLinecap="round"/>
             {[fallH*0.15, fallH*0.34, fallH*0.52, fallH*0.68].map((yb,j) =>
-              <ellipse key={j} cx={0} cy={yb} rx={fallW*0.15} ry={fallW*0.05} fill="rgba(var(--gold-rgb),0.88)"/>
+              <ellipse key={j} cx={0} cy={yb} rx={fallW*0.15} ry={fallW*0.05} fill="rgba(232,190,80,0.88)"/>
             )}
           </g>
         })}
@@ -764,11 +765,13 @@ function PlantSVG({ health = 5, gardenSettings = DEFAULT_GARDEN_SETTINGS, lumens
 
   /* ── Ciel bleu — identique au jardin collectif ── */
   const skyHue = isDay ? Math.round(215 - dp * (1 - dp) * 4 * 12) : null   // reste dans les bleus (203–215)
-  const skyA = isDay ? (isG ? '#1a0a04' : '#0b1e3a') : '#020510'
-  const skyB = isDay ? (isG ? `hsl(${skyHue},72%,22%)` : '#1e4e8a') : '#060c1e'
-  const skyC = isDay ? (isG ? '#d96418' : `hsl(${skyHue},60%,46%)`) : '#0a1228'
-  const soilT = `rgba(${55+Math.round(15*r)},${36+Math.round(10*r)},${18+Math.round(5*r)},0.94)`
-  const soilB = `rgba(${26+Math.round(8*r)},${16+Math.round(5*r)},${8+Math.round(2*r)},0.98)`
+  // Ciel lumineux et chaud (univers diurne de l'appli) : bleu doux → crème pêche à l'horizon,
+  // heure dorée rosée, nuit indigo douce (jamais noire).
+  const skyA = isDay ? (isG ? '#c98fa8' : `hsl(${skyHue},58%,74%)`) : '#232a5a'
+  const skyB = isDay ? (isG ? '#f2b79a' : '#d6e9f3') : '#3d3a72'
+  const skyC = isDay ? (isG ? '#fde2b6' : '#fbeedd') : '#7a6a98'
+  const soilT = `rgba(${128+Math.round(14*r)},${88+Math.round(10*r)},${56+Math.round(6*r)},0.96)`
+  const soilB = `rgba(${92+Math.round(8*r)},${60+Math.round(6*r)},${38+Math.round(4*r)},0.98)`
   const sunC  = isG ? `rgba(255,${Math.round(145+50*dp)},${Math.round(30+50*dp)},1)` : 'rgba(255,218,88,1)'
 
   /* ── Hash déterministe pour gazon statique ── */
@@ -838,21 +841,25 @@ function PlantSVG({ health = 5, gardenSettings = DEFAULT_GARDEN_SETTINGS, lumens
           <stop offset="100%" stopColor={soilB}/>
         </linearGradient>
         <linearGradient id={id+'ss'} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%"   stopColor="rgba(20,11,5,0.94)"/>
-          <stop offset="100%" stopColor="rgba(10,5,2,0.98)"/>
+          <stop offset="0%"   stopColor="rgba(112,76,48,0.97)"/>
+          <stop offset="100%" stopColor="rgba(78,52,34,0.99)"/>
         </linearGradient>
+        <radialGradient id={id+'halo'} cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stopColor={isDay ? 'rgba(255,246,214,0.75)' : 'rgba(255,226,170,0.32)'}/>
+          <stop offset="100%" stopColor="rgba(255,246,214,0)"/>
+        </radialGradient>
         <radialGradient id={id+'sh'} cx="50%" cy="50%" r="50%">
-          <stop offset="0%"   stopColor={isG ? 'rgba(255,128,18,0.45)' : 'rgba(var(--gold-rgb),0.32)'}/>
-          <stop offset="100%" stopColor="rgba(var(--gold-rgb),0)"/>
+          <stop offset="0%"   stopColor={isG ? 'rgba(255,128,18,0.45)' : 'rgba(232,190,80,0.32)'}/>
+          <stop offset="100%" stopColor="rgba(232,190,80,0)"/>
         </radialGradient>
         <radialGradient id={id+'lh'} cx="50%" cy="50%" r="50%">
-          <stop offset="0%"   stopColor="rgba(var(--gold-rgb),0)" />
-          <stop offset="40%"  stopColor={lumensLevel === 'rayonnement' ? 'rgba(var(--gold-rgb),0.22)' : lumensLevel === 'aura' ? 'rgba(var(--gold-rgb),0.14)' : lumensLevel === 'halo' ? 'rgba(var(--gold-rgb),0.08)' : 'rgba(var(--gold-rgb),0)'} />
-          <stop offset="100%" stopColor="rgba(var(--gold-rgb),0)" />
+          <stop offset="0%"   stopColor="rgba(232,190,80,0)" />
+          <stop offset="40%"  stopColor={lumensLevel === 'rayonnement' ? 'rgba(232,190,80,0.22)' : lumensLevel === 'aura' ? 'rgba(232,190,80,0.14)' : lumensLevel === 'halo' ? 'rgba(232,190,80,0.08)' : 'rgba(232,190,80,0)'} />
+          <stop offset="100%" stopColor="rgba(232,190,80,0)" />
         </radialGradient>
         <radialGradient id={id+'pi'} cx="40%" cy="38%" r="62%">
           <stop offset="0%"   stopColor="rgba(255,242,98,1)"/>
-          <stop offset="100%" stopColor="rgba(var(--gold-rgb),0.92)"/>
+          <stop offset="100%" stopColor="rgba(232,190,80,0.92)"/>
         </radialGradient>
         <radialGradient id={id+'p1'} cx="50%" cy="78%" r="62%">
           <stop offset="0%"   stopColor={pInr}/>
@@ -972,7 +979,7 @@ function PlantSVG({ health = 5, gardenSettings = DEFAULT_GARDEN_SETTINGS, lumens
                 return <line key={i}
                   x1={sunX+Math.cos(rad)*ra1} y1={sunY+Math.sin(rad)*ra1}
                   x2={sunX+Math.cos(rad)*ra2} y2={sunY+Math.sin(rad)*ra2}
-                  stroke={isG?'rgba(255,152,28,0.62)':'rgba(var(--gold-rgb),0.52)'}
+                  stroke={isG?'rgba(255,152,28,0.62)':'rgba(232,190,80,0.52)'}
                   strokeWidth={isG?1.5:1.1} strokeLinecap="round"/>
               })}
             </g>
@@ -987,6 +994,34 @@ function PlantSVG({ health = 5, gardenSettings = DEFAULT_GARDEN_SETTINGS, lumens
           </g>
         )}
 
+        {/* NUAGES — doux, de jour seulement */}
+        {!bare && isDay && (
+          <g opacity={isG ? 0.55 : 0.8} filter={`url(#${id}f2)`}>
+            {[[70,46,1],[300,30,0.8],[210,70,0.6]].map(([x,y,k],i) => (
+              <g key={'nu'+i}>
+                <ellipse cx={x} cy={y} rx={34*k} ry={9*k} fill="rgba(255,255,255,0.85)"/>
+                <ellipse cx={x-14*k} cy={y-5*k} rx={16*k} ry={9*k} fill="rgba(255,255,255,0.9)"/>
+                <ellipse cx={x+12*k} cy={y-7*k} rx={18*k} ry={10*k} fill="rgba(255,255,255,0.9)"/>
+              </g>
+            ))}
+          </g>
+        )}
+
+        {/* COLLINES LOINTAINES — profondeur */}
+        {!bare && (
+          <g>
+            <path d={`M0,${gY-34} Q70,${gY-58} 150,${gY-40} T300,${gY-46} T400,${gY-36} L400,${gY+4} L0,${gY+4} Z`}
+              fill={isDay ? 'rgba(150,180,160,0.35)' : 'rgba(90,90,140,0.45)'}/>
+            <path d={`M0,${gY-18} Q90,${gY-36} 190,${gY-20} T400,${gY-24} L400,${gY+4} L0,${gY+4} Z`}
+              fill={isDay ? 'rgba(120,165,110,0.42)' : 'rgba(70,80,120,0.55)'}/>
+          </g>
+        )}
+
+        {/* HALO DE LUMIÈRE derrière la plante */}
+        {!bare && (
+          <ellipse cx={cx} cy={gY-46} rx={96} ry={84} fill={`url(#${id}halo)`}/>
+        )}
+
         {/* SOL */}
         {!bare && <>
           <rect x={0} y={gY} width={W} height={H-gY} fill={`url(#${id}ss)`}/>
@@ -998,6 +1033,8 @@ function PlantSVG({ health = 5, gardenSettings = DEFAULT_GARDEN_SETTINGS, lumens
           {tallGrass.map((b, i) => {
             const mx = b.x + b.lean * 0.45
             const my = gY - b.h * 0.55
+            // On dégage le centre pour que la jeune pousse reste visible
+            if (Math.abs(b.x - cx) < 34) return null
             return (
               <g key={'t'+i}>
                 <path
@@ -1202,7 +1239,13 @@ function PlantSVG({ health = 5, gardenSettings = DEFAULT_GARDEN_SETTINGS, lumens
               <g>
                 {/* Tige fine */}
                 <path d={`M${cx},${gY} Q${cx+2*t},${sMY} ${cx},${sTY}`}
-                  stroke={stemC} strokeWidth={1.4+0.6*t} strokeLinecap="round" fill="none"/>
+                  stroke={stemC} strokeWidth={2.6+1.2*t} strokeLinecap="round" fill="none"/>
+                {/* Deux cotylédons bien visibles */}
+                {[-1,1].map(sd => (
+                  <ellipse key={sd} cx={cx + sd*(8+3*t)} cy={Math.round(sMY + (sTY - sMY)*0.35)} rx={8+3*t} ry={3.6+1.4*t}
+                    transform={`rotate(${sd*-28} ${cx + sd*(8+3*t)} ${Math.round(sMY + (sTY - sMY)*0.35)})`}
+                    fill="rgba(98,170,72,0.92)" stroke="rgba(60,120,46,0.55)" strokeWidth={0.6}/>
+                ))}
                 {/* Petit bourgeon fermé — grandit avec t */}
                 {[-18,0,18].map((a,i) => (
                   <path key={i} d={`M${cx},${Math.round(flwY+4+5*r)} Q${cx+Math.round(Math.sin(a*Math.PI/180)*5)},${Math.round(flwY+5*r)} ${cx},${Math.round(flwY+4*r)}`} fill={lC2} opacity={0.60}/>
@@ -3149,36 +3192,36 @@ function RitualsSection({ userId, degradation, completedRituals, onToggleRitual,
                   padding: isMobile ? '14px 14px 12px' : '16px 16px 14px',
                   borderRadius:14, textAlign:'left', cursor:'pointer',
                   background:'var(--modal-surface)',
-                  border:'1px solid rgba(var(--gold-rgb),0.45)',
-                  boxShadow:'0 2px 24px rgba(var(--gold-rgb),0.14), 0 1px 0 rgba(var(--gold-rgb),0.12) inset',
+                  border:'1px solid rgba(232,190,80,0.45)',
+                  boxShadow:'0 2px 24px rgba(232,190,80,0.14), 0 1px 0 rgba(232,190,80,0.12) inset',
                   width:'100%', display:'flex', flexDirection:'column', gap:0,
                   transition:'all .25s ease',
                 }}
               >
-                <div style={{ position:'absolute', inset:0, background:'radial-gradient(ellipse at 30% 0%, rgba(var(--gold-rgb),0.14) 0%, transparent 65%)', pointerEvents:'none' }} />
-                <div style={{ position:'absolute', top:0, left:0, right:0, height:1, background:'linear-gradient(90deg, transparent, rgba(var(--gold-rgb),0.35), transparent)', pointerEvents:'none' }} />
+                <div style={{ position:'absolute', inset:0, background:'radial-gradient(ellipse at 30% 0%, rgba(232,190,80,0.14) 0%, transparent 65%)', pointerEvents:'none' }} />
+                <div style={{ position:'absolute', top:0, left:0, right:0, height:1, background:'linear-gradient(90deg, transparent, rgba(232,190,80,0.35), transparent)', pointerEvents:'none' }} />
 
                 {/* Ligne haute icône + badge : desktop uniquement */}
                 {!isMobile && (
                 <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:10 }}>
-                  <div style={{ width:36, height:36, borderRadius:'50%', flexShrink:0, background:'rgba(var(--gold-rgb),0.14)', border:'1px solid rgba(var(--gold-rgb),0.40)', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 0 12px rgba(var(--gold-rgb),0.22)' }}>
+                  <div style={{ width:36, height:36, borderRadius:'50%', flexShrink:0, background:'rgba(232,190,80,0.14)', border:'1px solid rgba(232,190,80,0.40)', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 0 12px rgba(232,190,80,0.22)' }}>
                     <svg width="19" height="19" viewBox="0 0 20 20" fill="none">
-                      <circle cx="10" cy="10" r="8.5" stroke="rgba(var(--gold-rgb),0.85)" strokeWidth="1.4"/>
-                      <circle cx="10" cy="10" r="1.2" fill="rgba(var(--gold-rgb),0.90)"/>
-                      <line x1="10" y1="10" x2="10" y2="4.5" stroke="rgba(var(--gold-rgb),0.90)" strokeWidth="1.4" strokeLinecap="round"/>
-                      <line x1="10" y1="10" x2="13.8" y2="12.2" stroke="rgba(var(--gold-rgb),0.70)" strokeWidth="1.2" strokeLinecap="round"/>
-                      <line x1="10" y1="2" x2="10" y2="3.2" stroke="rgba(var(--gold-rgb),0.45)" strokeWidth="1.2" strokeLinecap="round"/>
-                      <line x1="10" y1="16.8" x2="10" y2="18" stroke="rgba(var(--gold-rgb),0.45)" strokeWidth="1.2" strokeLinecap="round"/>
-                      <line x1="2" y1="10" x2="3.2" y2="10" stroke="rgba(var(--gold-rgb),0.45)" strokeWidth="1.2" strokeLinecap="round"/>
-                      <line x1="16.8" y1="10" x2="18" y2="10" stroke="rgba(var(--gold-rgb),0.45)" strokeWidth="1.2" strokeLinecap="round"/>
+                      <circle cx="10" cy="10" r="8.5" stroke="rgba(232,190,80,0.85)" strokeWidth="1.4"/>
+                      <circle cx="10" cy="10" r="1.2" fill="rgba(232,190,80,0.90)"/>
+                      <line x1="10" y1="10" x2="10" y2="4.5" stroke="rgba(232,190,80,0.90)" strokeWidth="1.4" strokeLinecap="round"/>
+                      <line x1="10" y1="10" x2="13.8" y2="12.2" stroke="rgba(232,190,80,0.70)" strokeWidth="1.2" strokeLinecap="round"/>
+                      <line x1="10" y1="2" x2="10" y2="3.2" stroke="rgba(232,190,80,0.45)" strokeWidth="1.2" strokeLinecap="round"/>
+                      <line x1="10" y1="16.8" x2="10" y2="18" stroke="rgba(232,190,80,0.45)" strokeWidth="1.2" strokeLinecap="round"/>
+                      <line x1="2" y1="10" x2="3.2" y2="10" stroke="rgba(232,190,80,0.45)" strokeWidth="1.2" strokeLinecap="round"/>
+                      <line x1="16.8" y1="10" x2="18" y2="10" stroke="rgba(232,190,80,0.45)" strokeWidth="1.2" strokeLinecap="round"/>
                     </svg>
                   </div>
                   <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-end', gap:2 }}>
-                    <span style={{ fontSize:'var(--fs-h5, 9px)', color:'rgba(var(--gold-rgb),0.88)', fontWeight:600, background:'rgba(var(--gold-rgb),0.12)', border:'1px solid rgba(var(--gold-rgb),0.28)', padding:'3px 8px', borderRadius:20, letterSpacing:'0.06em', whiteSpace:'nowrap', display:'flex', alignItems:'center', gap:4 }}>
+                    <span style={{ fontSize:'var(--fs-h5, 9px)', color:'rgba(232,190,80,0.88)', fontWeight:600, background:'rgba(232,190,80,0.12)', border:'1px solid rgba(232,190,80,0.28)', padding:'3px 8px', borderRadius:20, letterSpacing:'0.06em', whiteSpace:'nowrap', display:'flex', alignItems:'center', gap:4 }}>
                       <span style={{ fontSize:'var(--fs-h5, 11px)' }}>{quickRitual.ritualIcon}</span>
                       <span>1–3 min</span>
                     </span>
-                    <span style={{ fontSize:'var(--fs-h5, 8px)', color:'rgba(var(--gold-rgb),0.40)', letterSpacing:'0.04em' }}>{quickZonesRemaining}/5 restantes</span>
+                    <span style={{ fontSize:'var(--fs-h5, 8px)', color:'rgba(232,190,80,0.40)', letterSpacing:'0.04em' }}>{quickZonesRemaining}/5 restantes</span>
                   </div>
                 </div>
                 )}
@@ -3187,19 +3230,19 @@ function RitualsSection({ userId, degradation, completedRituals, onToggleRitual,
                   /* Mobile : horloge + titre sur ligne 1, zone + restantes sur ligne 2 */
                   <div style={{ marginBottom:8 }}>
                     <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:4 }}>
-                      <div style={{ width:28, height:28, borderRadius:'50%', flexShrink:0, background:'rgba(var(--gold-rgb),0.14)', border:'1px solid rgba(var(--gold-rgb),0.40)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                      <div style={{ width:28, height:28, borderRadius:'50%', flexShrink:0, background:'rgba(232,190,80,0.14)', border:'1px solid rgba(232,190,80,0.40)', display:'flex', alignItems:'center', justifyContent:'center' }}>
                         <svg width="15" height="15" viewBox="0 0 20 20" fill="none">
-                          <circle cx="10" cy="10" r="8.5" stroke="rgba(var(--gold-rgb),0.85)" strokeWidth="1.4"/>
-                          <circle cx="10" cy="10" r="1.2" fill="rgba(var(--gold-rgb),0.90)"/>
-                          <line x1="10" y1="10" x2="10" y2="4.5" stroke="rgba(var(--gold-rgb),0.90)" strokeWidth="1.4" strokeLinecap="round"/>
-                          <line x1="10" y1="10" x2="13.8" y2="12.2" stroke="rgba(var(--gold-rgb),0.70)" strokeWidth="1.2" strokeLinecap="round"/>
+                          <circle cx="10" cy="10" r="8.5" stroke="rgba(232,190,80,0.85)" strokeWidth="1.4"/>
+                          <circle cx="10" cy="10" r="1.2" fill="rgba(232,190,80,0.90)"/>
+                          <line x1="10" y1="10" x2="10" y2="4.5" stroke="rgba(232,190,80,0.90)" strokeWidth="1.4" strokeLinecap="round"/>
+                          <line x1="10" y1="10" x2="13.8" y2="12.2" stroke="rgba(232,190,80,0.70)" strokeWidth="1.2" strokeLinecap="round"/>
                         </svg>
                       </div>
                       <span style={{ fontSize:'var(--fs-h5, 12px)', fontWeight:700, letterSpacing:'0.06em', textTransform:'uppercase', color:'var(--gold)', lineHeight:1.2 }}>Une action rapide</span>
                     </div>
                     <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
                       <span style={{ fontSize:'var(--fs-h5, 12px)', fontWeight:600, color:'var(--gold-warm)' }}>{quickRitual.zoneName}</span>
-                      <span style={{ fontSize:'var(--fs-h5, 9px)', color:'rgba(var(--gold-rgb),0.45)', letterSpacing:'0.04em' }}>{quickZonesRemaining}/5 restantes</span>
+                      <span style={{ fontSize:'var(--fs-h5, 9px)', color:'rgba(232,190,80,0.45)', letterSpacing:'0.04em' }}>{quickZonesRemaining}/5 restantes</span>
                     </div>
                   </div>
                 ) : (
@@ -3210,7 +3253,7 @@ function RitualsSection({ userId, degradation, completedRituals, onToggleRitual,
                   </div>
                 )}
 
-                <div style={{ height:1, background:'rgba(var(--gold-rgb),0.18)', borderRadius:1 }} />
+                <div style={{ height:1, background:'rgba(232,190,80,0.18)', borderRadius:1 }} />
               </button>
 
               {showQuickModal && (
@@ -4510,7 +4553,7 @@ function ColonneFleur({ plant, gardenSettings, lumens, isMobile, todayLabel, pro
         {[
           { lv:1, label:'Basique', badge:'🌱', unlockInfo:'Disponible dès le départ', colorU:'var(--green)', bgU:'rgba(var(--green-rgb),0.14)',  bdU:'rgba(var(--green-rgb),0.30)'  },
           { lv:2, label:'Cool',    badge:'🌿', unlockInfo:'Atteignez le niveau 2',    colorU:'var(--zone-breath)', bgU:'rgba(var(--zone-breath-rgb),0.14)', bdU:'rgba(var(--zone-stem-rgb),0.30)'  },
-          { lv:3, label:'Extra',   badge:'🌟', unlockInfo:'Atteignez le niveau 3',    colorU:'var(--gold)', bgU:'rgba(var(--gold-rgb),0.14)', bdU:'rgba(var(--gold-rgb),0.30)'  },
+          { lv:3, label:'Extra',   badge:'🌟', unlockInfo:'Atteignez le niveau 3',    colorU:'var(--gold)', bgU:'rgba(232,190,80,0.14)', bdU:'rgba(232,190,80,0.30)'  },
         ].map(cfg => (
           <LevelBadge key={cfg.lv} {...cfg}
             unlocked={(profile?.level ?? 1) >= cfg.lv || userId === 'aca666ad-c7f9-4a33-81bd-8ea2bd89b0e7'}
@@ -5708,25 +5751,28 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
         <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:22, fontWeight:300, fontStyle:'italic', color:'#1a1208', lineHeight:1.3 }}>{contextMessage}</span>
       </div>
 
+      {/* ── Deux colonnes sur PC : la fleur | sa journée ── */}
+      <div style={{ display:'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'flex-start', gap: isMobile ? 18 : 26, width:'100%', maxWidth:1180, alignSelf:'center' }}>
+      <div style={{ flex: isMobile ? 'none' : '1.05 1 0', minWidth:0, position: isMobile ? 'static' : 'sticky', top:0 }}>
       {/* ── Carte fleur ── */}
       <div style={{
-        flexShrink:0, width: isMobile ? '100%' : '62%', alignSelf:'center',
-        borderRadius:20, overflow:'hidden',
-        background:'#1a1a28', backdropFilter:'blur(6px)',
-        border:'1px solid rgba(200,180,160,.25)',
-        boxShadow:'0 8px 40px rgba(0,0,0,.14)',
+        flexShrink:0, width:'100%',
+        borderRadius:26, overflow:'hidden',
+        background:'#f3ece4',
+        border:'4px solid rgba(255,255,255,0.9)',
+        boxShadow:'0 18px 50px rgba(120,80,60,.18), 0 2px 8px rgba(120,80,60,.08)',
       }}>
 
         {/* Zone fleur */}
-        <div ref={fleurZoneRef} style={{ position:'relative', height: isMobile ? 300 : 460, animation: isPostRitual ? 'mjFlowerIn 2.2s ease-out forwards' : 'none' }}>
+        <div ref={fleurZoneRef} style={{ position:'relative', height: isMobile ? 320 : 'min(62vh, 560px)', animation: isPostRitual ? 'mjFlowerIn 2.2s ease-out forwards' : 'none' }}>
           <PlantSVG key={celebrateKey} health={plant?.health ?? 5} gardenSettings={gardenSettings} lumensLevel={lumens?.level ?? 'faible'} lumensTotal={lumens?.total ?? 0} celebrate={celebrateKey > 0 || isPostRitual} />
 
           {/* Streak badge — desktop only (mobile: rendered below) */}
           {!isMobile && streak >= 1 && (
-            <div style={{ position:'absolute', top:12, right:12, zIndex:3, display:'flex', flexDirection:'column', alignItems:'center', padding:'6px 12px', borderRadius:12, background:'rgba(20,10,5,.55)', border:'1px solid rgba(255,200,80,.25)', backdropFilter:'blur(4px)' }}>
+            <div style={{ position:'absolute', top:12, right:12, zIndex:3, display:'flex', flexDirection:'column', alignItems:'center', padding:'6px 12px', borderRadius:14, background:'rgba(255,255,255,.6)', border:'1px solid rgba(255,255,255,.85)', backdropFilter:'blur(4px)' }}>
               <span style={{ fontSize:14 }}>🔥</span>
-              <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12, fontWeight:700, color:'rgba(255,220,100,.95)', lineHeight:1.1 }}>{streak} jour{streak > 1 ? 's' : ''}</span>
-              <span style={{ fontFamily:"'Jost',sans-serif", fontSize:9, color:'rgba(255,255,255,.5)', letterSpacing:'.06em' }}>de continuité</span>
+              <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12, fontWeight:700, color:'#a8621c', lineHeight:1.1 }}>{streak} jour{streak > 1 ? 's' : ''}</span>
+              <span style={{ fontFamily:"'Jost',sans-serif", fontSize:9, color:'rgba(42,31,20,.6)', letterSpacing:'.06em' }}>de continuité</span>
             </div>
           )}
 
@@ -5734,9 +5780,9 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
           {!isMobile && (
             <button
               onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
-              style={{ position:'absolute', top:12, left:12, zIndex:3, display:'flex', alignItems:'center', gap:8, padding:'16px 28px', borderRadius:100, background:'rgba(20,10,5,.45)', border:'1px solid rgba(255,255,255,.18)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:32, color:'rgba(255,255,255,.90)', backdropFilter:'blur(4px)', transition:'background .15s' }}
-              onMouseEnter={e => e.currentTarget.style.background='rgba(20,10,5,.65)'}
-              onMouseLeave={e => e.currentTarget.style.background='rgba(20,10,5,.45)'}
+              style={{ position:'absolute', top:12, left:12, zIndex:3, display:'flex', alignItems:'center', gap:8, padding:'10px 16px', borderRadius:100, background:'rgba(255,255,255,.55)', backdropFilter:'blur(8px)', border:'1px solid rgba(255,255,255,.85)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:32, color:'rgba(255,255,255,.90)', backdropFilter:'blur(4px)', transition:'background .15s' }}
+              onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,.8)'}
+              onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,.55)'}
             >
               🎨
             </button>
@@ -5747,9 +5793,9 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
               onClick={generateShareImage}
               disabled={generatingShare}
               title="Générer une image de partage"
-              style={{ position:'absolute', bottom:12, right:12, zIndex:3, display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, background:'rgba(20,10,5,.52)', border:'1px solid rgba(255,255,255,.20)', cursor: generatingShare ? 'wait' : 'pointer', fontFamily:"'Jost',sans-serif", fontSize:13, color:'rgba(255,255,255,.82)', backdropFilter:'blur(4px)', transition:'all .15s', opacity: generatingShare ? 0.55 : 1 }}
-              onMouseEnter={e => { if (!generatingShare) e.currentTarget.style.background='rgba(20,10,5,.75)' }}
-              onMouseLeave={e => { e.currentTarget.style.background='rgba(20,10,5,.52)' }}
+              style={{ position:'absolute', bottom:12, right:12, zIndex:3, display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, background:'rgba(255,255,255,.6)', backdropFilter:'blur(8px)', border:'1px solid rgba(255,255,255,.85)', cursor: generatingShare ? 'wait' : 'pointer', fontFamily:"'Jost',sans-serif", fontSize:13, color:'#2a1f14', transition:'all .15s', opacity: generatingShare ? 0.55 : 1 }}
+              onMouseEnter={e => { if (!generatingShare) e.currentTarget.style.background='rgba(255,255,255,.85)' }}
+              onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.6)' }}
             >
               {generatingShare ? '⏳' : '📷'} Partager
             </button>
@@ -5758,224 +5804,57 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
 
         {/* Mobile only — palette + share + streak sous la fleur */}
         {isMobile && (
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 16px 4px' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 14px' }}>
             <div style={{ display:'flex', alignItems:'center', gap:8 }}>
               <button
                 onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
-                style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, background:'rgba(255,255,255,.08)', border:'1px solid rgba(255,255,255,.15)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:22, color:'rgba(255,255,255,.85)' }}
+                style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, background:'rgba(255,255,255,.75)', border:'1px solid rgba(60,45,30,.10)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:22, color:'#2a1f14' }}
               >
                 🎨
               </button>
               <button
                 onClick={generateShareImage}
                 disabled={generatingShare}
-                style={{ display:'flex', alignItems:'center', gap:8, padding:'8px 18px', borderRadius:100, background:'rgba(255,255,255,.10)', border:'1px solid rgba(255,255,255,.20)', cursor: generatingShare ? 'wait' : 'pointer', fontFamily:"'Jost',sans-serif", fontSize:15, fontWeight:500, color:'rgba(255,255,255,.90)', opacity: generatingShare ? 0.55 : 1 }}
+                style={{ display:'flex', alignItems:'center', gap:8, padding:'8px 18px', borderRadius:100, background:'rgba(255,255,255,.75)', border:'1px solid rgba(60,45,30,.10)', cursor: generatingShare ? 'wait' : 'pointer', fontFamily:"'Jost',sans-serif", fontSize:15, fontWeight:500, color:'#2a1f14', opacity: generatingShare ? 0.55 : 1 }}
               >
                 <span style={{ fontSize:20 }}>{generatingShare ? '⏳' : '📷'}</span>
                 {generatingShare ? 'Génération…' : 'Partager'}
               </button>
             </div>
             {streak >= 1 && (
-              <div style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 14px', borderRadius:12, background:'rgba(20,10,5,.45)', border:'1px solid rgba(255,200,80,.2)' }}>
+              <div style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 14px', borderRadius:12, background:'rgba(255,255,255,.75)', border:'1px solid rgba(60,45,30,.10)' }}>
                 <span style={{ fontSize:16 }}>🔥</span>
                 <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-start' }}>
-                  <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12, fontWeight:700, color:'rgba(255,220,100,.95)', lineHeight:1.1 }}>{streak} jour{streak > 1 ? 's' : ''}</span>
-                  <span style={{ fontFamily:"'Jost',sans-serif", fontSize:9, color:'rgba(255,255,255,.5)', letterSpacing:'.06em' }}>de continuité</span>
+                  <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12, fontWeight:700, color:'#a8621c', lineHeight:1.1 }}>{streak} jour{streak > 1 ? 's' : ''}</span>
+                  <span style={{ fontFamily:"'Jost',sans-serif", fontSize:9, color:'#2a1f14', letterSpacing:'.06em' }}>de continuité</span>
                 </div>
               </div>
             )}
           </div>
         )}
 
-        {/* Panneau stats — fond sombre */}
-        {(() => {
-          const animDeg = Math.round(animHealth * 3.6)
-          return (
-            <div style={{ background:'linear-gradient(180deg,#1a1a28 0%,#0f0f1a 100%)', padding:'18px 20px 16px' }}>
-
-              {/* Hier → Aujourd'hui + cercle vitalité */}
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
-                <div style={{ flex:1, display:'flex', alignItems:'center', gap:12, flexWrap:'wrap' }}>
-
-                  {/* Post-rituel uniquement : comparaison avant/après */}
-                  {isPostRitual && displayBefore != null && healthDelta != null && healthDelta > 0 && (
-                    <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-start' }}>
-                      <span style={{ fontFamily:"'Jost',sans-serif", fontSize:14, letterSpacing:'.14em', textTransform:'uppercase', color:'rgba(255,255,255,.90)' }}>Avant</span>
-                      <span style={{ fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 34 : 40, fontWeight:300, color:'rgba(255,255,255,.95)', lineHeight:1 }}>{displayBefore}%</span>
-                    </div>
-                  )}
-
-                  {isPostRitual && displayBefore != null && healthDelta != null && healthDelta > 0 && (
-                    <span style={{ fontSize:20, color:'rgba(255,255,255,.80)', alignSelf:'center', marginTop:6 }}>→</span>
-                  )}
-
-                  {/* Aujourd'hui — chiffre animé */}
-                  <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-start' }}>
-                    <span style={{ fontFamily:"'Jost',sans-serif", fontSize:14, letterSpacing:'.14em', textTransform:'uppercase', color:'rgba(255,255,255,.95)' }}>Aujourd'hui</span>
-                    <span style={{ fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 38 : 46, fontWeight:300, color:'rgba(255,255,255,1.0)', lineHeight:1, transition:'color .2s' }}>{animHealth}%</span>
-                  </div>
-                </div>
-
-                {/* Cercle vitalité animé */}
-                <div style={{
-                  width:72, height:72, borderRadius:'50%', flexShrink:0,
-                  background:`conic-gradient(from -90deg, #5dc87a 0deg, #d4af37 ${Math.round(animDeg * .45)}deg, #c070a0 ${animDeg}deg, rgba(255,255,255,.08) ${animDeg}deg)`,
-                  padding:4,
-                  boxShadow:`0 0 ${8 + Math.round(animHealth / 10)}px rgba(93,200,122,.3)`,
-                  transition:'background .05s',
-                }}>
-                  <div style={{ width:'100%', height:'100%', borderRadius:'50%', background:'#12121e', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:1 }}>
-                    <span style={{ fontFamily:"'Jost',sans-serif", fontSize:11, letterSpacing:'.10em', textTransform:'uppercase', color:'rgba(255,255,255,.85)' }}>Vitalité</span>
-                    <span style={{ fontFamily:"'Jost',sans-serif", fontSize:20, fontWeight:700, color:'#fff', lineHeight:1 }}>{animHealth}%</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Delta — source : ritualDelta si dispo, sinon healthDelta */}
-              {displayDelta != null && displayDelta > 0 && (
-                <div style={{ fontFamily:"'Jost',sans-serif", fontSize:15, color:'rgba(160,255,150,1.0)', marginTop:8, fontWeight:600 }}>
-                  ✦ +{displayDelta}% grâce à ton attention
-                </div>
-              )}
-
-              {/* Barre de progression animée + point lumineux */}
-              <div style={{ position:'relative', marginTop:12, height:7, borderRadius:3, background:'rgba(255,255,255,.18)' }}>
-                <div style={{ width:`${barPct}%`, height:'100%', borderRadius:3, background:'linear-gradient(to right, #5dc87a, #d4af37)' }}/>
-                {isPostRitual && barPct > 1 && (
-                  <div style={{
-                    position:'absolute', top:'50%', left:`${barPct}%`,
-                    transform:'translate(-50%, -50%)',
-                    width:12, height:12, borderRadius:'50%',
-                    background:'#fff',
-                    boxShadow:'0 0 6px 2px rgba(212,175,55,.9), 0 0 14px 5px rgba(212,175,55,.45)',
-                    animation:'mjGlowDot 1.4s ease-in-out infinite',
-                  }}/>
-                )}
-              </div>
-
-              {/* Caption */}
-              <div style={{ fontFamily:"'Jost',sans-serif", fontSize:15, color:'rgba(255,255,255,.90)', marginTop:10, letterSpacing:'.04em' }}>
-                Ta régularité fait toute la différence 🌿
-              </div>
-            </div>
-          )
-        })()}
       </div>
 
-      {/* ── Carte narrative IA ── */}
-      <div style={{
-        padding:'20px 22px', borderRadius:16,
-        background:'rgba(255,255,255,.65)', backdropFilter:'blur(8px)',
-        border:'1px solid rgba(120,184,124,.25)',
-        boxShadow:'0 4px 20px rgba(0,0,0,.07)',
-        display:'flex', flexDirection:'column', gap:10,
-      }}>
-        <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-          <span style={{ fontSize:20, flexShrink:0 }}>{postRitualMood === 'encore_lourd' ? '🌿' : '❤️'}</span>
-          <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 22 : 28, fontWeight:600, color:'#1a1208', lineHeight:1.3 }}>{narrative.headline}</span>
-        </div>
-        {postRitualMood === 'encore_lourd' ? (
-          <>
-            <p style={{ margin:0, fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 18 : 22, fontStyle:'italic', color:'rgba(50,35,20,0.75)', lineHeight:1.7 }}>{narrative.body}</p>
-            <p style={{ margin:0, fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 14 : 15, color:'rgba(50,35,20,0.45)', lineHeight:1.5 }}>{narrative.accent}</p>
-          </>
-        ) : jardinInsightLoading ? (
-          <div style={{ display:'flex', alignItems:'center', gap:6, padding:'4px 0' }}>
-            {[0, .2, .4].map(d => (
-              <div key={d} style={{ width:5, height:5, borderRadius:'50%', background:'#7cb87c', opacity:.5, animation:`onbPulse 1.2s ease-in-out ${d}s infinite` }}/>
-            ))}
-          </div>
-        ) : jardinInsight ? (
-          <p style={{ margin:0, fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 18 : 24, fontStyle:'italic', color:'#1a1208', lineHeight:1.65 }}>{jardinInsight}</p>
-        ) : (
-          <>
-            <p style={{ margin:0, fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 15 : 15, color:'#1a1208', lineHeight:1.65 }}>{narrative.body}</p>
-            <p style={{ margin:0, fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 17 : 18, fontStyle:'italic', color:'#a04040', lineHeight:1.5 }}>{narrative.accent}</p>
-          </>
-        )}
-        <div style={{ width:32, height:1.5, background:'rgba(120,184,124,.4)', borderRadius:1 }}/>
       </div>
-
-      {/* ── Section bénéfices ── */}
-      <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:8 }}>
-          <span style={{ fontSize:16 }}>✨</span>
-          <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 21 : 28, fontWeight:600, color:'#1a1208' }}>Ce que cela t'apporte aujourd'hui</span>
-        </div>
-
-        {/* 3 cartes bénéfices — IA ou fallback */}
-        {benefitsLoading ? (
-          <div style={{ display:'flex', gap:10, flexDirection: isMobile ? 'column' : 'row' }}>
-            {[0,1,2].map(i => (
-              <div key={i} style={{ flex:1, padding:'14px', borderRadius:14, background:'rgba(255,255,255,0.55)', border:'1px solid rgba(200,180,160,.2)', display:'flex', alignItems:'center', justifyContent:'center', minHeight:72, gap:5 }}>
-                {[0,.15,.3].map(d => (
-                  <div key={d} style={{ width:5, height:5, borderRadius:'50%', background:'#7cb87c', opacity:.5, animation:`onbPulse 1.2s ease-in-out ${d}s infinite` }}/>
-                ))}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div style={{ display:'flex', gap:10, flexDirection: isMobile ? 'column' : 'row' }}>
-            {(aiBenefits ?? benefits).map((b, i) => (
-              <div key={i} style={{
-                flex:1, padding:'14px 14px', borderRadius:14,
-                background:'rgba(255,255,255,0.82)',
-                border:`1px solid ${b.border ?? 'rgba(120,184,124,.3)'}`,
-                backdropFilter:'blur(10px)',
-                WebkitBackdropFilter:'blur(10px)',
-                display:'flex', flexDirection:'column', gap:6, alignItems:'center', textAlign:'center',
-              }}>
-                {b.icon && <span style={{ fontSize:20 }}>{b.icon}</span>}
-                <span style={{ fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 17 : 22, fontWeight:700, color:'rgba(30,20,8,.9)', lineHeight:1.3 }}>{b.title}</span>
-                <span style={{ fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 15 : 18, color:'rgba(30,20,8,.7)', lineHeight:1.5 }}>{b.desc}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Citation IA */}
-        <div style={{ textAlign:'center', display:'flex', flexDirection:'column', gap:6, padding:'12px 16px', borderRadius:14, background:'rgba(255,255,255,0.55)', backdropFilter:'blur(8px)', WebkitBackdropFilter:'blur(8px)', minHeight:60, justifyContent:'center' }}>
-          {quoteLoading ? (
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6 }}>
-              {[0,.15,.3].map(d => (
-                <div key={d} style={{ width:5, height:5, borderRadius:'50%', background:'rgba(30,20,8,.4)', opacity:.5, animation:`onbPulse 1.2s ease-in-out ${d}s infinite` }}/>
-              ))}
-            </div>
-          ) : (
-            <>
-              <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'center', gap:6 }}>
-                <span style={{ fontFamily:'Georgia,serif', fontSize:26, color:'rgba(30,20,8,.75)', lineHeight:.7, flexShrink:0, marginTop:3 }}>"</span>
-                <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 20 : 20, fontStyle:'italic', color:'rgba(10,5,0,.90)', lineHeight:1.55, fontWeight:600 }}>
-                  {jardinQuote ?? "Prendre soin de toi, c'est la plus belle graine que tu puisses semer."}
-                  {'"'}
-                </span>
-              </div>
-              <span style={{ fontSize:14, color:'rgba(10,5,0,.65)', letterSpacing:'.08em' }}>— ♡ —</span>
-            </>
-          )}
-        </div>
+      <div style={{ flex: isMobile ? 'none' : '1 1 0', minWidth:0, display:'flex', flexDirection:'column', gap: isMobile ? 16 : 18 }}>
+      <FleurDuJour
+        userId={userId}
+        plant={plant}
+        animHealth={animHealth}
+        displayDelta={displayDelta}
+        isMobile={isMobile}
+        jardinInsight={jardinInsight}
+        jardinInsightLoading={jardinInsightLoading}
+        aiBenefits={aiBenefits}
+        benefits={benefits}
+        jardinQuote={jardinQuote}
+        onCta={() => {
+          scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+          setTimeout(() => onOpenNeedModal ? onOpenNeedModal() : setShowNeedModal(true), 350)
+        }}
+      />
       </div>
-
-      {/* ── CTA principal ── */}
-      <div style={{ display:'flex', flexDirection:'column', alignItems:'stretch', gap:6 }}>
-        <button
-          onClick={() => {
-            scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
-            setTimeout(() => onOpenNeedModal ? onOpenNeedModal() : setShowNeedModal(true), 350)
-          }}
-          style={{ padding:'15px 28px', borderRadius:100, border:'none', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:20, fontWeight:600, color:'#fff', background:'linear-gradient(90deg,#9060b8,#b07040,#7cb87c)', backgroundSize:'200% 100%', boxShadow:'0 6px 24px rgba(100,80,160,.3)', transition:'transform .15s, box-shadow .15s, background-position .4s', letterSpacing:'.02em', display:'flex', alignItems:'center', justifyContent:'center', gap:10 }}
-          onMouseEnter={e => { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow='0 10px 30px rgba(100,80,160,.4)'; e.currentTarget.style.backgroundPosition='100% 0' }}
-          onMouseLeave={e => { e.currentTarget.style.transform='none'; e.currentTarget.style.boxShadow='0 6px 24px rgba(100,80,160,.3)'; e.currentTarget.style.backgroundPosition='0% 0' }}
-        >
-          <span style={{ fontSize:16 }}>🌸</span>
-          Je fais grandir ma fleur aujourd'hui
-          <span style={{ fontSize:14, opacity:.8 }}>→</span>
-        </button>
-        <div style={{ textAlign:'center', fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 17 : 16, fontStyle:'italic', color:'rgba(30,20,8,.60)', letterSpacing:'.02em' }}>
-          Un nouveau moment rien que pour toi
-        </div>
       </div>
-
 
     </div>{/* fin contenu scrollable */}
     </div>{/* fin wrapper relatif */}
@@ -6008,12 +5887,12 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
               padding:'12px 20px', borderRadius:14, cursor:'pointer',
               marginBottom:10,
               background: timeContext === 'matin'
-                ? 'linear-gradient(135deg,rgba(var(--gold-rgb),0.15),rgba(var(--gold-rgb),0.06))'
+                ? 'linear-gradient(135deg,rgba(232,190,80,0.15),rgba(232,190,80,0.06))'
                 : timeContext === 'aprem'
                 ? 'linear-gradient(135deg,rgba(var(--green-rgb),0.12),rgba(var(--green-rgb),0.05))'
                 : 'linear-gradient(135deg,rgba(var(--lumens-rgb),0.12),rgba(var(--lumens-rgb),0.05))',
               border: timeContext === 'matin'
-                ? '1px solid rgba(var(--gold-rgb),0.30)'
+                ? '1px solid rgba(232,190,80,0.30)'
                 : timeContext === 'aprem'
                 ? '1px solid rgba(var(--green-rgb),0.25)'
                 : '1px solid rgba(var(--lumens-rgb),0.25)',
@@ -6067,7 +5946,7 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
                     <div style={{ fontSize: isMobile ? 14 : 13, color:'var(--gold-warm)', fontWeight:500, marginBottom:2 }}>Faire mon bilan du jour</div>
                     <div style={{ fontSize: isMobile ? 11 : 10, color:'rgba(var(--ritual-modal-text-rgb),0.4)', fontStyle:'italic' }}>Prendre soin de soi commence ici</div>
                   </div>
-                  <div style={{ display:'flex', alignItems:'center', gap:4, padding:'3px 8px', borderRadius:20, background:'rgba(var(--gold-rgb),0.12)', border:'1px solid rgba(var(--gold-rgb),0.30)', fontSize:'var(--fs-h5, 11px)', color:'var(--gold)', fontWeight:600, flexShrink:0 }}>
+                  <div style={{ display:'flex', alignItems:'center', gap:4, padding:'3px 8px', borderRadius:20, background:'rgba(232,190,80,0.12)', border:'1px solid rgba(232,190,80,0.30)', fontSize:'var(--fs-h5, 11px)', color:'var(--gold)', fontWeight:600, flexShrink:0 }}>
                     +3 ✦
                   </div>
                 </button>
@@ -6094,12 +5973,12 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
                     display:'flex', alignItems:'center', justifyContent:'center', gap:10,
                     padding:'13px 20px', borderRadius:13, cursor:'pointer',
                     background: timeContext === 'matin'
-                      ? 'linear-gradient(135deg,rgba(var(--gold-rgb),0.14),rgba(var(--gold-rgb),0.06))'
+                      ? 'linear-gradient(135deg,rgba(232,190,80,0.14),rgba(232,190,80,0.06))'
                       : timeContext === 'aprem'
                       ? 'linear-gradient(135deg,rgba(var(--green-rgb),0.12),rgba(var(--green-rgb),0.05))'
                       : 'linear-gradient(135deg,rgba(var(--lumens-rgb),0.12),rgba(var(--lumens-rgb),0.05))',
                     border: timeContext === 'matin'
-                      ? '1px solid rgba(var(--gold-rgb),0.32)'
+                      ? '1px solid rgba(232,190,80,0.32)'
                       : timeContext === 'aprem'
                       ? '1px solid rgba(var(--green-rgb),0.28)'
                       : '1px solid rgba(var(--lumens-rgb),0.28)',

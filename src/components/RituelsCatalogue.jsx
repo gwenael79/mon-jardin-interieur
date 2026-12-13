@@ -420,10 +420,42 @@ export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRouti
 
 // Les objectifs en base sont écrits au tutoiement : passage simple au vouvoiement
 // pour l'univers zen (formes courantes ; la fiche complète garde son texte).
+// Verbes irréguliers fréquents à la 2e personne : forme « tu » → forme « vous »
+const IRREGULIERS = {
+  es: 'êtes', as: 'avez', fais: 'faites', dis: 'dites', vas: 'allez', peux: 'pouvez', veux: 'voulez',
+  dois: 'devez', sais: 'savez', prends: 'prenez', apprends: 'apprenez', comprends: 'comprenez',
+  reprends: 'reprenez', viens: 'venez', reviens: 'revenez', deviens: 'devenez', tiens: 'tenez',
+  sens: 'sentez', ressens: 'ressentez', pars: 'partez', sors: 'sortez', dors: 'dormez', mets: 'mettez',
+  permets: 'permettez', vois: 'voyez', bois: 'buvez', crois: 'croyez', lis: 'lisez', écris: 'écrivez',
+  vis: 'vivez', ouvres: 'ouvrez', offres: 'offrez', accueilles: 'accueillez', recueilles: 'recueillez',
+  choisis: 'choisissez', réussis: 'réussissez', grandis: 'grandissez', remplis: 'remplissez',
+  ralentis: 'ralentissez', finis: 'finissez', nourris: 'nourrissez', fleuris: 'fleurissez', t: 'vous',
+}
+// Conjugue le verbe qui suit « vous » (ou « vous vous ») : respires → respirez, attends → attendez…
+function conjuguerApresVous(texte) {
+  return texte.replace(/\b([Vv]ous)( vous| le| la| les| en| y| lui| leur)? ([a-zàâçéèêëîïôûùüÿœ]+)/g, (m, v, refl, mot) => {
+    let f = IRREGULIERS[mot]
+    if (!f) {
+      if (/[^e]es$/.test(mot) && mot.length > 3) f = mot.slice(0, -2) + 'ez'
+      else if (/ds$/.test(mot)) f = mot.slice(0, -1) + 'ez'
+      else f = mot
+    }
+    return `${v}${refl || ''} ${f}`
+  })
+}
+// Impératifs fréquents en début de phrase : « Continue… » → « Continuez… »
+const IMPERATIFS = {
+  Continue: 'Continuez', Prends: 'Prenez', Respire: 'Respirez', Offre: 'Offrez', Accueille: 'Accueillez',
+  Laisse: 'Laissez', Ose: 'Osez', Pose: 'Posez', Observe: 'Observez', Écoute: 'Écoutez', Ferme: 'Fermez',
+  Imagine: 'Imaginez', Souviens: 'Souvenez', Garde: 'Gardez', Avance: 'Avancez', Savoure: 'Savourez',
+  Reviens: 'Revenez', Fais: 'Faites', Sois: 'Soyez', Choisis: 'Choisissez', Ralentis: 'Ralentissez', Remarque: 'Remarquez',
+}
+const IMPERATIFS_RE = new RegExp(`(^|[.!?:…]\\s+|«\\s*)(${Object.keys(IMPERATIFS).join('|')})\\b`, 'g')
 export function vouvoyer(t = '') {
-  return t
+  const pronoms = t
     .replace(/\bt'/g, "vous ").replace(/\bT'/g, 'Vous ')
-    .replace(/\bte\b/g, 'vous').replace(/\btoi\b/g, 'vous').replace(/\btu\b/g, 'vous')
+    .replace(/\bte\b/g, 'vous').replace(/\btoi\b/g, 'vous').replace(/\btu\b/g, 'vous').replace(/\bTu\b/g, 'Vous')
     .replace(/\bton\b/g, 'votre').replace(/\bta\b/g, 'votre').replace(/\btes\b/g, 'vos')
     .replace(/\bTe\b/g, 'Vous').replace(/\bTon\b/g, 'Votre').replace(/\bTa\b/g, 'Votre').replace(/\bTes\b/g, 'Vos')
+  return conjuguerApresVous(pronoms).replace(IMPERATIFS_RE, (m, debut, verbe) => debut + IMPERATIFS[verbe])
 }
