@@ -206,14 +206,18 @@ const SLIDES_CONFIG = [
     id:        'boite_graine', illusKey: 'boite_graine', image: '/Boiteagraines.png',
     badge:     'Boîte à graines',    icon: '🌱',
     title:     'La boîte à graines',
-    subtitle:  'Déposez ce soir les graines de vos intentions pour demain.',
+    subtitle:  'Dépose ce soir les graines de tes intentions pour demain.',
     guideDesc: 'Cultive ton estime de toi',
+    // Univers zen : vouvoiement
+    subtitleZen:  'Déposez ce soir les graines de vos intentions pour demain.',
+    guideDescZen: 'Cultivez votre estime de vous',
     color:     '#4a8060',
     btnLabel:  'Ouvrir ma boîte',
     btnGrad:   'linear-gradient(135deg, #5a9870, #3a6850)',
     btnShadow: 'rgba(60,120,80,.34)',
     Component: ScreenBoiteAGraine,
-    hiddenFromCarousel: true,
+    // Visible par tous, en second slide après « Ton jardin intérieur »
+    hiddenFromCarousel: false,
   },
 ]
 
@@ -2379,12 +2383,8 @@ export default function DashboardPage() {
     const slot = getTimeSlot()
     if (slot === 'morning') return visible
     const withoutBilan = visible.filter(s => s.id !== 'bilan')
-    if (slot === 'afternoon') return withoutBilan
-    // soir : boite_graine en tête (si présent dans le carrousel)
-    const boite = withoutBilan.find(s => s.id === 'boite_graine')
-    if (!boite) return withoutBilan
-    const rest  = withoutBilan.filter(s => s.id !== 'boite_graine')
-    return [boite, ...rest]
+    // « Ton jardin intérieur » reste l'écran d'arrivée à toute heure (la boîte à graines suit)
+    return withoutBilan
   }, [devModeActive, ambiance])
 
   // ── Stripe return ──
