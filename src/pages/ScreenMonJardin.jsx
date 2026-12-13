@@ -14,7 +14,7 @@ import { useIsMobile, LumenBadge, LumensCard, useProfile, AIInsightBlock } from 
 import { useSlideInsight } from '../hooks/useSlideInsight'
 import { ExerciseDetail, useRituels, PLANT_RITUALS_EMPTY } from './mafleur_rituels'
 import NeedSelectionModal from '../components/NeedSelectionModal'
-import FleurDuJour from '../components/FleurDuJour'
+import FleurDuJour, { VitaliteSol } from '../components/FleurDuJour'
 import { useUnivers } from '../hooks/useAmbiance'
 import RitualSuggestionModal, { RITUALS as SUGGESTION_RITUALS } from '../components/RitualSuggestionModal'
 
@@ -5709,6 +5709,16 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
         <div style={{ position:'absolute', left:0, right:0, top:0, height:'34%', background:'radial-gradient(ellipse 70% 100% at 0% 0%, rgba(5,12,30,.5) 0%, rgba(5,12,30,0) 70%)', pointerEvents:'none' }}/>
       </div>
 
+      {/* Vitalité posée dans le sol, sous la fleur */}
+      <div style={{
+        position:'absolute', zIndex:1, pointerEvents:'none',
+        left: isMobile ? 0 : 0, right: isMobile ? 0 : 'min(470px, 40%)',
+        ...(isMobile ? { top:'calc(min(70vh, 600px) + 18px)' } : { bottom:'6%' }),
+        display:'flex', justifyContent:'center', animation:'mjPanneauIn .7s ease both',
+      }}>
+        <VitaliteSol animHealth={animHealth} displayDelta={displayDelta} isMobile={isMobile}/>
+      </div>
+
       {/* PC : panneau à droite, sur toute la hauteur */}
       {!isMobile && (
         <div style={{ position:'absolute', top:0, right:0, bottom:0, width:'min(470px, 40%)', background:'linear-gradient(180deg, #faf5f2 0%, #f5ede6 100%)', boxShadow:'-18px 0 50px rgba(0,0,0,.18)' }}/>
@@ -5741,7 +5751,7 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
       {/* Panneau de la journée : colonne à droite sur PC, feuille qui monte sur mobile */}
       <div ref={scrollContainerRef} className="mj-panneau" style={isMobile ? {
         position:'absolute', inset:0, zIndex:1, overflowY:'auto', WebkitOverflowScrolling:'touch',
-        paddingTop:'min(58vh, 470px)', boxSizing:'border-box',
+        paddingTop:'calc(min(70vh, 600px) + 108px)', boxSizing:'border-box',
       } : {
         position:'absolute', top:0, right:0, bottom:0, width:'min(470px, 40%)', zIndex:1,
         overflowY:'auto', padding:'38px 38px 34px', boxSizing:'border-box',

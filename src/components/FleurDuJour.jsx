@@ -63,32 +63,6 @@ export default function FleurDuJour({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {/* ── 1. Vitalité ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-        <div style={{
-          width: 74, height: 74, borderRadius: '50%', flexShrink: 0, padding: 5, boxSizing: 'border-box',
-          background: `conic-gradient(from -90deg, ${palette.accent} ${Math.round(animHealth * 3.6)}deg, rgba(60,45,30,0.10) 0deg)`,
-          boxShadow: `0 6px 18px ${palette.accent}30`,
-        }}>
-          <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: '#fffdfa', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 20, fontWeight: 600, color: '#2a1f14', lineHeight: 1 }}>{animHealth}<span style={{ fontSize: 12, fontWeight: 500, marginLeft: 1 }}>%</span></span>
-          </div>
-        </div>
-        <div style={{ minWidth: 0 }}>
-          <div style={petitTitre}>{ton('Vitalité de ta fleur', 'Vitalité de votre fleur')}</div>
-          <div style={{ ...titreSection, fontSize: isMobile ? 20 : 21, marginTop: 4 }}>
-            {displayDelta > 0
-              ? ton(`+${displayDelta} % grâce à ton attention`, `+${displayDelta} % grâce à votre attention`)
-              : nourrie ? ton('Elle a reçu tes soins aujourd’hui', 'Elle a reçu vos soins aujourd’hui')
-                        : ton('Elle attend ton prochain geste', 'Elle attend votre prochain geste')}
-          </div>
-          <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: 'rgba(42,31,20,0.6)', marginTop: 3 }}>
-            {ton('Chaque rituel ajoute +2 % à ta fleur', 'Chaque rituel ajoute +2 % à votre fleur')}
-          </div>
-        </div>
-      </div>
-
-      {separateur}
 
       {/* ── 2. La journée, telle qu'elle est ── */}
       {faitsDuJour != null && (nourrie ? (
@@ -173,6 +147,39 @@ export default function FleurDuJour({
           « {adapter(jardinQuote)} »
         </p>
       )}
+    </div>
+  )
+}
+
+// ── Vitalité posée dans le sol de la scène ─────────────────────────────
+export function VitaliteSol({ animHealth, displayDelta, isMobile }) {
+  const { ton, zen } = useUnivers()
+  const deg = Math.round(animHealth * 3.6)
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 16,
+      padding: isMobile ? '10px 18px 10px 10px' : '12px 24px 12px 12px', borderRadius: 100,
+      background: 'rgba(30,18,10,0.38)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+      border: '1px solid rgba(255,235,200,0.22)', boxShadow: '0 10px 30px rgba(0,0,0,0.30)',
+    }}>
+      <div style={{
+        width: isMobile ? 54 : 62, height: isMobile ? 54 : 62, borderRadius: '50%', flexShrink: 0, padding: 4, boxSizing: 'border-box',
+        background: `conic-gradient(from -90deg, ${zen ? '#a8d4ac' : '#f2b8d2'} ${deg}deg, rgba(255,255,255,0.16) 0deg)`,
+      }}>
+        <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: 'rgba(30,18,10,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 16 : 18, fontWeight: 600, color: '#fff', lineHeight: 1 }}>{animHealth}<span style={{ fontSize: 11, fontWeight: 500, marginLeft: 1 }}>%</span></span>
+        </div>
+      </div>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 10.5, fontWeight: 600, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(255,240,215,0.75)' }}>
+          {ton('Vitalité de ta fleur', 'Vitalité de votre fleur')}
+        </div>
+        <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 18 : 20, fontStyle: 'italic', color: '#fff', lineHeight: 1.2, marginTop: 2 }}>
+          {displayDelta > 0
+            ? ton(`+${displayDelta} % grâce à ton attention`, `+${displayDelta} % grâce à votre attention`)
+            : 'Chaque rituel ajoute +2 %'}
+        </div>
+      </div>
     </div>
   )
 }
