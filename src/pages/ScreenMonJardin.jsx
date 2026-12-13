@@ -5725,15 +5725,6 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
         <div ref={fleurZoneRef} style={{ position:'relative', height: isMobile ? 320 : 'min(62vh, 560px)', animation: isPostRitual ? 'mjFlowerIn 2.2s ease-out forwards' : 'none' }}>
           <PlantSVG key={celebrateKey} health={plant?.health ?? 5} gardenSettings={gardenSettings} lumensLevel={lumens?.level ?? 'faible'} lumensTotal={lumens?.total ?? 0} celebrate={celebrateKey > 0 || isPostRitual} />
 
-          {/* Streak badge — desktop only (mobile: rendered below) */}
-          {!isMobile && streak >= 1 && (
-            <div style={{ position:'absolute', top:12, right:12, zIndex:3, display:'flex', flexDirection:'column', alignItems:'center', padding:'6px 12px', borderRadius:14, background:'rgba(255,255,255,.6)', border:'1px solid rgba(255,255,255,.85)', backdropFilter:'blur(4px)' }}>
-              <span style={{ fontSize:14 }}>🔥</span>
-              <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12, fontWeight:700, color:'#a8621c', lineHeight:1.1 }}>{streak} jour{streak > 1 ? 's' : ''}</span>
-              <span style={{ fontFamily:"'Jost',sans-serif", fontSize:9, color:'rgba(42,31,20,.6)', letterSpacing:'.06em' }}>de continuité</span>
-            </div>
-          )}
-
           {/* Bouton personnaliser — desktop only (mobile: rendered below) */}
           {!isMobile && (
             <button
@@ -5745,49 +5736,17 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
               🎨
             </button>
           )}
-          {/* Bouton partage photo — desktop */}
-          {!isMobile && (
-            <button
-              onClick={generateShareImage}
-              disabled={generatingShare}
-              title="Générer une image de partage"
-              style={{ position:'absolute', bottom:12, right:12, zIndex:3, display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, background:'rgba(255,255,255,.6)', backdropFilter:'blur(8px)', border:'1px solid rgba(255,255,255,.85)', cursor: generatingShare ? 'wait' : 'pointer', fontFamily:"'Jost',sans-serif", fontSize:13, color:'#2a1f14', transition:'all .15s', opacity: generatingShare ? 0.55 : 1 }}
-              onMouseEnter={e => { if (!generatingShare) e.currentTarget.style.background='rgba(255,255,255,.85)' }}
-              onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.6)' }}
-            >
-              {generatingShare ? '⏳' : '📷'} Partager
-            </button>
-          )}
         </div>
 
-        {/* Mobile only — palette + share + streak sous la fleur */}
+        {/* Mobile only — réglages sous la fleur */}
         {isMobile && (
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 14px' }}>
-            <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-              <button
-                onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
-                style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, background:'rgba(255,255,255,.75)', border:'1px solid rgba(60,45,30,.10)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:22, color:'#2a1f14' }}
-              >
-                🎨
-              </button>
-              <button
-                onClick={generateShareImage}
-                disabled={generatingShare}
-                style={{ display:'flex', alignItems:'center', gap:8, padding:'8px 18px', borderRadius:100, background:'rgba(255,255,255,.75)', border:'1px solid rgba(60,45,30,.10)', cursor: generatingShare ? 'wait' : 'pointer', fontFamily:"'Jost',sans-serif", fontSize:15, fontWeight:500, color:'#2a1f14', opacity: generatingShare ? 0.55 : 1 }}
-              >
-                <span style={{ fontSize:20 }}>{generatingShare ? '⏳' : '📷'}</span>
-                {generatingShare ? 'Génération…' : 'Partager'}
-              </button>
-            </div>
-            {streak >= 1 && (
-              <div style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 14px', borderRadius:12, background:'rgba(255,255,255,.75)', border:'1px solid rgba(60,45,30,.10)' }}>
-                <span style={{ fontSize:16 }}>🔥</span>
-                <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-start' }}>
-                  <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12, fontWeight:700, color:'#a8621c', lineHeight:1.1 }}>{streak} jour{streak > 1 ? 's' : ''}</span>
-                  <span style={{ fontFamily:"'Jost',sans-serif", fontSize:9, color:'#2a1f14', letterSpacing:'.06em' }}>de continuité</span>
-                </div>
-              </div>
-            )}
+          <div style={{ display:'flex', alignItems:'center', padding:'12px 14px' }}>
+            <button
+              onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
+              style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, background:'rgba(255,255,255,.75)', border:'1px solid rgba(60,45,30,.10)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:22, color:'#2a1f14' }}
+            >
+              🎨
+            </button>
           </div>
         )}
 
