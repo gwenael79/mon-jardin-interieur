@@ -87,12 +87,12 @@ export default function FleurPeinte({ health, variete, children }) {
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
       <style>{`
-        @keyframes fp_respire { 0%,100% { transform: scale(1.02) } 50% { transform: scale(1.055) } }
+        @keyframes fp_respire { 0%,100% { transform: scale(1.03) translateY(0) } 50% { transform: scale(1.07) translateY(-6px) } }
         @keyframes fp_entree  { from { opacity: 0 } to { opacity: 1 } }
         @keyframes fp_monte   { 0% { transform: translateY(0); opacity: 0 } 20% { opacity: .9 } 100% { transform: translateY(-90px); opacity: 0 } }
         @keyframes fp_eclat   { 0% { opacity: 0; transform: scale(.6) } 30% { opacity: 1 } 100% { opacity: 0; transform: scale(1.5) } }
       `}</style>
-      <div style={{ position: 'absolute', inset: 0, animation: 'fp_respire 14s ease-in-out infinite', transformOrigin: 'center 70%' }}>
+      <div style={{ position: 'absolute', inset: 0, animation: 'fp_respire 11s ease-in-out infinite', transformOrigin: 'center 70%' }}>
         {precedente && <img src={precedente} alt="" style={calque}/>}
         <img key={affichee} src={affichee} alt="Ma fleur" style={{ ...calque, animation: precedente ? 'fp_entree 1.5s ease both' : 'none' }}/>
       </div>
@@ -202,18 +202,30 @@ export function EvolutionFleurModal({ variete, health, onClose, accent = '#7d436
     if (!lecture) return
     const t = setInterval(() => {
       setStade(s => { if (s >= 6) { setLecture(false); return 6 } return s + 1 })
-    }, 1500)
+    }, 2300)
     return () => clearInterval(t)
   }, [lecture])
 
   const src = imageFleur(v, stade)
   const dispo = useImageDisponible(src)
   const info = STADES_INFO[stade - 1]
+
+  // Fondu enchaîné : l'image précédente reste dessous pendant que la nouvelle apparaît
+  const [vue, setVue] = useState(null)
+  const [avant, setAvant] = useState(null)
+  useEffect(() => {
+    if (dispo !== true || src === vue) return
+    setAvant(vue); setVue(src)
+    const t = setTimeout(() => setAvant(null), 1500)
+    return () => clearTimeout(t)
+  }, [dispo, src]) // eslint-disable-line react-hooks/exhaustive-deps
   const T = (f, z) => (zen ? z : f)
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 1200, background: 'rgba(30,20,10,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14 }}>
-      <style>{`@keyframes fp_evo { from { opacity: 0; transform: scale(1.03) } to { opacity: 1; transform: scale(1) } }`}</style>
+      <style>{`@keyframes fp_evo { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes fp_respire { 0%,100% { transform: scale(1.03) translateY(0) } 50% { transform: scale(1.07) translateY(-6px) } }
+        @keyframes fp_monte { 0% { transform: translateY(0); opacity: 0 } 20% { opacity: .9 } 100% { transform: translateY(-90px); opacity: 0 } }`}</style>
       <div onClick={e => e.stopPropagation()} style={{ width: 'min(620px, 100%)', maxHeight: '94vh', overflowY: 'auto', borderRadius: 24, background: '#faf5f2', boxShadow: '0 24px 70px rgba(0,0,0,0.28)', padding: '18px 18px 16px', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 25, fontStyle: 'italic', fontWeight: 600, color: '#2a1f14' }}>
@@ -235,11 +247,27 @@ export function EvolutionFleurModal({ variete, health, onClose, accent = '#7d436
 
         {/* Grande image */}
         <div style={{ position: 'relative', borderRadius: 18, overflow: 'hidden', aspectRatio: '1 / 0.8', background: '#efe7dc' }}>
-          {dispo
-            ? <img key={src} src={src} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 62%', animation: 'fp_evo .9s ease both' }}/>
-            : <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, fontFamily: "'Jost',sans-serif", color: 'rgba(42,31,20,0.5)', fontSize: 14 }}>
-                <span style={{ fontSize: 36 }}>{VARIETES.find(x => x.id === v)?.emoji}</span>Image à venir
-              </div>}
+          {dispo && vue ? (
+            <div style={{ position: 'absolute', inset: 0, animation: 'fp_respire 11s ease-in-out infinite', transformOrigin: 'center 70%' }}>
+              {avant && <img src={avant} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 62%' }}/>}
+              <img key={vue} src={vue} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 62%', animation: avant ? 'fp_evo 1.4s ease both' : 'none' }}/>
+            </div>
+          ) : dispo === false ? (
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, fontFamily: "'Jost',sans-serif", color: 'rgba(42,31,20,0.5)', fontSize: 14 }}>
+              <span style={{ fontSize: 36 }}>{VARIETES.find(x => x.id === v)?.emoji}</span>Image à venir
+            </div>
+          ) : null}
+          {dispo && (
+            <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+              {PARTICULES.map((p, i) => (
+                <span key={i} style={{
+                  position: 'absolute', left: `${p.left}%`, top: `${p.top}%`, width: p.taille, height: p.taille, borderRadius: '50%',
+                  background: 'rgba(255,246,210,0.95)', boxShadow: '0 0 8px 2px rgba(255,230,160,0.7)',
+                  animation: `fp_monte ${p.duree}s ease-in-out ${p.delai}s infinite`,
+                }}/>
+              ))}
+            </div>
+          )}
           <div style={{ position: 'absolute', left: 12, bottom: 12, padding: '8px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.82)', backdropFilter: 'blur(8px)' }}>
             <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, fontWeight: 600, color: '#2a1f14', lineHeight: 1.1 }}>{info.n}. {info.nom}</div>
             <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 11, color: 'rgba(42,31,20,0.65)' }}>
