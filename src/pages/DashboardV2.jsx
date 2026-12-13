@@ -3499,7 +3499,7 @@ export default function DashboardPage() {
               )}
 
               {/* ── Bandeau translucide : texte (gauche) + boutons (droite) ── */}
-              <div className="dk-panel" style={{ position:'absolute', left:20, right:86, bottom:16, display:'flex', gap:22, alignItems:'center', padding:'14px 22px', borderRadius:22, background:'rgba(255,252,249,0.42)', backdropFilter:'blur(10px) saturate(1.1)', WebkitBackdropFilter:'blur(10px) saturate(1.1)', border:'1px solid rgba(255,255,255,0.55)', boxShadow:'0 8px 30px rgba(60,40,30,0.10)' }}>
+              <div className="dk-panel" style={{ position:'absolute', left:'50%', transform:'translateX(-50%)', width:'calc(100% - 40px)', maxWidth:1064, boxSizing:'border-box', bottom:16, display:'flex', gap:22, alignItems:'center', padding:'14px 22px', borderRadius:22, background:'rgba(255,252,249,0.42)', backdropFilter:'blur(10px) saturate(1.1)', WebkitBackdropFilter:'blur(10px) saturate(1.1)', border:'1px solid rgba(255,255,255,0.55)', boxShadow:'0 8px 30px rgba(60,40,30,0.10)' }}>
               {/* ── Contenu texte du slide (preview) ── */}
               <div key={`slide-${slideIdx}`} style={{ flex:1, minWidth:0, alignSelf:'center', display:'flex', flexDirection:'column', overflowY:'auto', animation:'dkSlideIn .32s cubic-bezier(.22,1,.36,1) both' }}>
 
@@ -3557,12 +3557,12 @@ export default function DashboardPage() {
 
               </div>
 
-              {/* Bouton ? bas-droite desktop */}
+              {/* Bouton ? en haut à droite de l'image (desktop) */}
               <button
                 onClick={() => setShowGuide(true)}
                 title="Guide & Repérage"
                 className="guide-btn"
-                style={{ position:'absolute', bottom:20, right:20, width:52, height:52, borderRadius:'50%', border:'none', background:'linear-gradient(135deg,#4cd964,#28a745)', cursor:'pointer', fontFamily:"'Cormorant Garamond',serif", fontSize:26, fontWeight:700, color:'#fff', display:'flex', alignItems:'center', justifyContent:'center', zIndex:10 }}
+                style={{ position:'absolute', top:16, right:20, width:44, height:44, borderRadius:'50%', border:'none', boxShadow:'0 4px 14px rgba(40,120,60,0.30)', background:'linear-gradient(135deg,#4cd964,#28a745)', cursor:'pointer', fontFamily:"'Cormorant Garamond',serif", fontSize:23, fontWeight:700, color:'#fff', display:'flex', alignItems:'center', justifyContent:'center', zIndex:10 }}
                 onMouseEnter={e=>e.currentTarget.style.filter='brightness(1.15)'}
                 onMouseLeave={e=>e.currentTarget.style.filter='none'}
               >?</button>
