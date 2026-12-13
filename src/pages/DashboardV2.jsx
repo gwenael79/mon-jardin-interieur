@@ -3529,7 +3529,7 @@ export default function DashboardPage() {
                 onClick={() => setShowGuide(true)}
                 title="Guide & Repérage"
                 className="guide-btn"
-                style={{ position:'absolute', top:46, right:20, width:44, height:44, borderRadius:'50%', border:'none', boxShadow:'0 4px 14px rgba(40,120,60,0.30)', background:'linear-gradient(135deg,#4cd964,#28a745)', cursor:'pointer', fontFamily:"'Cormorant Garamond',serif", fontSize:23, fontWeight:700, color:'#fff', display:'flex', alignItems:'center', justifyContent:'center', zIndex:10 }}
+                style={{ position:'absolute', top:66, right:20, width:44, height:44, borderRadius:'50%', border:'none', boxShadow:'0 4px 14px rgba(40,120,60,0.30)', background:'linear-gradient(135deg,#4cd964,#28a745)', cursor:'pointer', fontFamily:"'Cormorant Garamond',serif", fontSize:23, fontWeight:700, color:'#fff', display:'flex', alignItems:'center', justifyContent:'center', zIndex:10 }}
                 onMouseEnter={e=>e.currentTarget.style.filter='brightness(1.15)'}
                 onMouseLeave={e=>e.currentTarget.style.filter='none'}
               >?</button>
