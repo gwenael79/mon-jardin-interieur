@@ -567,6 +567,7 @@ function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistor
   if (!slide) return null
 
   const isMobile = window.innerWidth < 768
+  const immersif = slide.id === 'jardin'   // « Ma fleur » : plein cadre, sans bandeaux
 
   return (
     <div style={{ position:'fixed', inset:0, zIndex:200, display:'flex', flexDirection:'column' }}>
@@ -580,7 +581,7 @@ function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistor
       <div style={{
         position:'relative', zIndex:1,
         margin: isMobile ? 0 : 'auto',
-        width:  isMobile ? '100%' : slide.id === 'champ' ? 'min(92vw, calc((100vh - 40px) * 16/9))' : 'min(960px, 97vw)',
+        width:  isMobile ? '100%' : slide.id === 'champ' ? 'min(92vw, calc((100vh - 40px) * 16/9))' : immersif ? 'min(1280px, 97vw)' : 'min(960px, 97vw)',
         height: isMobile ? '100%' : slide.id === 'champ' ? 'min(calc(100vh - 16px), calc(min(92vw, (100vh - 16px) * 16/9) * 9/16))' : 'calc(100vh - 16px)',
         background:'#faf5f2', borderRadius: isMobile ? 0 : 20,
         display:'flex', flexDirection:'column', overflow:'hidden',
@@ -591,7 +592,7 @@ function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistor
       }}>
 
         {/* Header */}
-        <div style={{
+        {!immersif && <div style={{
           flexShrink:0,
           height: isMobile ? 'calc(52px + env(safe-area-inset-top, 0px))' : 52,
           boxSizing:'border-box',
@@ -623,7 +624,7 @@ function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistor
               </div>
             )}
           </div>
-        </div>
+        </div>}
 
         {/* Contenu du screen — prend tout l'espace restant */}
         <div style={{ flex:1, overflow:'hidden', display:'flex', flexDirection:'column', minHeight:0 }}>
@@ -696,7 +697,7 @@ function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistor
         </div>
 
         {/* Bandeau bas — masqué pour le jardin collectif (plein écran) */}
-        {slide.id !== 'champ' && (
+        {slide.id !== 'champ' && !immersif && (
           <div style={{ flexShrink:0, padding:'12px 18px', paddingBottom:'calc(12px + env(safe-area-inset-bottom))', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, background:'rgba(200,230,200,.35)', backdropFilter:'blur(8px)', borderTop:'1px solid rgba(96,160,100,.2)' }}>
             <button
               onClick={onClose}
@@ -714,6 +715,25 @@ function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistor
               >Je prends soin de moi</button>
             )}
           </div>
+        )}
+
+        {/* « Ma fleur » : fermer, posé sur la scène */}
+        {immersif && (
+          <button
+            onClick={onClose}
+            aria-label="Fermer"
+            style={isMobile ? {
+              position:'absolute', top:'calc(24px + env(safe-area-inset-top, 0px))', right:18, zIndex:400, width:42, height:42, padding:0, borderRadius:'50%',
+              background:'rgba(255,255,255,.18)', backdropFilter:'blur(10px)', WebkitBackdropFilter:'blur(10px)', border:'1px solid rgba(255,255,255,.45)',
+              color:'#fff', fontSize:18, cursor:'pointer',
+            } : {
+              position:'absolute', bottom:24, left:24, zIndex:400, padding:'10px 22px', borderRadius:100,
+              background:'rgba(255,255,255,.2)', backdropFilter:'blur(10px)', WebkitBackdropFilter:'blur(10px)', border:'1px solid rgba(255,255,255,.5)',
+              color:'#fff', fontFamily:"'Jost',sans-serif", fontSize:13, letterSpacing:'.04em', cursor:'pointer', transition:'background .15s',
+            }}
+            onMouseEnter={e => { e.currentTarget.style.background='rgba(255,255,255,.34)' }}
+            onMouseLeave={e => { e.currentTarget.style.background= isMobile ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.2)' }}
+          >{isMobile ? '✕' : '‹ Retour'}</button>
         )}
 
         {/* Bouton Retour en overlay pour le jardin collectif */}

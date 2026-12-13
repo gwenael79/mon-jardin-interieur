@@ -5690,87 +5690,84 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
       />
     )}
 
-    {/* ── Wrapper relatif pour l'image de fond ── */}
-    <div style={{ position:'relative', flex:1, overflow:'hidden', display:'flex', flexDirection:'column' }}>
+    {/* ══ Ma fleur — scène plein cadre + panneau de verre ══ */}
+    <div style={{ position:'relative', flex:1, minHeight:0, overflow:'hidden', background:'#0b1e3a' }}>
+      <style>{`
+        @keyframes mjPanneauIn { from { opacity:0; transform: translateY(14px) } to { opacity:1; transform:none } }
+        .mj-panneau::-webkit-scrollbar { width: 6px }
+        .mj-panneau::-webkit-scrollbar-thumb { background: rgba(60,45,30,.18); border-radius: 3px }
+      `}</style>
 
-      {/* ── Arbre en fond pleine hauteur — desktop uniquement ── */}
+      {/* Scène : la fleur dessinée occupe tout l'écran */}
+      <div ref={fleurZoneRef} style={{
+        position:'absolute', inset:0,
+        right: isMobile ? 0 : 'min(470px, 40%)',
+        animation: isPostRitual ? 'mjFlowerIn 2.2s ease-out forwards' : 'none',
+      }}>
+        <PlantSVG key={celebrateKey} health={plant?.health ?? 5} gardenSettings={gardenSettings} lumensLevel={lumens?.level ?? 'faible'} lumensTotal={lumens?.total ?? 0} celebrate={celebrateKey > 0 || isPostRitual} />
+        {/* Voile en haut à gauche pour la lisibilité du titre (le soleil reste lumineux) */}
+        <div style={{ position:'absolute', left:0, right:0, top:0, height:'34%', background:'radial-gradient(ellipse 70% 100% at 0% 0%, rgba(5,12,30,.5) 0%, rgba(5,12,30,0) 70%)', pointerEvents:'none' }}/>
+      </div>
+
+      {/* PC : panneau à droite, sur toute la hauteur */}
       {!isMobile && (
-        <div style={{ position:'absolute', inset:0, pointerEvents:'none', zIndex:0 }}>
-          <img src="/arbre.png" alt="" style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'left center', display:'block', opacity:1 }}/>
-          <div style={{ position:'absolute', inset:0, background:'linear-gradient(to right, rgba(250,245,242,0) 0%, rgba(250,245,242,.5) 100%)' }}/>
-        </div>
+        <div style={{ position:'absolute', top:0, right:0, bottom:0, width:'min(470px, 40%)', background:'linear-gradient(180deg, #faf5f2 0%, #f5ede6 100%)', boxShadow:'-18px 0 50px rgba(0,0,0,.18)' }}/>
       )}
 
-    {/* ── Contenu scrollable au-dessus ── */}
-    <div ref={scrollContainerRef} style={{ position:'relative', zIndex:1, flex:1, overflowY:'auto', display:'flex', flexDirection:'column', padding: isMobile ? '24px 20px 32px' : '32px 80px 40px 80px', gap:20, boxSizing:'border-box' }}>
-
-      {/* En-tête : titre + phrase du moment */}
-      <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:6, textAlign:'center', marginBottom: isMobile ? 0 : 4 }}>
-        <span style={{ fontFamily:"'Jost',sans-serif", fontSize:11.5, fontWeight:700, letterSpacing:'.18em', textTransform:'uppercase', color:paletteUnivers.accent }}>
-          {tonUnivers('Ton jardin intérieur', 'Votre jardin intérieur')}
-        </span>
-        <h1 style={{ margin:0, fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 36 : 44, fontWeight:500, fontStyle:'italic', color:'#2a1f14', lineHeight:1.05 }}>
-          {tonUnivers('Ma fleur', 'Ma fleur')}
-        </h1>
-        <span style={{ display:'flex', alignItems:'center', gap:10, marginTop:2 }}>
-          {!isMobile && <span style={{ width:28, height:1, flexShrink:0, background:`${paletteUnivers.accent}55` }}/>}
-          <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 18 : 20, fontStyle:'italic', color:'rgba(42,31,20,.68)', lineHeight:1.3 }}>{contextMessage}</span>
-          {!isMobile && <span style={{ width:28, height:1, flexShrink:0, background:`${paletteUnivers.accent}55` }}/>}
-        </span>
-      </div>
-
-      {/* ── Deux colonnes sur PC : la fleur | sa journée ── */}
-      <div style={{ display:'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'flex-start', gap: isMobile ? 18 : 26, width:'100%', maxWidth:1180, alignSelf:'center' }}>
-      <div style={{ flex: isMobile ? 'none' : '1.05 1 0', minWidth:0, position: isMobile ? 'static' : 'sticky', top:0 }}>
-      {/* ── Carte fleur ── */}
+      {/* En-tête posé sur la scène */}
       <div style={{
-        flexShrink:0, width:'100%',
-        borderRadius:26, overflow:'hidden',
-        background:'#f3ece4',
-        border:'4px solid rgba(255,255,255,0.9)',
-        boxShadow:'0 18px 50px rgba(120,80,60,.18), 0 2px 8px rgba(120,80,60,.08)',
+        position: isMobile ? 'relative' : 'absolute', zIndex:2,
+        top: isMobile ? 0 : 34, left: isMobile ? 0 : 44,
+        padding: isMobile ? 'calc(26px + env(safe-area-inset-top, 0px)) 72px 0 22px' : 0,
+        display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:12,
+        width: isMobile ? '100%' : 'auto', boxSizing:'border-box', pointerEvents:'none',
       }}>
-
-        {/* Zone fleur */}
-        <div ref={fleurZoneRef} style={{ position:'relative', height: isMobile ? 380 : 'min(62vh, 560px)', animation: isPostRitual ? 'mjFlowerIn 2.2s ease-out forwards' : 'none' }}>
-          <PlantSVG key={celebrateKey} health={plant?.health ?? 5} gardenSettings={gardenSettings} lumensLevel={lumens?.level ?? 'faible'} lumensTotal={lumens?.total ?? 0} celebrate={celebrateKey > 0 || isPostRitual} />
-
-          {/* Bouton réglages du jardin — discret, sur l'image */}
-          <button
-            onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
-            title={tonUnivers('Personnaliser ta fleur', 'Personnaliser votre fleur')}
-            style={{ position:'absolute', top:12, left:12, zIndex:3, width:42, height:42, padding:0, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'50%', background:'rgba(255,255,255,.72)', backdropFilter:'blur(8px)', border:'1px solid rgba(255,255,255,.9)', boxShadow:'0 4px 12px rgba(0,0,0,.12)', cursor:'pointer', fontSize:20, transition:'transform .15s, background .15s' }}
-            onMouseEnter={e => { e.currentTarget.style.background='rgba(255,255,255,.95)'; e.currentTarget.style.transform='scale(1.06)' }}
-            onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.72)'; e.currentTarget.style.transform='none' }}
-          >🎨</button>
+        <div style={{ textShadow:'0 2px 14px rgba(0,0,0,.35)' }}>
+          <div style={{ fontFamily:"'Jost',sans-serif", fontSize:11.5, fontWeight:600, letterSpacing:'.2em', textTransform:'uppercase', color:'rgba(255,255,255,.8)' }}>
+            {tonUnivers('Ton jardin intérieur', 'Votre jardin intérieur')}
+          </div>
+          <h1 style={{ margin:'4px 0 0', fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 42 : 56, fontWeight:500, fontStyle:'italic', color:'#fff', lineHeight:1 }}>Ma fleur</h1>
+          <div style={{ marginTop:8, maxWidth:380, fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 17 : 19, fontStyle:'italic', color:'rgba(255,255,255,.88)', lineHeight:1.35 }}>{contextMessage}</div>
         </div>
-
-
+        <button
+          onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
+          title={tonUnivers('Personnaliser ta fleur', 'Personnaliser votre fleur')}
+          style={{ pointerEvents:'auto', flexShrink:0, marginTop: isMobile ? 0 : 6, marginLeft: isMobile ? 0 : 18, width:42, height:42, padding:0, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'50%', background:'rgba(255,255,255,.18)', backdropFilter:'blur(10px)', WebkitBackdropFilter:'blur(10px)', border:'1px solid rgba(255,255,255,.45)', cursor:'pointer', fontSize:19, transition:'background .15s' }}
+          onMouseEnter={e => { e.currentTarget.style.background='rgba(255,255,255,.32)' }}
+          onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.18)' }}
+        >🎨</button>
       </div>
 
+      {/* Panneau de la journée : colonne à droite sur PC, feuille qui monte sur mobile */}
+      <div ref={scrollContainerRef} className="mj-panneau" style={isMobile ? {
+        position:'absolute', inset:0, zIndex:1, overflowY:'auto', WebkitOverflowScrolling:'touch',
+        paddingTop:'min(58vh, 470px)', boxSizing:'border-box',
+      } : {
+        position:'absolute', top:0, right:0, bottom:0, width:'min(470px, 40%)', zIndex:1,
+        overflowY:'auto', padding:'38px 38px 34px', boxSizing:'border-box',
+      }}>
+        <div style={isMobile ? {
+          minHeight:'100%', borderRadius:'28px 28px 0 0', padding:'14px 22px 34px', boxSizing:'border-box',
+          background:'rgba(250,245,242,.94)', backdropFilter:'blur(18px)', WebkitBackdropFilter:'blur(18px)',
+          boxShadow:'0 -12px 40px rgba(0,0,0,.22)', animation:'mjPanneauIn .6s ease both',
+        } : { animation:'mjPanneauIn .6s ease both' }}>
+          {isMobile && <div style={{ width:44, height:5, borderRadius:3, background:'rgba(60,45,30,.18)', margin:'0 auto 18px' }}/>}
+          <FleurDuJour
+            userId={userId}
+            plant={plant}
+            animHealth={animHealth}
+            displayDelta={displayDelta}
+            isMobile={isMobile}
+            jardinInsight={jardinInsight}
+            jardinInsightLoading={jardinInsightLoading}
+            aiBenefits={aiBenefits}
+            benefits={benefits}
+            jardinQuote={jardinQuote}
+            onCta={() => onOpenNeedModal ? onOpenNeedModal() : setShowNeedModal(true)}
+          />
+        </div>
       </div>
-      <div style={{ flex: isMobile ? 'none' : '1 1 0', minWidth:0, display:'flex', flexDirection:'column', gap: isMobile ? 16 : 18 }}>
-      <FleurDuJour
-        userId={userId}
-        plant={plant}
-        animHealth={animHealth}
-        displayDelta={displayDelta}
-        isMobile={isMobile}
-        jardinInsight={jardinInsight}
-        jardinInsightLoading={jardinInsightLoading}
-        aiBenefits={aiBenefits}
-        benefits={benefits}
-        jardinQuote={jardinQuote}
-        onCta={() => {
-          scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
-          setTimeout(() => onOpenNeedModal ? onOpenNeedModal() : setShowNeedModal(true), 350)
-        }}
-      />
-      </div>
-      </div>
-
-    </div>{/* fin contenu scrollable */}
-    </div>{/* fin wrapper relatif */}
+    </div>
     {false && <div className="mj-left" style={{ display:'none' }}>
         {/* ── Message contextuel ── */}
         <div style={{

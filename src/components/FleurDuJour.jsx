@@ -57,138 +57,122 @@ export default function FleurDuJour({
   const nourrie = nbFaits > 0
   const nomsUniques = [...new Set((faitsDuJour || []).map(x => x.name).filter(Boolean))]
 
-  const carte = {
-    borderRadius: 20, padding: isMobile ? '18px 18px' : '20px 24px',
-    background: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
-    border: '1px solid rgba(255,255,255,0.9)', boxShadow: '0 6px 24px rgba(60,40,30,0.08)',
-  }
-  const petitTitre = { fontFamily: "'Jost',sans-serif", fontSize: 11.5, fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: palette.accent }
+  const petitTitre = { fontFamily: "'Jost',sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: palette.accent }
+  const separateur = <div style={{ height: 1, background: 'rgba(60,45,30,0.09)', margin: '18px 0' }}/>
+  const titreSection = { fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 23 : 25, fontWeight: 600, color: '#2a1f14', lineHeight: 1.15 }
 
   return (
-    <>
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
       {/* ── 1. Vitalité ── */}
-      <div style={{ ...carte, boxSizing: 'border-box' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <div style={{
-            width: 78, height: 78, borderRadius: '50%', flexShrink: 0, padding: 5, boxSizing: 'border-box',
-            background: `conic-gradient(from -90deg, ${palette.accent} ${Math.round(animHealth * 3.6)}deg, rgba(60,45,30,0.10) 0deg)`,
-          }}>
-            <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: '#fffdfa', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 21, fontWeight: 600, color: '#2a1f14', lineHeight: 1 }}>{animHealth}%</span>
-            </div>
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div style={petitTitre}>{ton('Vitalité de ta fleur', 'Vitalité de votre fleur')}</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 21 : 24, fontWeight: 600, color: '#2a1f14', lineHeight: 1.2, marginTop: 3 }}>
-              {displayDelta > 0
-                ? ton(`+${displayDelta} % grâce à ton attention`, `+${displayDelta} % grâce à votre attention`)
-                : nourrie ? ton('Elle a reçu tes soins aujourd’hui', 'Elle a reçu vos soins aujourd’hui')
-                          : ton('Elle attend ton prochain geste', 'Elle attend votre prochain geste')}
-            </div>
-            <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 13.5, color: 'rgba(42,31,20,0.65)', marginTop: 3 }}>
-              {ton('Chaque rituel ajoute +2 % à ta fleur.', 'Chaque rituel ajoute +2 % à votre fleur.')}
-            </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={{
+          width: 74, height: 74, borderRadius: '50%', flexShrink: 0, padding: 5, boxSizing: 'border-box',
+          background: `conic-gradient(from -90deg, ${palette.accent} ${Math.round(animHealth * 3.6)}deg, rgba(60,45,30,0.10) 0deg)`,
+          boxShadow: `0 6px 18px ${palette.accent}30`,
+        }}>
+          <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: '#fffdfa', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 20, fontWeight: 600, color: '#2a1f14', lineHeight: 1 }}>{animHealth}<span style={{ fontSize: 12, fontWeight: 500, marginLeft: 1 }}>%</span></span>
           </div>
         </div>
-
+        <div style={{ minWidth: 0 }}>
+          <div style={petitTitre}>{ton('Vitalité de ta fleur', 'Vitalité de votre fleur')}</div>
+          <div style={{ ...titreSection, fontSize: isMobile ? 20 : 21, marginTop: 4 }}>
+            {displayDelta > 0
+              ? ton(`+${displayDelta} % grâce à ton attention`, `+${displayDelta} % grâce à votre attention`)
+              : nourrie ? ton('Elle a reçu tes soins aujourd’hui', 'Elle a reçu vos soins aujourd’hui')
+                        : ton('Elle attend ton prochain geste', 'Elle attend votre prochain geste')}
+          </div>
+          <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: 'rgba(42,31,20,0.6)', marginTop: 3 }}>
+            {ton('Chaque rituel ajoute +2 % à ta fleur', 'Chaque rituel ajoute +2 % à votre fleur')}
+          </div>
+        </div>
       </div>
 
-      {/* ── 2. Bilan vrai de la journée ── */}
-      {faitsDuJour != null && (
-        <div style={{ ...carte, borderLeft: `4px solid ${palette.accent}` }}>
-          {nourrie ? (
-            <>
-              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 23 : 28, fontWeight: 600, color: '#2a1f14', lineHeight: 1.2 }}>
-                  {ton('Aujourd’hui, tu as nourri ta fleur', 'Aujourd’hui, vous avez nourri votre fleur')}
+      {separateur}
+
+      {/* ── 2. La journée, telle qu'elle est ── */}
+      {faitsDuJour != null && (nourrie ? (
+        <div>
+          <div style={petitTitre}>{ton('Ta journée', 'Votre journée')} · {nbFaits} rituel{nbFaits > 1 ? 's' : ''}</div>
+          <div style={{ ...titreSection, marginTop: 6 }}>{ton('Aujourd’hui, tu as nourri ta fleur', 'Aujourd’hui, vous avez nourri votre fleur')}</div>
+          {nomsUniques.length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+              {nomsUniques.slice(0, 6).map(n => (
+                <span key={n} style={{ fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: '#2a1f14', background: `${palette.accent}12`, borderRadius: 100, padding: '5px 11px' }}>✓ {n}</span>
+              ))}
+            </div>
+          )}
+          {!jardinInsightLoading && jardinInsight && (
+            <p style={{ margin: '12px 0 0', fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 17.5 : 18.5, fontStyle: 'italic', color: '#2a1f14', lineHeight: 1.5 }}>{adapter(jardinInsight)}</p>
+          )}
+          {(aiBenefits ?? benefits)?.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
+              {(aiBenefits ?? benefits).map((b, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                  <span style={{ flexShrink: 0, width: 34, height: 34, borderRadius: '50%', background: `${palette.accent}14`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>{b.icon || '🌿'}</span>
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0, paddingTop: 1 }}>
+                    <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 14, fontWeight: 600, color: '#2a1f14', lineHeight: 1.3 }}>{adapter(b.title)}</span>
+                    <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, color: 'rgba(42,31,20,0.66)', lineHeight: 1.45 }}>{adapter(b.desc)}</span>
+                  </span>
                 </div>
-                <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, fontWeight: 700, color: palette.accent, background: `${palette.accent}14`, borderRadius: 100, padding: '4px 12px' }}>
-                  {nbFaits} rituel{nbFaits > 1 ? 's' : ''}
-                </span>
-              </div>
-              {nomsUniques.length > 0 && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
-                  {nomsUniques.slice(0, 6).map(n => (
-                    <span key={n} style={{ fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: '#2a1f14', background: 'rgba(255,255,255,0.85)', border: '1px solid rgba(60,45,30,0.12)', borderRadius: 100, padding: '4px 11px' }}>✓ {n}</span>
-                  ))}
-                </div>
-              )}
-              {jardinInsightLoading ? null : jardinInsight && (
-                <p style={{ margin: '12px 0 0', fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 18 : 21, fontStyle: 'italic', color: '#2a1f14', lineHeight: 1.55 }}>{adapter(jardinInsight)}</p>
-              )}
-            </>
-          ) : (
-            <>
-              <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 23 : 28, fontWeight: 600, color: '#2a1f14', lineHeight: 1.2 }}>
-                {ton('Ta fleur t’attend aujourd’hui', 'Votre fleur vous attend aujourd’hui')}
-              </div>
-              <p style={{ margin: '8px 0 0', fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 14.5 : 15.5, color: 'rgba(42,31,20,0.75)', lineHeight: 1.6 }}>
-                {ton('Pas encore de rituel aujourd’hui. Quelques minutes suffisent : un souffle, une pause, et elle reprend des couleurs.',
-                     'Pas encore de rituel aujourd’hui. Quelques minutes suffisent : un souffle, une pause, et elle reprend des couleurs.')}
-              </p>
-            </>
+              ))}
+            </div>
           )}
         </div>
-      )}
-
-      {/* ── 3. Bienfaits — seulement si la fleur a été nourrie aujourd'hui ── */}
-      {nourrie && (aiBenefits ?? benefits)?.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ ...petitTitre, textAlign: 'center' }}>{ton('Ce que cela t’apporte', 'Ce que cela vous apporte')}</div>
-          <div style={{ ...carte, padding: '6px 18px' }}>
-            {(aiBenefits ?? benefits).map((b, i, tous) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '13px 0', borderBottom: i < tous.length - 1 ? '1px solid rgba(60,45,30,0.08)' : 'none' }}>
-                <span style={{ flexShrink: 0, width: 42, height: 42, borderRadius: '50%', background: `${palette.accent}14`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>{b.icon || '🌿'}</span>
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                  <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 19 : 20, fontWeight: 600, color: '#2a1f14', lineHeight: 1.2 }}>{adapter(b.title)}</span>
-                  <span style={{ fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 13.5 : 14, color: 'rgba(42,31,20,0.68)', lineHeight: 1.45 }}>{adapter(b.desc)}</span>
-                </span>
-              </div>
-            ))}
-          </div>
+      ) : (
+        <div>
+          <div style={petitTitre}>{ton('Ta journée', 'Votre journée')}</div>
+          <div style={{ ...titreSection, marginTop: 6 }}>{ton('Ta fleur t’attend aujourd’hui', 'Votre fleur vous attend aujourd’hui')}</div>
+          <p style={{ margin: '8px 0 0', fontFamily: "'Jost',sans-serif", fontSize: 14, color: 'rgba(42,31,20,0.72)', lineHeight: 1.6 }}>
+            Pas encore de rituel aujourd’hui. Quelques minutes suffisent : un souffle, une pause, et elle reprend des couleurs.
+          </p>
         </div>
-      )}
+      ))}
 
-      {/* ── 4. Routine du jour ── */}
+      {/* ── 3. Routine du jour ── */}
       {routine && routine.total > 0 && (
-        <div style={{ ...carte, display: 'flex', alignItems: 'center', gap: 16, flexWrap: isMobile ? 'wrap' : 'nowrap' }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={petitTitre}>{ton('Tes rituels du jour', 'Vos rituels du jour')} · {routine.faits}/{routine.total}</div>
-            <div style={{ height: 7, borderRadius: 4, background: 'rgba(60,45,30,0.10)', marginTop: 8, overflow: 'hidden' }}>
-              <div style={{ width: `${Math.round(100 * routine.faits / routine.total)}%`, height: '100%', borderRadius: 4, background: routine.faits === routine.total ? '#3a7a46' : palette.accent }}/>
+        <>
+          {separateur}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+              <span style={petitTitre}>{ton('Tes rituels du jour', 'Vos rituels du jour')}</span>
+              <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, fontWeight: 700, color: routine.faits === routine.total ? '#3a7a46' : palette.accent }}>{routine.faits}/{routine.total}</span>
             </div>
-            <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 14, color: 'rgba(42,31,20,0.75)', marginTop: 8 }}>
+            <div style={{ display: 'flex', gap: 5, marginTop: 9 }}>
+              {Array.from({ length: routine.total }, (_, i) => (
+                <span key={i} style={{ flex: 1, height: 6, borderRadius: 3, background: i < routine.faits ? (routine.faits === routine.total ? '#3a7a46' : palette.accent) : 'rgba(60,45,30,0.10)' }}/>
+              ))}
+            </div>
+            <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 13.5, color: 'rgba(42,31,20,0.75)', marginTop: 9 }}>
               {routine.suivant
-                ? <>{ton('Prochain : ', 'Prochain : ')}<strong style={{ color: '#2a1f14' }}>{routine.suivant.title}</strong>{routine.suivant.dur ? ` · ${routine.suivant.dur}` : ''}</>
-                : ton('Tout est fait pour aujourd’hui. Bravo 🌸', 'Tout est fait pour aujourd’hui. Bravo 🌸')}
+                ? <>Prochain : <strong style={{ color: '#2a1f14', fontWeight: 600 }}>{routine.suivant.title}</strong>{routine.suivant.dur ? ` · ${routine.suivant.dur}` : ''}</>
+                : 'Tout est fait pour aujourd’hui. Bravo 🌸'}
             </div>
           </div>
-        </div>
+        </>
       )}
+
+      {/* ── 4. Bouton ── */}
+      <button onClick={onCta} style={{
+        marginTop: 22, width: '100%', padding: '15px 28px', borderRadius: 100, border: 'none', cursor: 'pointer',
+        fontFamily: "'Jost',sans-serif", fontSize: 17, fontWeight: 600, color: '#fff', letterSpacing: '.01em',
+        background: palette.banniere, boxShadow: `0 10px 26px ${palette.banniereOmbre}`, transition: 'transform .15s',
+      }}
+        onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)' }}
+        onMouseLeave={e => { e.currentTarget.style.transform = 'none' }}
+      >
+        Je prends soin de moi
+      </button>
+      <span style={{ textAlign: 'center', fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: 'rgba(42,31,20,0.55)', marginTop: 7 }}>
+        {ton('Un rituel, quelques minutes, et ta fleur grandit', 'Un rituel, quelques minutes, et votre fleur grandit')}
+      </span>
 
       {/* ── 5. Citation ── */}
       {jardinQuote && (
-        <p style={{ margin: 0, textAlign: 'center', fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 19 : 21, fontStyle: 'italic', color: 'rgba(42,31,20,0.8)', lineHeight: 1.5, padding: '0 12px' }}>
+        <p style={{ margin: '18px 0 0', textAlign: 'center', fontFamily: "'Cormorant Garamond',serif", fontSize: 17, fontStyle: 'italic', color: 'rgba(42,31,20,0.7)', lineHeight: 1.5 }}>
           « {adapter(jardinQuote)} »
         </p>
       )}
-
-      {/* ── 6. Bouton ── */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-        <button onClick={onCta} style={{
-          width: '100%', padding: '16px 34px', borderRadius: 100, border: 'none', cursor: 'pointer',
-          fontFamily: "'Jost',sans-serif", fontSize: 18, fontWeight: 600, color: '#fff',
-          background: palette.banniere, boxShadow: `0 8px 24px ${palette.banniereOmbre}`, transition: 'transform .15s',
-        }}
-          onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)' }}
-          onMouseLeave={e => { e.currentTarget.style.transform = 'none' }}
-        >
-          Je prends soin de moi
-        </button>
-        <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, color: 'rgba(42,31,20,0.6)' }}>
-          {ton('Un rituel, quelques minutes, et ta fleur grandit', 'Un rituel, quelques minutes, et votre fleur grandit')}
-        </span>
-      </div>
-    </>
+    </div>
   )
 }
