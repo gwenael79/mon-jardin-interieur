@@ -35,6 +35,11 @@ import { CerclePublicPage }      from './pages/ScreenCercleFondateurs'
 import { ConfidentialitePage }   from './pages/ConfidentialitePage'
 import { PublicRituelPage }      from './pages/PublicRituelPage'
 
+// Choix de l'univers zen / féerique : proposé une fois par compte et par appareil
+const universKey = (userId) => `mji_univers_choisi_${userId}`
+function universDejaChoisi(userId) { try { return localStorage.getItem(universKey(userId)) === '1' } catch { return true } }
+function marquerUniversChoisi(userId) { try { localStorage.setItem(universKey(userId), '1') } catch {} }
+
 const ADMIN_IDS = ['aca666ad-c7f9-4a33-81bd-8ea2bd89b0e7']
 
 const FLOWER_NAMES = [
@@ -170,6 +175,10 @@ export default function App() {
       setScreen('dashboard'); return
     }
     if (params.has('test-onboarding')) { setScreen('onboarding'); return }
+    if (params.has('choix-univers')) {
+      window.history.replaceState({}, '', window.location.pathname)
+      setScreen('ambiance'); return
+    }
     if (params.has('test-weekone') || params.has('test-garden') || params.get('test-day')) { setScreen('weekone'); return }
     if (ADMIN_IDS.includes(user.id) && window.location.hash === '#admin')    { setScreen('admin');          return }
     if (ADMIN_IDS.includes(user.id) && window.location.hash === '#clients')  { setScreen('admin-clients');  return }
@@ -319,7 +328,7 @@ export default function App() {
             setScreen('pro_welcome'); return
           }
           // Nouvel inscrit : choix de l'univers (zen / féerique) une seule fois, avant d'entrer
-          setScreen('ambiance'); return
+          setScreen(universDejaChoisi(user.id) ? 'dashboard' : 'ambiance'); return
         }
 
         // VIP check — avant les vérifications onboarding/weekone
@@ -359,7 +368,8 @@ export default function App() {
         const completedDays = profileData?.week_one_data?.completedDays ?? []
         setWeekOneCompletedDays(completedDays)
 
-        setScreen('dashboard')
+        // Compte existant qui n'a pas encore choisi son univers sur cet appareil → écran de choix une fois
+        setScreen(universDejaChoisi(user.id) ? 'dashboard' : 'ambiance')
       } catch (e) {
         console.error('[init]', e)
         setScreen('dashboard')
@@ -493,8 +503,8 @@ if (screen === 'loading' || screen === 'activating' || authLoading) {
     return (
       <AmbianceChoiceScreen
         userId={user.id}
-        onChoose={() => setScreen('dashboard')}
-        onSkip={() => setScreen('dashboard')}
+        onChoose={() => { marquerUniversChoisi(user.id); setScreen('dashboard') }}
+        onSkip={() => { marquerUniversChoisi(user.id); setScreen('dashboard') }}
       />
     )
   }
