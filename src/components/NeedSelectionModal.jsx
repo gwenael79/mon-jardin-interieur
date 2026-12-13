@@ -7,7 +7,7 @@ import AudioRitualsModal from './AudioRitualsModal'
 import { ExerciseDetail } from '../pages/mafleur_rituels'
 import RituelsCatalogue from './RituelsCatalogue'
 import { playChime } from '../utils/playChime'
-import { completeRitualHealth, RITUAL_DELTA } from '../utils/completeRitualHealth'
+import { completeRitualHealth, resolveTodayPlantId, RITUAL_DELTA } from '../utils/completeRitualHealth'
 import { loadRitualSession, saveRitualSession } from '../utils/ritualSession'
 import RitualFinderModal from './RitualFinderModal'
 import { useUnivers, useImageUnivers } from '../hooks/useAmbiance'
@@ -392,12 +392,14 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate, initialSe
     setDone(true)
     playChime()
     const zoneLabel = ZONE_LABELS[selected?.zone] || 'Racines'
+    let pid = plantId
     try {
-      await completeRitualHealth({ plantId, zoneId: selected?.zone, onHealthUpdate, userId })
+      pid = await resolveTodayPlantId({ plantId, userId }) ?? plantId
+      await completeRitualHealth({ plantId: pid, zoneId: selected?.zone, onHealthUpdate, userId })
     } catch (e) { console.error('[ritual] health update failed:', e) }
-    if (userId && plantId && selected?.n) {
+    if (userId && pid && selected?.n) {
       try {
-        await supabase.from('rituals').insert({ user_id: userId, plant_id: plantId, name: selected.title || String(selected.n), zone: zoneLabel, health_delta: RITUAL_DELTA, ritual_id: String(selected.n) })
+        await supabase.from('rituals').insert({ user_id: userId, plant_id: pid, name: selected.title || String(selected.n), zone: zoneLabel, health_delta: RITUAL_DELTA, ritual_id: String(selected.n) })
         await logActivity({ userId, action: 'ritual', ritual: selected.title || String(selected.n), zone: zoneLabel, circleId: null })
       } catch (e) { console.error('[ritual] log failed:', e) }
     }

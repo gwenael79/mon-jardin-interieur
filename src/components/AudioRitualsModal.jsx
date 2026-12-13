@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { WOFAudioPlayer } from '../pages/WeekOneFlow'
 import RitualCompletion from './RitualCompletion'
 import { supabase } from '../core/supabaseClient'
-import { completeRitualHealth } from '../utils/completeRitualHealth'
+import { completeRitualHealth, resolveTodayPlantId } from '../utils/completeRitualHealth'
 
 // Les 5 audios sont rangés par besoin (needId), pas par zone — mapping identique
 // à NEED_TO_ZONE (DashboardV2.jsx) pour rester cohérent avec le reste de l'app.
@@ -100,10 +100,11 @@ export default function AudioRitualsModal({ onClose, userId, plantId, plantHealt
       // n'est pas encore chargé, au lieu de sauter l'écriture en silence) ──
       const before = plantHealth ?? 5
       const zoneId = NEED_TO_ZONE[activeDay?.needId] ?? 'roots'
-      const after  = await completeRitualHealth({ plantId, zoneId, onHealthUpdate, userId })
+      const pid    = await resolveTodayPlantId({ plantId, userId }).catch(() => null) ?? plantId
+      const after  = await completeRitualHealth({ plantId: pid, zoneId, onHealthUpdate, userId })
       if (after != null && userId) {
         try {
-          await supabase.from('rituals').insert({ user_id: userId, plant_id: plantId, name: activeDay?.title ?? 'Rituel audio', zone: ZONE_LABELS[zoneId] ?? zoneId, health_delta: after - before })
+          await supabase.from('rituals').insert({ user_id: userId, plant_id: pid, name: activeDay?.title ?? 'Rituel audio', zone: ZONE_LABELS[zoneId] ?? zoneId, health_delta: after - before })
         } catch (e) { console.error('[audioRitual] log failed:', e) }
       }
       // completeRitualHealth a déjà déclenché la popup "Ta fleur grandit" (RitualCelebrationModal,
