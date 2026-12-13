@@ -830,31 +830,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
           </div>
         )}
 
-        <div style={{ display:'flex', alignItems:'center', gap:10, margin: isMobile ? '22px 0 12px' : '30px 0 14px', flexShrink:0 }}>
-          <div style={{ flex:1, height:1, background:'rgba(60,45,30,0.15)' }}/>
-          <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12, fontWeight:700, letterSpacing:'.14em', textTransform:'uppercase', color:'rgba(42,31,20,0.7)' }}>{ton('Séances guidées par besoin', 'Séances guidées par besoin')}</span>
-          <div style={{ flex:1, height:1, background:'rgba(60,45,30,0.15)' }}/>
-        </div>
-        {/* Univers */}
-        <div style={{ display:'flex', flexDirection:'column', gap: isMobile ? 12 : 16, flexShrink:0, paddingBottom: isMobile ? 24 : 32 }}>
-          {UNIVERSES.map((universe, i) => (
-            <div key={universe.id} style={{ display:'flex', flexDirection:'column', gap:8 }}>
-              <UniverseCard
-                universe={universe}
-                index={i}
-                onSelect={handleUniverseSelect}
-                onToggleExpand={handleUniverseToggle}
-                isMobile={isMobile}
-                isRecommended={recommendedUniverseIds.includes(universe.id)}
-                isExpanded={expandedUniverse === universe.id}
-              />
-              {expandedUniverse === universe.id && (
-                <NeedSubChoice universe={universe} onSelect={handleUniverseSelect} isMobile={isMobile}/>
-              )}
-            </div>
-          ))}
-        </div>
-
+        <div style={{ flexShrink:0, height: isMobile ? 24 : 32 }} />
         {rituelOuvert && <RitualByTimeModal initialSelected={rituelOuvert} onClose={() => setRituelOuvert(null)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} />}
         {showByTime && <RitualByTimeModal onClose={() => setShowByTime(false)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} />}
         {showAudio && <AudioRitualsModal onClose={() => setShowAudio(false)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} onSeeFlower={onSeeFlower ?? onClose} onboarding={onboarding} onCompleteRitual={onCompleteRitual} vitalityTotal={vitalityTotal} vitalityGain={vitalityGain} isPremium={isPremium} onUpgrade={onUpgrade} />}
