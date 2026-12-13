@@ -3388,7 +3388,7 @@ export default function DashboardPage() {
           @media (max-height: 780px) {
             .dk-panel { padding:10px 18px !important; bottom:12px !important; }
             .dk-panel .slide-ia-compact { padding:7px 12px !important; }
-            .dk-panel .slide-ia-compact p { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+            .dk-panel .slide-ia-compact p { font-size:15px !important; line-height:1.4 !important; }
           }
         `}</style>
 
@@ -3499,7 +3499,7 @@ export default function DashboardPage() {
               )}
 
               {/* ── Bandeau translucide : texte (gauche) + boutons (droite) ── */}
-              <div className="dk-panel" style={{ position:'absolute', left:20, right:86, bottom:16, maxHeight:'40%', display:'flex', gap:22, alignItems:'center', padding:'14px 22px', borderRadius:22, background:'rgba(255,252,249,0.42)', backdropFilter:'blur(10px) saturate(1.1)', WebkitBackdropFilter:'blur(10px) saturate(1.1)', border:'1px solid rgba(255,255,255,0.55)', boxShadow:'0 8px 30px rgba(60,40,30,0.10)' }}>
+              <div className="dk-panel" style={{ position:'absolute', left:20, right:86, bottom:16, display:'flex', gap:22, alignItems:'center', padding:'14px 22px', borderRadius:22, background:'rgba(255,252,249,0.42)', backdropFilter:'blur(10px) saturate(1.1)', WebkitBackdropFilter:'blur(10px) saturate(1.1)', border:'1px solid rgba(255,255,255,0.55)', boxShadow:'0 8px 30px rgba(60,40,30,0.10)' }}>
               {/* ── Contenu texte du slide (preview) ── */}
               <div key={`slide-${slideIdx}`} style={{ flex:1, minWidth:0, alignSelf:'center', display:'flex', flexDirection:'column', overflowY:'auto', animation:'dkSlideIn .32s cubic-bezier(.22,1,.36,1) both' }}>
 
@@ -3525,7 +3525,7 @@ export default function DashboardPage() {
               </div>
 
               {/* ── Message personnalisé (colonne centrale) ── */}
-              <div style={{ flex:1.15, minWidth:0, alignSelf:'center', maxHeight:'100%', overflowY:'auto' }}>
+              <div style={{ flex:1.3, minWidth:0, alignSelf:'center' }}>
                 <SlideInsightsAI slideId={slide.id} screenProps={screenProps} color={slide.color} compact />
               </div>
 
