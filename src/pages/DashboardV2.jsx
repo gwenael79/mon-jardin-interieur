@@ -269,7 +269,7 @@ function useSwipe(onSwipeLeft, onSwipeRight) {
 //  SLIDE INSIGHTS AI — bloc IA seul (sans cards de données)
 // ─────────────────────────────────────────────────────────────────────────────
 const SlideInsightsAI = memo(function SlideInsightsAI({ slideId, screenProps, color, compact = false }) {
-  const { ton, zen } = useUnivers()
+  const { ton, zen, palette } = useUnivers()
   const { user, stats, circleMembers, activeCircle, communityStats, myDefis, joinedIds, gardenFlowerCount, achats } = screenProps ?? {}
 
   const insightPayload = useMemo(() => ({
@@ -304,9 +304,9 @@ const SlideInsightsAI = memo(function SlideInsightsAI({ slideId, screenProps, co
   if (!aiMessage) return null
 
   return (
-    <div className={compact ? 'slide-ia-compact' : undefined} style={{ padding:'11px 14px', borderRadius:12, background:`${color}08`, border:`1px solid ${color}22` }}>
-      <div style={{ fontSize: compact ? 17 : 26, color, fontWeight:700, fontFamily:"'Cormorant Garamond',serif", marginBottom: compact ? 4 : 7, letterSpacing:'.02em', fontStyle:'italic' }}>{ton('Parlons de toi…', 'Parlons de vous…')}</div>
-      <p style={{ margin:0, fontSize: compact ? 16.5 : 24, color:'rgba(30,20,8,.75)', fontFamily:"'Cormorant Garamond',serif", fontWeight: compact ? 600 : 700, lineHeight: compact ? 1.5 : 1.65, fontStyle:'italic' }}>{aiMessage}</p>
+    <div className={compact ? 'slide-ia-compact' : undefined} style={{ padding:'11px 14px', borderRadius:12, background: compact ? 'rgba(255,255,255,0.62)' : `${color}08`, border: compact ? '1px solid rgba(255,255,255,0.8)' : `1px solid ${color}22` }}>
+      <div style={{ fontSize: compact ? 17 : 26, color: compact ? palette.accent : color, fontWeight:700, fontFamily:"'Cormorant Garamond',serif", marginBottom: compact ? 4 : 7, letterSpacing:'.02em', fontStyle:'italic' }}>{ton('Parlons de toi…', 'Parlons de vous…')}</div>
+      <p style={{ margin:0, fontSize: compact ? 16.5 : 24, color: compact ? '#2a1f14' : 'rgba(30,20,8,.75)', fontFamily:"'Cormorant Garamond',serif", fontWeight: compact ? 600 : 700, lineHeight: compact ? 1.5 : 1.65, fontStyle:'italic' }}>{aiMessage}</p>
     </div>
   )
 })
@@ -2194,6 +2194,7 @@ function CompteVipModal({ fondateur, isFondateurGraine, onClose }) {
 export default function DashboardPage() {
   const isMobile = useIsMobile()
   const ambiance = useAmbiance()
+  const { palette } = useUnivers()
   useTheme()
 
   // ── Polices ──
@@ -3504,18 +3505,18 @@ export default function DashboardPage() {
 
                 {/* Tag badge coloré */}
                 <div style={{ marginBottom:6 }}>
-                  <span style={{ fontSize:9.5, letterSpacing:'.15em', textTransform:'uppercase', color:slide.color, fontWeight:600, padding:'4px 12px', borderRadius:100, background:`${slide.color}14`, border:`1px solid ${slide.color}30` }}>
+                  <span style={{ fontSize:10, letterSpacing:'.15em', textTransform:'uppercase', color:palette.accent, fontWeight:700, padding:'4px 12px', borderRadius:100, background:'rgba(255,255,255,0.75)', border:'1px solid rgba(255,255,255,0.9)' }}>
                     {slide.icon}  {slide.badge}
                   </span>
                 </div>
 
                 {/* Titre */}
-                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(24px,2.3vw,30px)', fontWeight:300, color:'#1a1208', lineHeight:1.15, letterSpacing:'-0.01em', marginBottom:4 }}>
+                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(24px,2.3vw,30px)', fontWeight:400, color:'#1a1208', textShadow:'0 0 12px rgba(255,255,255,0.9)', lineHeight:1.15, letterSpacing:'-0.01em', marginBottom:4 }}>
                   {slide.title}
                 </div>
 
                 {/* Sous-titre */}
-                <div style={{ fontSize:14, fontWeight:300, color:'#1a1208', lineHeight:1.5 }}>
+                <div style={{ fontSize:14, fontWeight:400, color:'#1a1208', lineHeight:1.5, textShadow:'0 0 10px rgba(255,255,255,0.9)' }}>
                   {slide.subtitle}
                 </div>
 
@@ -3545,7 +3546,7 @@ export default function DashboardPage() {
                 {slide.id === 'jardin' && (
                   <button
                     onClick={() => setOpenModalId('jardin')}
-                    style={{ padding:'10px 28px', borderRadius:100, border:'1px solid rgba(200,160,150,.3)', background:'rgba(255,255,255,.55)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:13, fontWeight:500, color:'rgba(30,20,8,.65)', letterSpacing:'.02em', transition:'background .15s, transform .15s', backdropFilter:'blur(4px)' }}
+                    style={{ padding:'10px 28px', borderRadius:100, border:'1px solid rgba(200,160,150,.3)', background:'rgba(255,255,255,.55)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:13, fontWeight:500, color:'#2a1f14', letterSpacing:'.02em', transition:'background .15s, transform .15s', backdropFilter:'blur(4px)' }}
                     onMouseEnter={e => { e.currentTarget.style.background='rgba(255,255,255,.85)'; e.currentTarget.style.transform='translateY(-1px)' }}
                     onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.55)'; e.currentTarget.style.transform='none' }}
                   >🌸 Voir ma fleur</button>
