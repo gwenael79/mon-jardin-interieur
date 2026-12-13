@@ -9,6 +9,7 @@ import { PROBLEMATIQUES, PORTE_DE_SORTIE } from '../data/problematiques'
 import { completeRitualHealth, RITUAL_DELTA } from '../utils/completeRitualHealth'
 import { loadRitualSession, saveRitualSession } from '../utils/ritualSession'
 import { playChime } from '../utils/playChime'
+import { useUnivers } from '../hooks/useAmbiance'
 
 const ZONE_LABELS = { roots: 'Racines', stem: 'Tige', leaves: 'Feuilles', flowers: 'Fleurs', breath: 'Souffle' }
 const ZONE_COLORS = { roots: '#c8894a', stem: '#5aaf78', leaves: '#4a9e5c', flowers: '#d4779a', breath: '#6abbe4' }
@@ -18,6 +19,7 @@ const FREE_PROBLEM_IDS = [1, 7, 11]
 
 export default function RitualFinderModal({ onClose, userId, plantId, onHealthUpdate, isPremium, onUpgrade }) {
   const isMobile = useIsMobile()
+  const { ton } = useUnivers()
   const [loading, setLoading] = useState(true)
   const [saved, setSaved] = useState(null) // ligne user_ritual_selections existante
   const [step, setStep] = useState('list') // list | vigilance | result | saved
@@ -176,9 +178,9 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
           )}
           <div style={{ flex: 1 }}>
             <p style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: step === 'saved' || step === 'list' ? 28 : 22, fontWeight: 600, fontStyle: 'italic', color: '#1a1008', margin: 0, lineHeight: 1.2 }}>
-              {step === 'saved' ? 'Tes rituels quotidiens' : step === 'list' ? 'Quel est ton problème du moment ?' : problematique?.besoin}
+              {step === 'saved' ? ton('Ta routine', 'Votre routine') : step === 'list' ? ton('Qu’est-ce qui te pèse en ce moment ?', 'Qu’est-ce qui vous pèse en ce moment ?') : problematique?.besoin}
             </p>
-            {step === 'list' && <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 18, color: '#1a1008', margin: '4px 0 0' }}>Un seul choix suffit pour commencer</p>}
+            {step === 'list' && <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 18, color: '#1a1008', margin: '4px 0 0' }}>{ton('Choisis la phrase qui te ressemble le plus', 'Choisissez la phrase qui vous ressemble le plus')}</p>}
             {step === 'result' && !activeExercise && (
               inCooldown ? (
                 <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 11, background: 'rgba(200,80,60,0.10)', color: '#c04030', borderRadius: 20, padding: '2px 8px', display: 'inline-block', marginTop: 6 }}>
@@ -251,7 +253,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
           {!loading && step === 'vigilance' && problematique && (
             <div style={{ padding: '20px 4px' }}>
               <p style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontStyle: 'italic', color: '#000', lineHeight: 1.5, marginBottom: 28 }}>
-                Est-ce que tu vis cela depuis longtemps, ou est-ce que ces derniers temps, c'est devenu vraiment difficile à porter ?
+                {ton('Est-ce que tu vis cela depuis longtemps, ou est-ce que ces derniers temps, c’est devenu vraiment difficile à porter ?', 'Est-ce que vous vivez cela depuis longtemps, ou est-ce que ces derniers temps, c’est devenu vraiment difficile à porter ?')}
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <button onClick={() => loadRituals(problematique, true)} style={{ padding: '18px 18px', borderRadius: 14, border: '1px solid rgba(0,0,0,0.06)', background: PASTELS[0], cursor: 'pointer', fontFamily: "'Jost',sans-serif", fontSize: 22, fontWeight: 700, color: '#1a1008', textAlign: 'left' }}>Oui, ça pèse depuis un moment</button>
@@ -272,7 +274,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
               )}
 
               <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 12, color: '#000', margin: '0 0 12px' }}>
-                Une fois un rituel fait, coche-le pour le garder dans ton protocole personnel.
+                {ton('Une fois un rituel fait, coche-le pour le garder dans ta routine.', 'Une fois un rituel fait, cochez-le pour le garder dans votre routine.')}
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 8 }}>
@@ -286,8 +288,8 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
                       <button
                         onClick={() => canToggleKeep && toggleKeepInProtocol(ex)}
                         disabled={!canToggleKeep}
-                        aria-label={isKept ? 'Retirer de mon protocole' : 'Garder dans mon protocole'}
-                        title={canToggleKeep ? (isKept ? 'Retirer de mon protocole' : 'Garder dans mon protocole') : 'Fais ce rituel pour pouvoir le garder'}
+                        aria-label={isKept ? 'Retirer de ma routine' : 'Garder dans ma routine'}
+                        title={canToggleKeep ? (isKept ? 'Retirer de ma routine' : 'Garder dans ma routine') : ton('Fais ce rituel pour pouvoir le garder', 'Faites ce rituel pour pouvoir le garder')}
                         style={{
                           width: 22, height: 22, borderRadius: 6, flexShrink: 0, cursor: canToggleKeep ? 'pointer' : 'default',
                           border: `1.5px solid ${isKept ? ZONE_COLORS[ex.zone] : 'rgba(0,0,0,0.25)'}`, background: isKept ? ZONE_COLORS[ex.zone] : 'transparent',
@@ -326,10 +328,10 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
                 <button onClick={() => setActiveExercise(null)} style={{ background: 'none', border: 'none', fontFamily: "'Jost',sans-serif", fontSize: 12, color: 'rgba(30,20,8,0.45)', cursor: 'pointer', padding: '0 0 16px', display: 'flex', alignItems: 'center', gap: 4 }}>‹ Retour à la liste</button>
                 <div style={{ textAlign: 'center', padding: '14px 0' }}>
                   <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, color: '#c04030', margin: '0 0 4px' }}>
-                    Vous avez fait 2 rituels dans cette session.
+                    {ton('Tu as fait 2 rituels dans cette session.', 'Vous avez fait 2 rituels dans cette session.')}
                   </p>
                   <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, color: 'rgba(30,20,8,0.55)', margin: 0 }}>
-                    Revenez dans <strong>{cooldownLabel}</strong> pour continuer.
+                    {ton('Reviens dans', 'Revenez dans')} <strong>{cooldownLabel}</strong> pour continuer.
                   </p>
                 </div>
               </div>
@@ -351,6 +353,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
 
 // ── Sélection déjà enregistrée : accès rapide ──
 function SavedSelectionView({ saved, onModify, onOpen, onRemove, doneNs }) {
+  const { ton } = useUnivers()
   const [rows, setRows] = useState(null)
   useEffect(() => {
     if (!saved.ritual_ids?.length) { setRows([]); return }
@@ -361,12 +364,12 @@ function SavedSelectionView({ saved, onModify, onOpen, onRemove, doneNs }) {
   return (
     <div>
       <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 18, color: '#1a1008', marginBottom: 16 }}>
-        Ta sélection est prête. Clique sur un rituel pour le découvrir. L'idéal est d'en pratiquer un le matin, un le midi et un le soir.
+        {ton('Ta routine est prête. Clique sur un rituel pour le découvrir. L’idéal est d’en pratiquer un le matin, un le midi et un le soir.', 'Votre routine est prête. Cliquez sur un rituel pour le découvrir. L’idéal est d’en pratiquer un le matin, un le midi et un le soir.')}
       </p>
       {!rows ? (
         <p style={{ textAlign: 'center', color: 'rgba(30,20,8,0.4)', fontFamily: "'Jost',sans-serif", fontSize: 14, padding: '20px 0' }}>Chargement…</p>
       ) : rows.length === 0 ? (
-        <p style={{ textAlign: 'center', color: 'rgba(30,20,8,0.4)', fontFamily: "'Jost',sans-serif", fontSize: 14, padding: '20px 0' }}>Ton protocole est vide pour l'instant.</p>
+        <p style={{ textAlign: 'center', color: 'rgba(30,20,8,0.4)', fontFamily: "'Jost',sans-serif", fontSize: 14, padding: '20px 0' }}>{ton('Ta routine est vide pour l’instant.', 'Votre routine est vide pour l’instant.')}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
           {rows.map((ex, i) => {
@@ -392,8 +395,8 @@ function SavedSelectionView({ saved, onModify, onOpen, onRemove, doneNs }) {
                 </button>
                 <button
                   onClick={() => onRemove?.(ex.n)}
-                  aria-label="Retirer du protocole"
-                  title="Retirer du protocole"
+                  aria-label="Retirer de ma routine"
+                  title="Retirer de ma routine"
                   style={{
                     width: 30, height: 30, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
                     border: 'none', background: 'rgba(0,0,0,0.06)', color: 'rgba(30,20,8,0.5)',
@@ -408,7 +411,7 @@ function SavedSelectionView({ saved, onModify, onOpen, onRemove, doneNs }) {
       <button onClick={onModify} style={{
         width: '100%', padding: '13px 0', borderRadius: 50, border: '1px solid rgba(0,0,0,0.10)',
         background: 'transparent', cursor: 'pointer', fontFamily: "'Jost',sans-serif", fontSize: 13, color: 'rgba(30,20,8,0.55)',
-      }}>+ Ajouter d'autres rituels à mon protocole</button>
+      }}>+ Ajouter d’autres rituels à ma routine</button>
     </div>
   )
 }

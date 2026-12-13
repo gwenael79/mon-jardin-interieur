@@ -57,7 +57,7 @@ function besoinDuMoment(date = new Date()) {
 
 const PAGE = 12
 
-export default function RituelsCatalogue({ isMobile, onOpen }) {
+export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRoutine, refreshKey = 0 }) {
   const { zen, palette, ton } = useUnivers()
   const [rituels, setRituels] = useState([])
   const [loading, setLoading] = useState(true)
@@ -65,6 +65,24 @@ export default function RituelsCatalogue({ isMobile, onOpen }) {
   const [duree,   setDuree]   = useState('tout')
   const [visibles, setVisibles] = useState(PAGE)
   const [tirage,  setTirage]  = useState(0)
+  const [routine, setRoutine] = useState(null)       // n des rituels gardés (user_ritual_selections)
+  const [faits,   setFaits]   = useState(new Set())  // n des rituels faits aujourd'hui
+
+  // ── Routine personnelle + rituels déjà faits aujourd'hui ──
+  useEffect(() => {
+    if (!userId) { setRoutine([]); return }
+    let actif = true
+    const debutJour = new Date(); debutJour.setHours(0, 0, 0, 0)
+    Promise.all([
+      supabase.from('user_ritual_selections').select('ritual_ids').eq('user_id', userId).maybeSingle(),
+      supabase.from('rituals').select('ritual_id').eq('user_id', userId).gte('completed_at', debutJour.toISOString()),
+    ]).then(([sel, done]) => {
+      if (!actif) return
+      setRoutine(sel.data?.ritual_ids ?? [])
+      setFaits(new Set((done.data || []).map(x => Number(x.ritual_id)).filter(n => !Number.isNaN(n))))
+    })
+    return () => { actif = false }
+  }, [userId, refreshKey])
 
   useEffect(() => {
     let actif = true
@@ -136,6 +154,68 @@ export default function RituelsCatalogue({ isMobile, onOpen }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? 16 : 20, animation: 'nm_fadeUp .5s ease both' }}>
+
+      {/* ── 0. Routine personnelle (ou invitation à la créer) ── */}
+      {routine && routine.length > 0 && (() => {
+        const items = routine.map(n => rituels.find(x => x.n === n)).filter(Boolean)
+        const nbFaits = items.filter(x => faits.has(x.n)).length
+        return (
+          <div>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
+              <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 24 : 28, fontWeight: 600, color: '#2A1F18', lineHeight: 1.1 }}>
+                {ton('Tes rituels du jour', 'Vos rituels du jour')}
+                <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, fontWeight: 600, color: palette.accent, marginLeft: 10 }}>{nbFaits}/{items.length} {nbFaits > 1 ? 'faits' : 'fait'}</span>
+              </div>
+              <button onClick={() => onOpenRoutine?.()} style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', fontFamily: "'Jost',sans-serif", fontSize: 13, fontWeight: 600, color: palette.accent, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                {ton('Modifier ma routine', 'Modifier ma routine')}
+              </button>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
+              {items.map(x => {
+                const fait = faits.has(x.n)
+                return (
+                  <button key={x.n} onClick={() => onOpen?.(x)} className="rc-item" style={{
+                    display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', cursor: 'pointer', padding: 8, borderRadius: 16,
+                    background: fait ? 'rgba(236,246,236,0.92)' : 'rgba(255,255,255,0.9)',
+                    border: fait ? '1px solid rgba(70,140,80,0.35)' : '1px solid rgba(255,255,255,0.95)',
+                    boxShadow: '0 3px 12px rgba(60,40,30,0.08)', transition: 'transform .18s, box-shadow .18s',
+                  }}>
+                    <div style={{ flexShrink: 0, width: 60, height: 60, borderRadius: 12, overflow: 'hidden', background: '#eee', position: 'relative' }}>
+                      {x.image_url && <img src={x.image_url} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: fait ? 0.6 : 1 }} />}
+                      {fait && <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>✓</div>}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, fontWeight: 700, color: '#2a1f14', lineHeight: 1.15 }}>{x.title}</div>
+                      <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: fait ? '#3a7a46' : 'rgba(42,31,20,0.65)', marginTop: 3, fontWeight: fait ? 600 : 400 }}>
+                        {fait ? ton('Fait aujourd’hui', 'Fait aujourd’hui') : `⏱ ${x.dur}`}
+                      </div>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )
+      })()}
+      {routine && routine.length === 0 && (
+        <button onClick={() => onOpenRoutine?.()} className="rc-item" style={{
+          display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left', cursor: 'pointer',
+          padding: isMobile ? '14px 16px' : '16px 20px', borderRadius: 18,
+          background: 'rgba(255,255,255,0.72)', border: `1.5px dashed ${palette.accent}66`,
+          transition: 'transform .18s, box-shadow .18s',
+        }}>
+          <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: '50%', background: `${palette.accent}18`, color: palette.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}>✦</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 19 : 21, fontWeight: 700, color: '#2a1f14', lineHeight: 1.2 }}>
+              {ton('Tu ne sais pas par où commencer ?', 'Vous ne savez pas par où commencer ?')}
+            </span>
+            <span style={{ display: 'block', fontFamily: "'Jost',sans-serif", fontSize: 13.5, color: 'rgba(42,31,20,0.72)', marginTop: 2 }}>
+              {ton('Crée ta routine en 1 minute : quelques rituels choisis pour toi, à retrouver chaque jour.', 'Créez votre routine en 1 minute : quelques rituels choisis pour vous, à retrouver chaque jour.')}
+            </span>
+          </span>
+          <span style={{ flexShrink: 0, fontSize: 22, color: palette.accent }}>›</span>
+        </button>
+      )}
 
       {/* ── 1. Rituel du moment ── */}
       {duMoment && (

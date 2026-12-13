@@ -397,7 +397,7 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate, initialSe
     } catch (e) { console.error('[ritual] health update failed:', e) }
     if (userId && plantId && selected?.n) {
       try {
-        await supabase.from('rituals').insert({ user_id: userId, plant_id: plantId, name: selected.title || String(selected.n), zone: zoneLabel, health_delta: RITUAL_DELTA })
+        await supabase.from('rituals').insert({ user_id: userId, plant_id: plantId, name: selected.title || String(selected.n), zone: zoneLabel, health_delta: RITUAL_DELTA, ritual_id: String(selected.n) })
         await logActivity({ userId, action: 'ritual', ritual: selected.title || String(selected.n), zone: zoneLabel, circleId: null })
       } catch (e) { console.error('[ritual] log failed:', e) }
     }
@@ -569,9 +569,9 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
   const [showAudio,   setShowAudio]   = useState(false)
   const [showFinder,  setShowFinder]  = useState(false)
   const [rituelOuvert, setRituelOuvert] = useState(null)
+  const [rafraichir, setRafraichir] = useState(0)   // recharge routine + « fait » après une fiche ou le questionnaire
   const [expandedUniverse, setExpandedUniverse] = useState(null)
   const { ambiance, zen, palette, ton } = useUnivers()
-  const imgProtocole = useImageUnivers('/carte5.png', ambiance)
   const imgAudio     = useImageUnivers('/carte6.png', ambiance)
 
   // Lutin compagnon (univers féerique) : accueille une fois par jour, disparaît quand on ferme sa bulle
@@ -686,7 +686,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
 
         {/* Les 120 rituels — rituel du moment, filtres, liste */}
         <div style={{ flexShrink:0 }}>
-          <RituelsCatalogue isMobile={isMobile} onOpen={r => setRituelOuvert(r)} />
+          <RituelsCatalogue isMobile={isMobile} userId={userId} refreshKey={rafraichir} onOpen={r => setRituelOuvert(r)} onOpenRoutine={() => setShowFinder(true)} />
         </div>
 
         {/* Bouton jardin — visible quand 50% de vitalité atteints */}
@@ -737,39 +737,6 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
           <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12, fontWeight:700, letterSpacing:'.14em', textTransform:'uppercase', color:'rgba(42,31,20,0.7)' }}>Aller plus loin</span>
           <div style={{ flex:1, height:1, background:'rgba(60,45,30,0.15)' }}/>
         </div>
-        {/* "Trouve tes rituels" — protocole personnalisé */}
-        {(
-          <button onClick={() => setShowFinder(true)} style={{
-            flexShrink: 0, width: '100%', height: isMobile ? 130 : 150, textAlign: 'left', border: 'none', cursor: 'pointer',
-            marginBottom: isMobile ? 12 : 16, padding: 0,
-            borderRadius: 18, background: palette.banniere,
-            color: '#fff', boxShadow: `0 6px 20px ${palette.banniereOmbre}`,
-            display: 'flex', alignItems: 'center', animation: 'nm_fadeUp .5s ease both',
-            position: 'relative', overflow: 'hidden',
-          }}>
-            {!isPremium && (
-              <div style={{ position: 'absolute', zIndex: 2, top: 10, right: 12, fontSize: 22 }}>🔒</div>
-            )}
-
-            {/* Illustration plein cadre, fondue — banderole assez haute désormais pour que
-                object-fit:cover montre le dôme correctement (plus de médaillon ni de décalage manuel) */}
-            <img src={imgProtocole} alt="" style={{
-              position:'absolute', inset:0, width:'100%', height:'100%',
-              objectFit:'cover', objectPosition:'16% 62%', display:'block',
-              maskImage: 'linear-gradient(90deg, #000 0%, #000 14%, transparent 34%)',
-              WebkitMaskImage: 'linear-gradient(90deg, #000 0%, #000 14%, transparent 34%)',
-            }}/>
-
-            <div style={{ position:'relative', zIndex:1, flex: 1, minWidth:0, padding: isMobile ? '14px 16px 14px 108px' : '18px 20px 18px 160px' }}>
-              <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 18 : 27, fontStyle: 'italic', fontWeight: 600, marginBottom: isMobile ? 2 : 4, lineHeight:1.15 }}>Définir mon protocole de rituels personnalisé</div>
-              <div style={{ fontFamily: "'Jost',sans-serif", fontWeight:500, fontSize: isMobile ? 12 : 17, opacity: 0.92, lineHeight:1.3 }}>
-                {isPremium ? ton('Un questionnaire, une sélection de rituels rien que pour toi', 'Un questionnaire, une sélection de rituels rien que pour vous') : '3 problématiques offertes, le reste en Premium'}
-              </div>
-            </div>
-            <span style={{ position:'relative', zIndex:1, fontSize: isMobile ? 14 : 16, opacity: 0.8, marginRight: isMobile ? 12 : 20, flexShrink:0 }}>›</span>
-          </button>
-        )}
-
         {/* Card rituels audios */}
         {(
           <div style={{ flexShrink:0, paddingBottom: isMobile ? 12 : 16, animation:'nm_fadeUp .45s ease .3s both' }}>
@@ -831,10 +798,10 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
         )}
 
         <div style={{ flexShrink:0, height: isMobile ? 24 : 32 }} />
-        {rituelOuvert && <RitualByTimeModal initialSelected={rituelOuvert} onClose={() => setRituelOuvert(null)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} />}
+        {rituelOuvert && <RitualByTimeModal initialSelected={rituelOuvert} onClose={() => { setRituelOuvert(null); setRafraichir(k => k + 1) }} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} />}
         {showByTime && <RitualByTimeModal onClose={() => setShowByTime(false)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} />}
         {showAudio && <AudioRitualsModal onClose={() => setShowAudio(false)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} onSeeFlower={onSeeFlower ?? onClose} onboarding={onboarding} onCompleteRitual={onCompleteRitual} vitalityTotal={vitalityTotal} vitalityGain={vitalityGain} isPremium={isPremium} onUpgrade={onUpgrade} />}
-        {showFinder && <RitualFinderModal onClose={() => setShowFinder(false)} userId={userId} plantId={plantId} onHealthUpdate={onHealthUpdate} isPremium={isPremium} onUpgrade={onUpgrade} />}
+        {showFinder && <RitualFinderModal onClose={() => { setShowFinder(false); setRafraichir(k => k + 1) }} userId={userId} plantId={plantId} onHealthUpdate={onHealthUpdate} isPremium={isPremium} onUpgrade={onUpgrade} />}
       </div>
       {/* Lutin compagnon — univers féerique seulement (LutinCompagnon se masque aussi en zen) */}
       {!zen && (
