@@ -28,7 +28,8 @@ function payloadHash(payload = {}) {
   const ritualsMonth = payload.ritualsMonth  ?? 0
   const ritualsDone  = payload.ritualsDone   ?? 0
   const lumens       = payload.lumens        ?? 0
-  return `${streak}-${ritualsMonth}-${ritualsDone}-${lumens}`
+  const ton          = payload.ton           ?? 'tu'
+  return `${streak}-${ritualsMonth}-${ritualsDone}-${lumens}-${ton}`
 }
 
 function cacheKey(userId, slideId, payload) {

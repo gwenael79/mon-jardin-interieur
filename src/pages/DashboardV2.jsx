@@ -269,7 +269,7 @@ function useSwipe(onSwipeLeft, onSwipeRight) {
 //  SLIDE INSIGHTS AI — bloc IA seul (sans cards de données)
 // ─────────────────────────────────────────────────────────────────────────────
 const SlideInsightsAI = memo(function SlideInsightsAI({ slideId, screenProps, color, compact = false }) {
-  const { ton } = useUnivers()
+  const { ton, zen } = useUnivers()
   const { user, stats, circleMembers, activeCircle, communityStats, myDefis, joinedIds, gardenFlowerCount, achats } = screenProps ?? {}
 
   const insightPayload = useMemo(() => ({
@@ -283,7 +283,8 @@ const SlideInsightsAI = memo(function SlideInsightsAI({ slideId, screenProps, co
     achatCount:      achats?.length           ?? 0,
     lumens:          screenProps?.lumens?.available ?? 0,
     fleursActives:   gardenFlowerCount ?? 0,
-  }), [stats, circleMembers, activeCircle, joinedIds, myDefis, communityStats, gardenFlowerCount, achats, screenProps])
+    ton:             zen ? 'vous' : 'tu',
+  }), [stats, circleMembers, activeCircle, joinedIds, myDefis, communityStats, gardenFlowerCount, achats, screenProps, zen])
 
   const { message: aiMessage, loading: aiLoading } = useSlideInsight({
     userId:  user?.id,
@@ -303,7 +304,7 @@ const SlideInsightsAI = memo(function SlideInsightsAI({ slideId, screenProps, co
   if (!aiMessage) return null
 
   return (
-    <div style={{ padding:'11px 14px', borderRadius:12, background:`${color}08`, border:`1px solid ${color}22` }}>
+    <div className={compact ? 'slide-ia-compact' : undefined} style={{ padding:'11px 14px', borderRadius:12, background:`${color}08`, border:`1px solid ${color}22` }}>
       <div style={{ fontSize: compact ? 17 : 26, color, fontWeight:700, fontFamily:"'Cormorant Garamond',serif", marginBottom: compact ? 4 : 7, letterSpacing:'.02em', fontStyle:'italic' }}>{ton('Parlons de toi…', 'Parlons de vous…')}</div>
       <p style={{ margin:0, fontSize: compact ? 16.5 : 24, color:'rgba(30,20,8,.75)', fontFamily:"'Cormorant Garamond',serif", fontWeight: compact ? 600 : 700, lineHeight: compact ? 1.5 : 1.65, fontStyle:'italic' }}>{aiMessage}</p>
     </div>
@@ -2726,6 +2727,7 @@ export default function DashboardPage() {
       lumens:          screenProps.lumens?.available ?? 0,
       communityPeople: screenProps.communityStats?.totalParticipants ?? 0,
       gardenCount:     screenProps.gardenFlowerCount        ?? 0,
+      ton:             ambiance === 'zen' ? 'vous' : 'tu',
     }
     // Attendre la fin du prefetch IA + minimum 5s avant de fermer le WelcomeScreen
     Promise.all([
@@ -3382,6 +3384,11 @@ export default function DashboardPage() {
           @keyframes pmPulse { 0%,100%{box-shadow:0 4px 16px rgba(0,0,0,.20),0 0 0 0 rgba(90,154,40,.55)} 50%{box-shadow:0 4px 16px rgba(0,0,0,.20),0 0 0 9px rgba(90,154,40,0)} }
           .pm-slide-btn { animation: pmPulse 2s ease-in-out infinite; transition: transform .15s; }
           .pm-slide-btn:hover { transform:translateY(-1px) scale(1.03); }
+          @media (max-height: 780px) {
+            .dk-panel { padding:12px 20px !important; bottom:14px !important; max-height:46% !important; }
+            .dk-panel .slide-ia-compact { padding:7px 12px !important; }
+            .dk-panel .slide-ia-compact p { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+          }
         `}</style>
 
         <div style={{ position:'fixed', inset:0, zIndex:10, fontFamily:"'Jost',sans-serif" }}>
@@ -3440,15 +3447,16 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* ── Illustration pleine largeur ── */}
-              <div style={{ flexShrink:0, height:'clamp(220px, 48vh, 480px)', position:'relative', overflow:'hidden' }}>
-                <img key={`illus-${slideIdx}`} src={slideImage(slide, ambiance)} alt="" style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center 22%', display:'block', animation:'dkIllusIn .42s cubic-bezier(.4,0,.2,1) both' }}/>
-                {ambiance !== 'zen' && (
-                  <div style={{ position:'absolute', inset:0, background:'linear-gradient(to bottom, rgba(250,245,242,0) 70%, rgba(250,245,242,1) 100%)' }}/>
-                )}
+              {/* ── Corps : image plein cadre + bandeau translucide ── */}
+              <div style={{ flex:1, minHeight:0, position:'relative', overflow:'hidden' }}>
+              <div style={{ position:'absolute', inset:0, overflow:'hidden', background:'#f3ece6' }}>
+                {/* Fond : même image floutée, pour remplir sans bandes vides */}
+                <img src={slideImage(slide, ambiance)} alt="" aria-hidden="true" style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', filter:'blur(28px) saturate(1.1)', transform:'scale(1.15)', opacity:.75 }}/>
+                {/* Image entière, jamais coupée */}
+                <img key={`illus-${slideIdx}`} src={slideImage(slide, ambiance)} alt="" style={{ position:'relative', width:'100%', height:'100%', objectFit:'contain', objectPosition:'center top', display:'block', animation:'dkIllusIn .42s cubic-bezier(.4,0,.2,1) both' }}/>
 
                 {/* Progress dots */}
-                <div style={{ position:'absolute', bottom:14, left:'50%', transform:'translateX(-50%)', display:'flex', gap:4, alignItems:'center' }}>
+                <div style={{ position:'absolute', top:16, left:'50%', transform:'translateX(-50%)', display:'flex', gap:4, alignItems:'center', padding:'5px 8px', borderRadius:100, background:'rgba(30,20,8,0.18)', backdropFilter:'blur(4px)' }}>
                   {visibleSlides.map((s, i) => (
                     <div key={s.id} onClick={() => handleJump(i)} style={{ width: i === slideIdx ? 14 : 5, height:5, borderRadius:3, background: i <= slideIdx ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.32)', cursor:'pointer', transition:'all .3s' }}/>
                   ))}
@@ -3456,12 +3464,12 @@ export default function DashboardPage() {
 
                 {/* ── Flèches navigation ── */}
                 {slideIdx > 0 && (
-                  <button onClick={() => handleNav(-1)} className="nav-arrow" style={{ position:'absolute', bottom:20, left:20, width:62, height:62, borderRadius:'50%', background:'rgba(255,255,255,0.18)', backdropFilter:'blur(6px)', border:'1.5px solid rgba(255,255,255,0.40)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 2px 12px rgba(0,0,0,0.15)', animation:'arrowBlink 1.8s ease-in-out infinite' }}>
+                  <button onClick={() => handleNav(-1)} className="nav-arrow" style={{ position:'absolute', top:'34%', left:20, width:62, height:62, borderRadius:'50%', background:'rgba(255,255,255,0.18)', backdropFilter:'blur(6px)', border:'1.5px solid rgba(255,255,255,0.40)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 2px 12px rgba(0,0,0,0.15)', animation:'arrowBlink 1.8s ease-in-out infinite' }}>
                     <svg width="50" height="50" viewBox="0 0 20 20" fill="none"><path d="M12 2L5 10L12 18" stroke="white" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M17 2L10 10L17 18" stroke="white" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
                   </button>
                 )}
                 {!isLast && (
-                  <button onClick={() => handleNav(1)} className="nav-arrow" style={{ position:'absolute', bottom:20, right:20, width:62, height:62, borderRadius:'50%', background:'rgba(255,255,255,0.18)', backdropFilter:'blur(6px)', border:'1.5px solid rgba(255,255,255,0.40)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 2px 12px rgba(0,0,0,0.15)', animation:'arrowBlink 1.8s ease-in-out infinite .3s' }}>
+                  <button onClick={() => handleNav(1)} className="nav-arrow" style={{ position:'absolute', top:'34%', right:20, width:62, height:62, borderRadius:'50%', background:'rgba(255,255,255,0.18)', backdropFilter:'blur(6px)', border:'1.5px solid rgba(255,255,255,0.40)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 2px 12px rgba(0,0,0,0.15)', animation:'arrowBlink 1.8s ease-in-out infinite .3s' }}>
                     <svg width="50" height="50" viewBox="0 0 20 20" fill="none"><path d="M8 2L15 10L8 18" stroke="white" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M3 2L10 10L3 18" stroke="white" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
                   </button>
                 )}
@@ -3489,8 +3497,8 @@ export default function DashboardPage() {
                 </div>
               )}
 
-              {/* ── Texte (gauche) + boutons (droite) ── */}
-              <div style={{ flex:1, minHeight:0, display:'flex', gap:32, alignItems:'stretch', padding:'18px 28px 22px' }}>
+              {/* ── Bandeau translucide : texte (gauche) + boutons (droite) ── */}
+              <div className="dk-panel" style={{ position:'absolute', left:24, right:92, bottom:22, maxHeight:'56%', display:'flex', gap:28, alignItems:'center', padding:'18px 26px', borderRadius:22, background:'rgba(255,252,249,0.84)', backdropFilter:'blur(14px)', WebkitBackdropFilter:'blur(14px)', border:'1px solid rgba(255,255,255,0.7)', boxShadow:'0 12px 40px rgba(60,40,30,0.16)' }}>
               {/* ── Contenu texte du slide (preview) ── */}
               <div key={`slide-${slideIdx}`} style={{ flex:1, minWidth:0, display:'flex', flexDirection:'column', overflowY:'auto', paddingRight:6, animation:'dkSlideIn .32s cubic-bezier(.22,1,.36,1) both' }}>
 
@@ -3517,7 +3525,7 @@ export default function DashboardPage() {
               </div>
 
               {/* ── Bouton CTA centré ── */}
-              <div style={{ flexShrink:0, alignSelf:'center', display:'flex', flexDirection:'column', alignItems:'center', gap:10, paddingRight:64 }}>
+              <div style={{ flexShrink:0, alignSelf:'center', display:'flex', flexDirection:'column', alignItems:'center', gap:10 }}>
                 <button
                   className="cta-btn"
                   onClick={() => {
@@ -3538,6 +3546,8 @@ export default function DashboardPage() {
                     onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.55)'; e.currentTarget.style.transform='none' }}
                   >🌸 Voir ma fleur</button>
                 )}
+              </div>
+
               </div>
 
               </div>

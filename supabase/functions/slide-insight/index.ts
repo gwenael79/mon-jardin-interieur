@@ -239,7 +239,12 @@ serve(async (req: Request) => {
     ])
 
     const enrichedPayload = slide === 'boite_graine' ? { ...payload, graines } : payload
-    const systemPrompt = SYSTEM_PROMPTS[slide] ?? SYSTEM_PROMPTS.bilan
+    // Univers zen : vouvoiement (paramètre optionnel `ton`, tutoiement par défaut)
+    const vouvoie      = (payload as { ton?: string }).ton === 'vous'
+    const basePrompt   = SYSTEM_PROMPTS[slide] ?? SYSTEM_PROMPTS.bilan
+    const systemPrompt = vouvoie
+      ? basePrompt.replace(/\b[Tt]utoie\b\.?/g, 'Vouvoie.') + "\nRÈGLE DE TON : vouvoie la personne (vous, votre, vos). N'utilise jamais tu, te, toi, ton, ta, tes."
+      : basePrompt
     const userContext  = buildContext(slide, enrichedPayload, bilans, plant)
 
     const rawMessage = await callGPT(systemPrompt, userContext, slide === 'jardin_benefits' ? 300 : 180)
