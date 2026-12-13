@@ -5719,6 +5719,17 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
         <VitaliteSol animHealth={animHealth} displayDelta={displayDelta} isMobile={isMobile}/>
       </div>
 
+      {/* Bouton 🎨 — coin bas droit de l'image (PC) */}
+      {!isMobile && (
+        <button
+          onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
+          title={tonUnivers('Personnaliser ta fleur', 'Personnaliser votre fleur')}
+          style={{ position:'absolute', zIndex:2, right:'calc(min(470px, 40%) + 22px)', bottom:24, width:44, height:44, padding:0, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'50%', background:'rgba(30,18,10,.38)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', border:'1px solid rgba(255,235,200,.25)', boxShadow:'0 8px 22px rgba(0,0,0,.28)', cursor:'pointer', fontSize:20, transition:'transform .15s' }}
+          onMouseEnter={e => { e.currentTarget.style.transform='scale(1.08)' }}
+          onMouseLeave={e => { e.currentTarget.style.transform='none' }}
+        >🎨</button>
+      )}
+
       {/* PC : panneau à droite, sur toute la hauteur */}
       {!isMobile && (
         <div style={{ position:'absolute', top:0, right:0, bottom:0, width:'min(470px, 40%)', background:'linear-gradient(180deg, #faf5f2 0%, #f5ede6 100%)', boxShadow:'-18px 0 50px rgba(0,0,0,.18)' }}/>
@@ -5739,13 +5750,6 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
           <h1 style={{ margin:'4px 0 0', fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 42 : 56, fontWeight:500, fontStyle:'italic', color:'#fff', lineHeight:1 }}>Ma fleur</h1>
           <div style={{ marginTop:8, maxWidth:380, fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 17 : 19, fontStyle:'italic', color:'rgba(255,255,255,.88)', lineHeight:1.35 }}>{contextMessage}</div>
         </div>
-        <button
-          onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
-          title={tonUnivers('Personnaliser ta fleur', 'Personnaliser votre fleur')}
-          style={{ pointerEvents:'auto', flexShrink:0, marginTop: isMobile ? 0 : 6, marginLeft: isMobile ? 0 : 18, width:42, height:42, padding:0, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'50%', background:'rgba(255,255,255,.18)', backdropFilter:'blur(10px)', WebkitBackdropFilter:'blur(10px)', border:'1px solid rgba(255,255,255,.45)', cursor:'pointer', fontSize:19, transition:'background .15s' }}
-          onMouseEnter={e => { e.currentTarget.style.background='rgba(255,255,255,.32)' }}
-          onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.18)' }}
-        >🎨</button>
       </div>
 
       {/* Panneau de la journée : colonne à droite sur PC, feuille qui monte sur mobile */}
@@ -5756,6 +5760,16 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
         position:'absolute', top:0, right:0, bottom:0, width:'min(470px, 40%)', zIndex:1,
         overflowY:'auto', padding:'38px 38px 34px', boxSizing:'border-box',
       }}>
+        {/* Bouton 🎨 — coin bas droit de l'image (mobile) */}
+        {isMobile && (
+          <button
+          onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
+          title={tonUnivers('Personnaliser ta fleur', 'Personnaliser votre fleur')}
+          style={{ position:'absolute', zIndex:2, top:'calc(min(70vh, 600px) + 108px - 58px)', right:16, width:44, height:44, padding:0, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'50%', background:'rgba(30,18,10,.38)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', border:'1px solid rgba(255,235,200,.25)', boxShadow:'0 8px 22px rgba(0,0,0,.28)', cursor:'pointer', fontSize:20, transition:'transform .15s' }}
+          onMouseEnter={e => { e.currentTarget.style.transform='scale(1.08)' }}
+          onMouseLeave={e => { e.currentTarget.style.transform='none' }}
+        >🎨</button>
+        )}
         <div style={isMobile ? {
           minHeight:'100%', borderRadius:'28px 28px 0 0', padding:'14px 22px 34px', boxSizing:'border-box',
           background:'rgba(250,245,242,.94)', backdropFilter:'blur(18px)', WebkitBackdropFilter:'blur(18px)',
