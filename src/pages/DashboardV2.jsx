@@ -561,6 +561,7 @@ const BilanHistory7Days = memo(function BilanHistory7Days({ history, maxDays = 7
 //  SCREEN MODAL — overlay plein écran qui ouvre un slide sur ses hooks
 // ─────────────────────────────────────────────────────────────────────────────
 function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistory, onBilan, onClose, onOpenSlide }) {
+  const { palette: paletteUnivers } = useUnivers()
   const idx   = slides.findIndex(s => s.id === slideId)
   const slide = slides[idx]
   if (!slide) return null
@@ -706,11 +707,11 @@ function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistor
 
             {slide.id === 'jardin' && (
               <button
-                onClick={() => onOpenSlide?.('champ')}
-                style={{ flex:1, padding:'10px 20px', borderRadius:100, border:'none', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:20, fontWeight:600, color:'#1a1208', background:'linear-gradient(135deg,#d4b050,#a87c28)', boxShadow:'0 4px 16px rgba(180,140,40,.3)', transition:'transform .15s, box-shadow .15s', letterSpacing:'.02em' }}
-                onMouseEnter={e => { e.currentTarget.style.transform='translateY(-1px)'; e.currentTarget.style.boxShadow='0 8px 22px rgba(180,140,40,.4)' }}
-                onMouseLeave={e => { e.currentTarget.style.transform='none'; e.currentTarget.style.boxShadow='0 4px 16px rgba(180,140,40,.3)' }}
-              >🌻 Voir ma fleur dans le jardin collectif</button>
+                onClick={() => screenProps?.onOpenNeedModal?.()}
+                style={{ flex:1, padding:'10px 20px', borderRadius:100, border:'none', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:18, fontWeight:600, color:'#fff', background:paletteUnivers.banniere, boxShadow:`0 4px 16px ${paletteUnivers.banniereOmbre}`, transition:'transform .15s', letterSpacing:'.02em' }}
+                onMouseEnter={e => { e.currentTarget.style.transform='translateY(-1px)' }}
+                onMouseLeave={e => { e.currentTarget.style.transform='none' }}
+              >Je prends soin de moi</button>
             )}
           </div>
         )}
