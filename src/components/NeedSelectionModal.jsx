@@ -3,7 +3,11 @@ import { useRef, useState, useEffect } from 'react'
 import { useIsMobile } from '../pages/dashboardShared'
 import { supabase } from '../core/supabaseClient'
 import { logActivity } from '../utils/logActivity'
-import AudioRitualsModal from './AudioRitualsModal'
+import AudioRitualsModal, { AUDIO_DAYS } from './AudioRitualsModal'
+
+// Zone et durée réelle des 5 audios guidés (même ordre que AUDIO_DAYS)
+const AUDIO_ZONES  = ['Racines', 'Tige', 'Feuilles', 'Fleurs', 'Souffle']
+const AUDIO_DUREES = ['5 min', '11 min', '11 min', '12 min', '11 min']
 import { ExerciseDetail } from '../pages/mafleur_rituels'
 import RituelsCatalogue from './RituelsCatalogue'
 import { playChime } from '../utils/playChime'
@@ -121,6 +125,9 @@ const CSS = `
     0%,100%{ transform:translateY(0) scale(1); opacity:.4; }
     50%     { transform:translateY(-10px) scale(1.3); opacity:.8; }
   }
+  .nm-audio-card:hover { transform: translateY(-3px); }
+  .nm-audio-scroll { scrollbar-width: none; }
+  .nm-audio-scroll::-webkit-scrollbar { display: none; }
   @keyframes nm_fadeUp {
     from{ opacity:0; transform:translateY(12px); }
     to  { opacity:1; transform:translateY(0); }
@@ -569,12 +576,12 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate, initialSe
 function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], userId, plantId, plantHealth, onHealthUpdate, appUnlocked, onEnterApp, onboarding, isPremium, onUpgrade, onAudio, onSeeFlower, onCompleteRitual, vitalityTotal, vitalityGain, onOpenProfile }) {
   const [showByTime,  setShowByTime]  = useState(false)
   const [showAudio,   setShowAudio]   = useState(false)
+  const [audioIndex,  setAudioIndex]  = useState(null)
   const [showFinder,  setShowFinder]  = useState(false)
   const [rituelOuvert, setRituelOuvert] = useState(null)
   const [rafraichir, setRafraichir] = useState(0)   // recharge routine + « fait » après une fiche ou le questionnaire
   const [expandedUniverse, setExpandedUniverse] = useState(null)
   const { ambiance, zen, palette, ton } = useUnivers()
-  const imgAudio     = useImageUnivers('/carte6.png', ambiance)
 
   // Lutin compagnon (univers féerique) : accueille une fois par jour, disparaît quand on ferme sa bulle
   const lutinKey = `mji_lutin_besoin_${new Date().toISOString().slice(0,10)}`
@@ -622,7 +629,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
         ))}
       </div>
       {/* Bouton fermer + profil — masqués quand un sous-modal plein écran est ouvert (sinon ils restent visibles au-dessus, cf. contexte d'empilement) */}
-      {!showByTime && !showAudio && !showFinder && !rituelOuvert && (
+      {!showByTime && !showAudio && audioIndex == null && !showFinder && !rituelOuvert && (
         <>
           <button onClick={onClose} style={{
             position:'absolute', top:16, right:16, zIndex:10,
@@ -631,15 +638,6 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
             backdropFilter:'blur(8px)', cursor:'pointer', fontSize:13, color:'rgba(50,35,70,.45)',
             display:'flex', alignItems:'center', justifyContent:'center',
           }}>✕</button>
-          {onOpenProfile && (
-            <button onClick={() => onOpenProfile?.()} title="Profil & paramètres" style={{
-              position:'absolute', top:62, right:16, zIndex:10,
-              width:48, height:48, borderRadius:'50%',
-              background:'rgba(255,255,255,0.50)', border:'1px solid rgba(180,160,200,.30)',
-              backdropFilter:'blur(8px)', cursor:'pointer', fontSize:24, color:'rgba(50,35,70,.55)',
-              display:'flex', alignItems:'center', justifyContent:'center',
-            }}>⚙️</button>
-          )}
         </>
       )}
       {/* Contenu */}
@@ -739,70 +737,60 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
           <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12, fontWeight:700, letterSpacing:'.14em', textTransform:'uppercase', color:'rgba(42,31,20,0.7)' }}>Aller plus loin</span>
           <div style={{ flex:1, height:1, background:'rgba(60,45,30,0.15)' }}/>
         </div>
-        {/* Card rituels audios */}
-        {(
-          <div style={{ flexShrink:0, paddingBottom: isMobile ? 12 : 16, animation:'nm_fadeUp .45s ease .3s both' }}>
-            <button
-              onClick={() => setShowAudio(true)}
-              style={{
-                width:'100%', height: isMobile ? 138 : 156, display:'flex', alignItems:'stretch', padding:0,
-                borderRadius:20, border:`1px solid ${palette.audioBord}`,
-                background:palette.audioFond,
-                boxShadow:'0 6px 18px rgba(140,90,140,0.12)',
-                cursor:'pointer', textAlign:'left', position:'relative', overflow:'hidden',
-                transition:'transform 0.15s, box-shadow 0.15s',
-                boxSizing:'border-box',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow='0 10px 26px rgba(140,90,140,0.18)' }}
-              onMouseLeave={e => { e.currentTarget.style.transform='none'; e.currentTarget.style.boxShadow='0 6px 18px rgba(140,90,140,0.12)' }}
-            >
-              {/* Illustration plein cadre, fondue — carte assez haute désormais pour que
-                  object-fit:cover montre le casque correctement (plus de médaillon ni de décalage manuel) */}
-              <img src={imgAudio} alt="" style={{
-                position:'absolute', inset:0, width:'100%', height:'100%',
-                objectFit:'cover', objectPosition:'16% 66%', display:'block',
-                maskImage: 'linear-gradient(90deg, #000 0%, #000 12%, transparent 32%)',
-                WebkitMaskImage: 'linear-gradient(90deg, #000 0%, #000 12%, transparent 32%)',
-              }}/>
-
-              <div style={{
-                position:'relative', zIndex:1, flex:1, minWidth:0, height:'100%',
-                display:'flex', alignItems:'center', gap: isMobile ? 12 : 16,
-                padding: isMobile ? '0 12px 0 110px' : '0 18px 0 150px',
-              }}>
-                <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 23 : 28, fontWeight:600, fontStyle:'italic', color:palette.audioTitre, lineHeight:1.2 }}>
-                    Rituels guidés en audio
-                  </div>
-                  <div style={{ fontFamily:"'Jost',sans-serif", fontWeight:500, fontSize: isMobile ? 14.5 : 17, color:palette.audioTexte, marginTop:5, letterSpacing:'.02em' }}>
-                    {isPremium ? ton('La voix te porte, tu fermes les yeux', 'La voix vous porte, vous fermez les yeux') : '2 rituels offerts, le reste en Premium'}
-                  </div>
+        {/* Rituels guidés en audio — les 5 audios en cartes, chacun s'ouvre directement */}
+        <div style={{ flexShrink:0, paddingBottom: isMobile ? 12 : 16, animation:'nm_fadeUp .45s ease .3s both' }}>
+          <div style={{
+            borderRadius:22, padding: isMobile ? '16px 14px 14px' : '20px 22px 20px',
+            background:palette.audioFond, border:`1px solid ${palette.audioBord}`,
+            boxShadow:'0 6px 18px rgba(90,60,90,0.10)',
+          }}>
+            <div style={{ display:'flex', alignItems:'flex-end', justifyContent:'space-between', gap:12, marginBottom: isMobile ? 12 : 16 }}>
+              <div style={{ minWidth:0 }}>
+                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 24 : 29, fontWeight:600, fontStyle:'italic', color:palette.audioTitre, lineHeight:1.15 }}>
+                  🎧 Rituels guidés en audio
+                </div>
+                <div style={{ fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 13.5 : 15, color:'rgba(42,31,20,0.72)', marginTop:4 }}>
+                  {ton('Mets un casque, ferme les yeux : la voix te porte.', 'Mettez un casque, fermez les yeux : la voix vous porte.')}
                 </div>
               </div>
-
-              <div style={{
-                position:'relative', zIndex:1, alignSelf:'center', flexShrink:0, marginRight: isMobile ? 12 : 16,
-                width: isMobile ? 44 : 54, height: isMobile ? 44 : 54, borderRadius:'50%',
-                background:palette.audioBouton,
-                display:'flex', alignItems:'center', justifyContent:'center',
-                boxShadow:'0 4px 10px rgba(0,0,0,0.25)',
-              }}>
-                {/* Triangle dessiné en CSS — le glyphe "▶" se rend mal sur iOS (mal centré, épaisseur variable) */}
-                <div style={{
-                  width:0, height:0, marginLeft: isMobile ? 3 : 4,
-                  borderTop: `${isMobile ? 7 : 9}px solid transparent`,
-                  borderBottom: `${isMobile ? 7 : 9}px solid transparent`,
-                  borderLeft: `${isMobile ? 11 : 14}px solid #fff`,
-                }}/>
-              </div>
-            </button>
+            </div>
+            <div className={isMobile ? 'nm-audio-scroll' : undefined} style={isMobile
+              ? { display:'flex', gap:10, overflowX:'auto', scrollSnapType:'x mandatory', margin:'0 -14px', padding:'2px 14px 6px' }
+              : { display:'grid', gridTemplateColumns:'repeat(5, minmax(0,1fr))', gap:12 }}>
+              {AUDIO_DAYS.map((d, i) => (
+                <button key={d.audio} onClick={() => setAudioIndex(i)} className="nm-audio-card" style={{
+                  position:'relative', flexShrink:0, width: isMobile ? 148 : 'auto', minHeight: isMobile ? 172 : 190,
+                  scrollSnapAlign:'start', borderRadius:18, border:'none', padding:'14px 13px 13px',
+                  background:`linear-gradient(160deg, ${d.color} 0%, ${d.g2} 100%)`,
+                  boxShadow:`0 6px 16px ${d.glow}`, cursor:'pointer', textAlign:'left', overflow:'hidden',
+                  display:'flex', flexDirection:'column', transition:'transform .15s, box-shadow .15s',
+                }}>
+                  <span aria-hidden style={{ position:'absolute', right:-18, top:-18, width:90, height:90, borderRadius:'50%', background:'rgba(255,255,255,0.18)' }}/>
+                  <span style={{ fontSize: isMobile ? 30 : 34, lineHeight:1, position:'relative' }}>{d.emoji}</span>
+                  <span style={{ fontFamily:"'Jost',sans-serif", fontSize:10.5, fontWeight:700, letterSpacing:'.12em', textTransform:'uppercase', color:'rgba(255,255,255,0.92)', marginTop:12 }}>
+                    {AUDIO_ZONES[i]}
+                  </span>
+                  <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 19 : 20.5, fontWeight:600, color:'#fff', lineHeight:1.15, marginTop:3, textShadow:'0 1px 6px rgba(0,0,0,0.18)', flex:1 }}>
+                    {d.title}
+                  </span>
+                  <span style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginTop:10 }}>
+                    <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12.5, fontWeight:600, color:'#fff', background:'rgba(255,255,255,0.22)', borderRadius:100, padding:'3px 10px' }}>
+                      {AUDIO_DUREES[i]}
+                    </span>
+                    <span style={{ width:34, height:34, borderRadius:'50%', background:'rgba(255,255,255,0.95)', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 3px 8px rgba(0,0,0,0.18)' }}>
+                      <span style={{ width:0, height:0, marginLeft:3, borderTop:'6px solid transparent', borderBottom:'6px solid transparent', borderLeft:`10px solid ${d.g2}` }}/>
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-        )}
+        </div>
 
         <div style={{ flexShrink:0, height: isMobile ? 24 : 32 }} />
         {rituelOuvert && <RitualByTimeModal initialSelected={rituelOuvert} onClose={() => { setRituelOuvert(null); setRafraichir(k => k + 1) }} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} />}
         {showByTime && <RitualByTimeModal onClose={() => setShowByTime(false)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} />}
-        {showAudio && <AudioRitualsModal onClose={() => setShowAudio(false)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} onSeeFlower={onSeeFlower ?? onClose} onboarding={onboarding} onCompleteRitual={onCompleteRitual} vitalityTotal={vitalityTotal} vitalityGain={vitalityGain} isPremium={isPremium} onUpgrade={onUpgrade} />}
+        {(showAudio || audioIndex != null) && <AudioRitualsModal initialIndex={audioIndex} onClose={() => { setShowAudio(false); setAudioIndex(null) }} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} onSeeFlower={onSeeFlower ?? onClose} onboarding={onboarding} onCompleteRitual={onCompleteRitual} vitalityTotal={vitalityTotal} vitalityGain={vitalityGain} isPremium={isPremium} onUpgrade={onUpgrade} />}
         {showFinder && <RitualFinderModal onClose={() => { setShowFinder(false); setRafraichir(k => k + 1) }} userId={userId} plantId={plantId} onHealthUpdate={onHealthUpdate} isPremium={isPremium} onUpgrade={onUpgrade} />}
       </div>
       {/* Lutin compagnon — univers féerique seulement (LutinCompagnon se masque aussi en zen) */}
@@ -810,7 +798,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
         <LutinCompagnon
           contained
           position="left"
-          visible={lutinVisible && !showByTime && !showAudio && !showFinder && !rituelOuvert}
+          visible={lutinVisible && !showByTime && !showAudio && audioIndex == null && !showFinder && !rituelOuvert}
           bubbleOpen
           onCloseBubble={fermerLutin}
           message="Coucou ! Je suis là pour t’accompagner. Choisis ce dont tu as besoin aujourd’hui, un seul choix suffit 🌿"

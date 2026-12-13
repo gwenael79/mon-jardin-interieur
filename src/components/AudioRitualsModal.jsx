@@ -17,7 +17,7 @@ const NEED_TO_ZONE = {
 }
 const ZONE_LABELS = { roots: 'Racines', stem: 'Tige', leaves: 'Feuilles', flowers: 'Fleurs', breath: 'Souffle' }
 
-const AUDIO_DAYS = [
+export const AUDIO_DAYS = [
   {
     title:'Revenir à mes racines', color:'#c8a0b0', g2:'#9a7890', glow:'rgba(200,160,176,0.45)', audio:'/audio/ancrage.mp3', emoji:'🌱', darkAt: 50, needId:'grounding',
     intro: 'Cet audio d\'ancrage vous invite à ralentir quelques instants pour retrouver stabilité et présence. Grâce à la respiration et à la visualisation de racines profondes, vous renforcez votre sentiment de sécurité intérieure, apaisez le mental et revenez à l\'instant présent. Un moment simple pour cultiver calme, équilibre et confiance.',
@@ -62,9 +62,12 @@ const CSS = `
 const FREE_AUDIO_COUNT = 2
 
 // phase: 'list' | 'intro' | 'audio' | 'evaluate' | 'result'
-export default function AudioRitualsModal({ onClose, userId, plantId, plantHealth, onHealthUpdate, onSeeFlower, onboarding, onCompleteRitual, vitalityTotal, vitalityGain = 5, isPremium, onUpgrade }) {
-  const [phase,         setPhase]        = useState('list')
-  const [activeDay,     setActiveDay]    = useState(null)
+export default function AudioRitualsModal({ onClose, userId, plantId, plantHealth, onHealthUpdate, onSeeFlower, onboarding, onCompleteRitual, vitalityTotal, vitalityGain = 5, isPremium, onUpgrade, initialIndex = null }) {
+  // initialIndex : ouverture directe sur un audio (depuis la page des besoins) — « Retour » ferme alors la fenêtre
+  const direct = initialIndex != null && AUDIO_DAYS[initialIndex]
+  const [phase,         setPhase]        = useState(direct ? 'intro' : 'list')
+  const [activeDay,     setActiveDay]    = useState(direct ? AUDIO_DAYS[initialIndex] : null)
+  const retourListe = () => { if (direct) onClose(); else setPhase('list') }
   const [healthData,    setHealthData]   = useState(null)
   const [launchedAudio, setLaunchedAudio] = useState(null)
 
@@ -149,7 +152,7 @@ export default function AudioRitualsModal({ onClose, userId, plantId, plantHealt
             return (
               <div style={{ display:'flex', flexDirection:'column', height:'100%' }}>
                 <div style={{ flexShrink:0, padding:'18px 18px 0', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-                  <button onClick={() => setPhase('list')} style={{ display:'flex', alignItems:'center', gap:6, background:'rgba(255,255,255,0.55)', border:'1px solid rgba(180,160,140,0.25)', borderRadius:100, padding:'7px 16px', cursor:'pointer', color:'rgba(50,35,20,0.65)', fontSize:13, fontFamily:"'Jost',sans-serif" }}>‹ Retour</button>
+                  <button onClick={retourListe} style={{ display:'flex', alignItems:'center', gap:6, background:'rgba(255,255,255,0.55)', border:'1px solid rgba(180,160,140,0.25)', borderRadius:100, padding:'7px 16px', cursor:'pointer', color:'rgba(50,35,20,0.65)', fontSize:13, fontFamily:"'Jost',sans-serif" }}>‹ Retour</button>
                   <button onClick={onClose} style={{ width:32, height:32, borderRadius:'50%', background:'rgba(255,255,255,0.55)', border:'1px solid rgba(180,160,140,0.25)', cursor:'pointer', color:'rgba(50,35,20,0.45)', fontSize:14, display:'flex', alignItems:'center', justifyContent:'center' }}>✕</button>
                 </div>
                 <div style={{ flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', display:'flex', flexDirection:'column', justifyContent:'center', padding:'28px 22px calc(env(safe-area-inset-bottom,0px) + 32px)', gap:22 }}>
@@ -190,7 +193,7 @@ export default function AudioRitualsModal({ onClose, userId, plantId, plantHealt
               bg={bg}
               preloadedAudio={launchedAudio}
               onDone={() => { setLaunchedAudio(null); handleAudioDone() }}
-              onClose={() => { setLaunchedAudio(null); setPhase('list') }}
+              onClose={() => { setLaunchedAudio(null); retourListe() }}
             />
           )}
 
