@@ -164,6 +164,9 @@ export default function App() {
     }
     if (isRecovery) { setScreen('recovery'); return }
 
+    // Toute entrée dans l'appli passe par le choix d'univers tant qu'il n'est pas fait sur cet appareil
+    const entrerDansLApp = () => setScreen(universDejaChoisi(user.id) ? 'dashboard' : 'ambiance')
+
     const params = new URLSearchParams(window.location.search)
     if (params.has('reset-cache')) {
       try {
@@ -172,7 +175,7 @@ export default function App() {
           .forEach(k => localStorage.removeItem(k))
       } catch {}
       window.history.replaceState({}, '', window.location.pathname)
-      setScreen('dashboard'); return
+      entrerDansLApp(); return
     }
     if (params.has('test-onboarding')) { setScreen('onboarding'); return }
     if (params.has('choix-univers')) {
@@ -210,7 +213,7 @@ export default function App() {
         } else if (completedDays.length < 7 && !userData?.week_one_completed) {
           setScreen('weekone')
         } else {
-          setScreen('dashboard')
+          entrerDansLApp()
         }
       }, 3000)
       return
@@ -219,7 +222,7 @@ export default function App() {
     // Retour depuis Stripe — annulation → rouvrir le modal premium
     if (params.get('premium') === 'cancel') {
       window.history.replaceState({}, '', window.location.pathname)
-      setScreen('dashboard')
+      entrerDansLApp()
       sessionStorage.setItem('reopen_premium', '1')
       return
     }
@@ -232,7 +235,7 @@ export default function App() {
         await refresh()
         setToast({ icon: '✦', msg: 'Compte Pro Premium activé — bienvenue !' })
         setTimeout(() => setToast(null), 3500)
-        setScreen('dashboard')
+        entrerDansLApp()
       }, 3000)
       return
     }
@@ -240,7 +243,7 @@ export default function App() {
     // Retour depuis Stripe — pro-premium annulation → dashboard
     if (params.get('pro_premium') === 'cancel') {
       window.history.replaceState({}, '', window.location.pathname)
-      setScreen('dashboard')
+      entrerDansLApp()
       return
     }
 
@@ -251,7 +254,7 @@ export default function App() {
       if (params.has('atelier_success')) setToast({ icon: '🌿', msg: 'Inscription confirmée ! À tout de suite.' })
       if (params.get('achat') === 'success') setToast({ icon: '✅', msg: 'Achat confirmé ! Retrouvez votre contenu dans votre espace.' })
       setTimeout(() => setToast(null), 4000)
-      setScreen('dashboard')
+      entrerDansLApp()
       return
     }
 
@@ -277,7 +280,7 @@ export default function App() {
 
         if (isOnboarded && sessionStorage.getItem('pendingOnboarding') === 'true') {
           sessionStorage.removeItem('pendingOnboarding')
-          setScreen('dashboard'); return
+          entrerDansLApp(); return
         }
 
         if (!isOnboarded) {
@@ -309,7 +312,7 @@ export default function App() {
               ])
               try { localStorage.removeItem(`mji_profile_${user.id}`) } catch {}
               await refresh()
-              setScreen('dashboard'); return
+              entrerDansLApp(); return
             }
 
             // Accès direct : plus de fleur / ambiance / parcours 7 jours imposés au démarrage.
@@ -328,7 +331,7 @@ export default function App() {
             setScreen('pro_welcome'); return
           }
           // Nouvel inscrit : choix de l'univers (zen / féerique) une seule fois, avant d'entrer
-          setScreen(universDejaChoisi(user.id) ? 'dashboard' : 'ambiance'); return
+          entrerDansLApp(); return
         }
 
         // VIP check — avant les vérifications onboarding/weekone
@@ -354,7 +357,7 @@ export default function App() {
             ])
             // Vider le cache profil pour forcer le rechargement avec le bon plan
             try { localStorage.removeItem(`mji_profile_${user.id}`) } catch {}
-            setScreen('dashboard'); return
+            entrerDansLApp(); return
           }
         }
 
@@ -369,10 +372,10 @@ export default function App() {
         setWeekOneCompletedDays(completedDays)
 
         // Compte existant qui n'a pas encore choisi son univers sur cet appareil → écran de choix une fois
-        setScreen(universDejaChoisi(user.id) ? 'dashboard' : 'ambiance')
+        entrerDansLApp()
       } catch (e) {
         console.error('[init]', e)
-        setScreen('dashboard')
+        entrerDansLApp()
       }
     })()
   }, [user?.id, authLoading, isRecovery])
