@@ -16,6 +16,14 @@ const ZONE_COLORS = { roots: '#c8894a', stem: '#5aaf78', leaves: '#4a9e5c', flow
 const PASTELS = ['#fdeae3', '#e8f3ea', '#eef0fb', '#fdf0e5', '#fbe8ef', '#e6f4f1', '#f6ecf9', '#fff6df']
 // En free, seules ces 3 problématiques restent accessibles — les autres affichent un cadenas
 const FREE_PROBLEM_IDS = [1, 7, 11]
+// Regroupement des 20 situations par registre, pour une lecture plus facile
+const REGISTRES = [
+  { id: 'emotionnel',     emoji: '💗', label: 'Mes émotions',              color: '#A65A82' },
+  { id: 'cognitif',       emoji: '💭', label: 'Mes pensées',               color: '#5468A0' },
+  { id: 'corporel',       emoji: '🌿', label: 'Mon corps et mon sommeil',  color: '#4F7D5A' },
+  { id: 'comportemental', emoji: '🔁', label: 'Mes habitudes',             color: '#A8742A' },
+  { id: 'relationnel',    emoji: '🤝', label: 'Mes relations',             color: '#7A5AA0' },
+]
 
 export default function RitualFinderModal({ onClose, userId, plantId, onHealthUpdate, isPremium, onUpgrade }) {
   const isMobile = useIsMobile()
@@ -166,7 +174,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
     <div style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(10,8,5,0.82)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? 0 : 24 }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div style={{
-        width: isMobile ? '100%' : activeExercise ? 'min(900px,95vw)' : 'min(520px,95vw)', height: isMobile ? '100%' : 'auto', maxHeight: isMobile ? '100%' : '88vh',
+        width: isMobile ? '100%' : activeExercise ? 'min(900px,95vw)' : step === 'list' ? 'min(820px,95vw)' : 'min(520px,95vw)', height: isMobile ? '100%' : 'auto', maxHeight: isMobile ? '100%' : '88vh',
         background: 'linear-gradient(160deg,#fdf9f4,#f4ede4)', borderRadius: isMobile ? 0 : 24,
         display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 32px 80px rgba(0,0,0,0.4)',
         transition: 'width 0.25s ease',
@@ -177,10 +185,10 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
             <button onClick={restart} style={{ background: 'rgba(0,0,0,0.06)', border: 'none', borderRadius: '50%', width: 32, height: 32, cursor: 'pointer', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>‹</button>
           )}
           <div style={{ flex: 1 }}>
-            <p style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: step === 'saved' || step === 'list' ? 28 : 22, fontWeight: 600, fontStyle: 'italic', color: '#1a1008', margin: 0, lineHeight: 1.2 }}>
+            <p style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: step === 'saved' || step === 'list' ? (isMobile ? 23 : 28) : (isMobile ? 20 : 22), fontWeight: 600, fontStyle: 'italic', color: '#1a1008', margin: 0, lineHeight: 1.2 }}>
               {step === 'saved' ? ton('Ta routine', 'Votre routine') : step === 'list' ? ton('Qu’est-ce qui te pèse en ce moment ?', 'Qu’est-ce qui vous pèse en ce moment ?') : problematique?.besoin}
             </p>
-            {step === 'list' && <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 18, color: '#1a1008', margin: '4px 0 0' }}>{ton('Choisis la phrase qui te ressemble le plus', 'Choisissez la phrase qui vous ressemble le plus')}</p>}
+            {step === 'list' && <p style={{ fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 14.5 : 17, color: 'rgba(42,31,20,0.75)', margin: '4px 0 0' }}>{ton('Choisis la phrase qui te ressemble le plus', 'Choisissez la phrase qui vous ressemble le plus')}</p>}
             {step === 'result' && !activeExercise && (
               inCooldown ? (
                 <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 11, background: 'rgba(200,80,60,0.10)', color: '#c04030', borderRadius: 20, padding: '2px 8px', display: 'inline-block', marginTop: 6 }}>
@@ -225,27 +233,39 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
                   <span style={{ fontSize: 16, opacity: 0.8, flexShrink: 0 }}>›</span>
                 </button>
               )}
-              {PROBLEMATIQUES.map((p, i) => {
-                const locked = !isPremium && !FREE_PROBLEM_IDS.includes(p.id)
+              {REGISTRES.map(reg => {
+                const items = PROBLEMATIQUES.filter(p => p.registre === reg.id)
+                if (!items.length) return null
                 return (
-                  <button key={p.id} onClick={() => locked ? onUpgrade?.() : chooseProblematique(p)} style={{
-                    display: 'flex', alignItems: 'center', gap: 12, background: PASTELS[i % PASTELS.length], border: '1px solid rgba(0,0,0,0.06)',
-                    borderRadius: 14, padding: '13px 15px', cursor: 'pointer', textAlign: 'left', boxShadow: '0 1px 6px rgba(0,0,0,0.04)',
-                    filter: locked ? 'grayscale(0.6) brightness(0.92)' : 'none', position: 'relative',
-                  }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 16, fontWeight: 500, color: '#1a1008', lineHeight: 1.35 }}>{p.probleme}</div>
+                  <div key={reg.id} style={{ marginBottom: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '6px 2px 10px' }}>
+                      <span style={{ width: 30, height: 30, borderRadius: '50%', background: `${reg.color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15 }}>{reg.emoji}</span>
+                      <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 21, fontWeight: 700, color: reg.color }}>{reg.label}</span>
+                      <span style={{ flex: 1, height: 1, background: `${reg.color}26`, marginLeft: 6 }} />
                     </div>
-                    {locked ? (
-                      <span style={{ fontSize: 16, flexShrink: 0 }}>🔒</span>
-                    ) : !isPremium ? (
-                      <span style={{ color: '#2f8a4a', fontWeight: 700, fontSize: 13, flexShrink: 0, textTransform: 'uppercase', letterSpacing: '.03em' }}>Accéder</span>
-                    ) : (
-                      <span style={{ color: 'rgba(30,20,8,0.25)', fontSize: 16, flexShrink: 0 }}>›</span>
-                    )}
-                  </button>
+                    <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 8 }}>
+                      {items.map(p => {
+                        const locked = !isPremium && !FREE_PROBLEM_IDS.includes(p.id)
+                        return (
+                          <button key={p.id} onClick={() => locked ? onUpgrade?.() : chooseProblematique(p)} className="rf-item" style={{
+                            display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', cursor: 'pointer',
+                            background: '#fff', border: '1px solid rgba(60,45,30,0.08)', borderLeft: `4px solid ${reg.color}`,
+                            borderRadius: 12, padding: '12px 14px', boxShadow: '0 2px 8px rgba(60,40,30,0.05)',
+                            filter: locked ? 'grayscale(0.6) brightness(0.92)' : 'none', transition: 'transform .15s, box-shadow .15s, background .15s',
+                            '--rf-color': reg.color,
+                          }}>
+                            <span style={{ flex: 1, minWidth: 0, fontFamily: "'Jost',sans-serif", fontSize: 15, fontWeight: 500, color: '#2a1f14', lineHeight: 1.4 }}>{p.probleme}</span>
+                            {locked
+                              ? <span style={{ fontSize: 15, flexShrink: 0 }}>🔒</span>
+                              : <span style={{ color: reg.color, fontSize: 18, flexShrink: 0, opacity: 0.7 }}>›</span>}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
                 )
               })}
+              <style>{`.rf-item:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(60,40,30,0.10) !important; background: #fffdfb !important; }`}</style>
             </div>
           )}
 
