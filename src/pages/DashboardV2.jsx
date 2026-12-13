@@ -25,7 +25,7 @@ import { useCircle }    from '../hooks/useCircle'
 import { useDefi }      from '../hooks/useDefi'
 import { supabase }     from '../core/supabaseClient'
 import { useTheme }     from '../hooks/useTheme'
-import { useAmbiance, ambianceAsset } from '../hooks/useAmbiance'
+import { useAmbiance, ambianceAsset, useUnivers } from '../hooks/useAmbiance'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { logActivity }  from '../utils/logActivity'
 import '../styles/dashboard.css'
@@ -268,7 +268,8 @@ function useSwipe(onSwipeLeft, onSwipeRight) {
 // ─────────────────────────────────────────────────────────────────────────────
 //  SLIDE INSIGHTS AI — bloc IA seul (sans cards de données)
 // ─────────────────────────────────────────────────────────────────────────────
-const SlideInsightsAI = memo(function SlideInsightsAI({ slideId, screenProps, color }) {
+const SlideInsightsAI = memo(function SlideInsightsAI({ slideId, screenProps, color, compact = false }) {
+  const { ton } = useUnivers()
   const { user, stats, circleMembers, activeCircle, communityStats, myDefis, joinedIds, gardenFlowerCount, achats } = screenProps ?? {}
 
   const insightPayload = useMemo(() => ({
@@ -303,8 +304,8 @@ const SlideInsightsAI = memo(function SlideInsightsAI({ slideId, screenProps, co
 
   return (
     <div style={{ padding:'11px 14px', borderRadius:12, background:`${color}08`, border:`1px solid ${color}22` }}>
-      <div style={{ fontSize:26, color, fontWeight:700, fontFamily:"'Cormorant Garamond',serif", marginBottom:7, letterSpacing:'.02em', fontStyle:'italic' }}>Parlons de toi…</div>
-      <p style={{ margin:0, fontSize:24, color:'rgba(30,20,8,.75)', fontFamily:"'Cormorant Garamond',serif", fontWeight:700, lineHeight:1.65, fontStyle:'italic' }}>{aiMessage}</p>
+      <div style={{ fontSize: compact ? 17 : 26, color, fontWeight:700, fontFamily:"'Cormorant Garamond',serif", marginBottom: compact ? 4 : 7, letterSpacing:'.02em', fontStyle:'italic' }}>{ton('Parlons de toi…', 'Parlons de vous…')}</div>
+      <p style={{ margin:0, fontSize: compact ? 16.5 : 24, color:'rgba(30,20,8,.75)', fontFamily:"'Cormorant Garamond',serif", fontWeight: compact ? 600 : 700, lineHeight: compact ? 1.5 : 1.65, fontStyle:'italic' }}>{aiMessage}</p>
     </div>
   )
 })
@@ -3440,8 +3441,8 @@ export default function DashboardPage() {
               </div>
 
               {/* ── Illustration pleine largeur ── */}
-              <div style={{ flexShrink:0, height:'clamp(220px, 42vh, 460px)', position:'relative', overflow:'hidden' }}>
-                <img key={`illus-${slideIdx}`} src={slideImage(slide, ambiance)} alt="" style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center 40%', display:'block', animation:'dkIllusIn .42s cubic-bezier(.4,0,.2,1) both' }}/>
+              <div style={{ flexShrink:0, height:'clamp(220px, 48vh, 480px)', position:'relative', overflow:'hidden' }}>
+                <img key={`illus-${slideIdx}`} src={slideImage(slide, ambiance)} alt="" style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center 22%', display:'block', animation:'dkIllusIn .42s cubic-bezier(.4,0,.2,1) both' }}/>
                 {ambiance !== 'zen' && (
                   <div style={{ position:'absolute', inset:0, background:'linear-gradient(to bottom, rgba(250,245,242,0) 70%, rgba(250,245,242,1) 100%)' }}/>
                 )}
@@ -3488,8 +3489,10 @@ export default function DashboardPage() {
                 </div>
               )}
 
+              {/* ── Texte (gauche) + boutons (droite) ── */}
+              <div style={{ flex:1, minHeight:0, display:'flex', gap:32, alignItems:'stretch', padding:'18px 28px 22px' }}>
               {/* ── Contenu texte du slide (preview) ── */}
-              <div key={`slide-${slideIdx}`} style={{ flex:1, display:'flex', flexDirection:'column', padding:'18px 24px 0', minHeight:150, overflowY:'auto', animation:'dkSlideIn .32s cubic-bezier(.22,1,.36,1) both' }}>
+              <div key={`slide-${slideIdx}`} style={{ flex:1, minWidth:0, display:'flex', flexDirection:'column', overflowY:'auto', paddingRight:6, animation:'dkSlideIn .32s cubic-bezier(.22,1,.36,1) both' }}>
 
                 {/* Tag badge coloré */}
                 <div style={{ marginBottom:10 }}>
@@ -3499,24 +3502,22 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Titre */}
-                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(26px,3vw,38px)', fontWeight:300, color:'#1a1208', lineHeight:1.15, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', letterSpacing:'-0.01em', marginBottom:10 }}>
+                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(26px,2.6vw,34px)', fontWeight:300, color:'#1a1208', lineHeight:1.15, letterSpacing:'-0.01em', marginBottom:6 }}>
                   {slide.title}
                 </div>
 
                 {/* Sous-titre */}
-                <div style={{ fontSize:15, fontWeight:300, color:'#1a1208', lineHeight:1.7, marginBottom:16 }}>
+                <div style={{ fontSize:15, fontWeight:300, color:'#1a1208', lineHeight:1.6, marginBottom:12 }}>
                   {slide.subtitle}
                 </div>
 
                 {/* Analyse IA */}
-                <div style={{ flex:1, overflow:'auto' }}>
-                  <SlideInsightsAI slideId={slide.id} screenProps={screenProps} color={slide.color} />
-                </div>
+                <SlideInsightsAI slideId={slide.id} screenProps={screenProps} color={slide.color} compact />
 
               </div>
 
               {/* ── Bouton CTA centré ── */}
-              <div style={{ flexShrink:0, textAlign:'center', padding:'10px 24px 24px', display:'flex', flexDirection:'column', alignItems:'center', gap:10 }}>
+              <div style={{ flexShrink:0, alignSelf:'center', display:'flex', flexDirection:'column', alignItems:'center', gap:10, paddingRight:64 }}>
                 <button
                   className="cta-btn"
                   onClick={() => {
@@ -3537,6 +3538,8 @@ export default function DashboardPage() {
                     onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.55)'; e.currentTarget.style.transform='none' }}
                   >🌸 Voir ma fleur</button>
                 )}
+              </div>
+
               </div>
 
               {/* Bouton ? bas-droite desktop */}
