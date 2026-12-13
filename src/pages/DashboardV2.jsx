@@ -3385,7 +3385,7 @@ export default function DashboardPage() {
           .pm-slide-btn { animation: pmPulse 2s ease-in-out infinite; transition: transform .15s; }
           .pm-slide-btn:hover { transform:translateY(-1px) scale(1.03); }
           @media (max-height: 780px) {
-            .dk-panel { padding:12px 20px !important; bottom:14px !important; max-height:46% !important; }
+            .dk-panel { padding:10px 18px !important; bottom:12px !important; }
             .dk-panel .slide-ia-compact { padding:7px 12px !important; }
             .dk-panel .slide-ia-compact p { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
           }
@@ -3453,7 +3453,7 @@ export default function DashboardPage() {
                 {/* Fond : même image floutée, pour remplir sans bandes vides */}
                 <img src={slideImage(slide, ambiance)} alt="" aria-hidden="true" style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', filter:'blur(28px) saturate(1.1)', transform:'scale(1.15)', opacity:.75 }}/>
                 {/* Image entière, jamais coupée */}
-                <img key={`illus-${slideIdx}`} src={slideImage(slide, ambiance)} alt="" style={{ position:'relative', width:'100%', height:'100%', objectFit:'contain', objectPosition:'center top', display:'block', animation:'dkIllusIn .42s cubic-bezier(.4,0,.2,1) both' }}/>
+                <img key={`illus-${slideIdx}`} src={slideImage(slide, ambiance)} alt="" style={{ position:'relative', width:'100%', height:'calc(100% - 150px)', objectFit:'contain', objectPosition:'center center', display:'block', animation:'dkIllusIn .42s cubic-bezier(.4,0,.2,1) both' }}/>
 
                 {/* Progress dots */}
                 <div style={{ position:'absolute', top:16, left:'50%', transform:'translateX(-50%)', display:'flex', gap:4, alignItems:'center', padding:'5px 8px', borderRadius:100, background:'rgba(30,20,8,0.18)', backdropFilter:'blur(4px)' }}>
@@ -3498,34 +3498,38 @@ export default function DashboardPage() {
               )}
 
               {/* ── Bandeau translucide : texte (gauche) + boutons (droite) ── */}
-              <div className="dk-panel" style={{ position:'absolute', left:24, right:92, bottom:22, maxHeight:'56%', display:'flex', gap:28, alignItems:'center', padding:'18px 26px', borderRadius:22, background:'rgba(255,252,249,0.84)', backdropFilter:'blur(14px)', WebkitBackdropFilter:'blur(14px)', border:'1px solid rgba(255,255,255,0.7)', boxShadow:'0 12px 40px rgba(60,40,30,0.16)' }}>
+              <div className="dk-panel" style={{ position:'absolute', left:20, right:86, bottom:16, maxHeight:'40%', display:'flex', gap:22, alignItems:'center', padding:'14px 22px', borderRadius:22, background:'rgba(255,252,249,0.84)', backdropFilter:'blur(14px)', WebkitBackdropFilter:'blur(14px)', border:'1px solid rgba(255,255,255,0.7)', boxShadow:'0 12px 40px rgba(60,40,30,0.16)' }}>
               {/* ── Contenu texte du slide (preview) ── */}
-              <div key={`slide-${slideIdx}`} style={{ flex:1, minWidth:0, display:'flex', flexDirection:'column', overflowY:'auto', paddingRight:6, animation:'dkSlideIn .32s cubic-bezier(.22,1,.36,1) both' }}>
+              <div key={`slide-${slideIdx}`} style={{ flex:1, minWidth:0, alignSelf:'center', display:'flex', flexDirection:'column', overflowY:'auto', animation:'dkSlideIn .32s cubic-bezier(.22,1,.36,1) both' }}>
 
                 {/* Tag badge coloré */}
-                <div style={{ marginBottom:10 }}>
+                <div style={{ marginBottom:6 }}>
                   <span style={{ fontSize:9.5, letterSpacing:'.15em', textTransform:'uppercase', color:slide.color, fontWeight:600, padding:'4px 12px', borderRadius:100, background:`${slide.color}14`, border:`1px solid ${slide.color}30` }}>
                     {slide.icon}  {slide.badge}
                   </span>
                 </div>
 
                 {/* Titre */}
-                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(26px,2.6vw,34px)', fontWeight:300, color:'#1a1208', lineHeight:1.15, letterSpacing:'-0.01em', marginBottom:6 }}>
+                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(24px,2.3vw,30px)', fontWeight:300, color:'#1a1208', lineHeight:1.15, letterSpacing:'-0.01em', marginBottom:4 }}>
                   {slide.title}
                 </div>
 
                 {/* Sous-titre */}
-                <div style={{ fontSize:15, fontWeight:300, color:'#1a1208', lineHeight:1.6, marginBottom:12 }}>
+                <div style={{ fontSize:14, fontWeight:300, color:'#1a1208', lineHeight:1.5 }}>
                   {slide.subtitle}
                 </div>
 
                 {/* Analyse IA */}
-                <SlideInsightsAI slideId={slide.id} screenProps={screenProps} color={slide.color} compact />
 
               </div>
 
+              {/* ── Message personnalisé (colonne centrale) ── */}
+              <div style={{ flex:1.15, minWidth:0, alignSelf:'center', maxHeight:'100%', overflowY:'auto' }}>
+                <SlideInsightsAI slideId={slide.id} screenProps={screenProps} color={slide.color} compact />
+              </div>
+
               {/* ── Bouton CTA centré ── */}
-              <div style={{ flexShrink:0, alignSelf:'center', display:'flex', flexDirection:'column', alignItems:'center', gap:10 }}>
+              <div style={{ flexShrink:0, alignSelf:'center', display:'flex', flexDirection:'column', alignItems:'center', gap:8 }}>
                 <button
                   className="cta-btn"
                   onClick={() => {
@@ -3533,7 +3537,7 @@ export default function DashboardPage() {
                     else if (slide.id === 'jardin') { setShowNeedModal(true) }
                     else { setOpenModalId(slide.id) }
                   }}
-                  style={{ padding:'18px 52px', borderRadius:100, border:'none', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:19, fontWeight:700, color:'#1a1208', letterSpacing:'.05em', background:slide.btnGrad, boxShadow:`0 10px 30px ${slide.btnShadow}`, whiteSpace:'nowrap', transition:'transform .18s ease, box-shadow .18s ease' }}
+                  style={{ padding:'15px 34px', borderRadius:100, border:'none', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:17, fontWeight:700, color:'#1a1208', letterSpacing:'.05em', background:slide.btnGrad, boxShadow:`0 10px 30px ${slide.btnShadow}`, whiteSpace:'nowrap', transition:'transform .18s ease, box-shadow .18s ease' }}
                 >
                   {slide.isBilan && bilanDoneToday ? 'Refaire mon bilan ›' : slide.btnLabel}
                 </button>
