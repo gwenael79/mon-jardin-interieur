@@ -115,6 +115,8 @@ export default function AmbianceChoiceScreen({ userId, onChoose, onSkip }) {
       if (userId) {
         await supabase.from('users').update({ ambiance: id }).eq('id', userId)
       }
+      // Cache lu par useAmbiance au montage : l'univers s'applique dès l'écran suivant
+      try { localStorage.setItem('mji_ambiance', id) } catch {}
       onChoose?.(id)
     } catch (e) {
       console.warn('[AmbianceChoiceScreen] save error', e)

@@ -318,7 +318,8 @@ export default function App() {
             setProDisplayName(user.user_metadata?.display_name?.split(' ')[0] || '')
             setScreen('pro_welcome'); return
           }
-          setScreen('dashboard'); return
+          // Nouvel inscrit : choix de l'univers (zen / féerique) une seule fois, avant d'entrer
+          setScreen('ambiance'); return
         }
 
         // VIP check — avant les vérifications onboarding/weekone
@@ -492,8 +493,8 @@ if (screen === 'loading' || screen === 'activating' || authLoading) {
     return (
       <AmbianceChoiceScreen
         userId={user.id}
-        onChoose={() => setScreen('onboarding')}
-        onSkip={() => setScreen('onboarding')}
+        onChoose={() => setScreen('dashboard')}
+        onSkip={() => setScreen('dashboard')}
       />
     )
   }

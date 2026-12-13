@@ -1311,7 +1311,7 @@ function SettingsPanel({ name, email, isPremium, isTrial, trialDaysLeft, trialCa
           <div style={{ fontSize:15, color:'rgba(30,20,8,.72)', fontFamily:"'Jost',sans-serif" }}>{email}</div>
         </div>
 
-        {/* ── Ma fleur + Ambiance — masqués par défaut, visibles quand le mode développeur est activé ── */}
+        {/* ── Ma fleur — masquée par défaut, visible quand le mode développeur est activé ── */}
         {devMode && (
           <>
             {/* Ma fleur — picker inline */}
@@ -1373,7 +1373,10 @@ function SettingsPanel({ name, email, isPremium, isTrial, trialDaysLeft, trialCa
               </div>
             )}
 
-            {/* ── Ambiance ── */}
+          </>
+        )}
+
+            {/* ── Ambiance (visible par tous) ── */}
             <div style={{ padding:'12px 16px', background:'rgba(255,255,255,.60)', borderRadius:12, border:'1px solid rgba(200,160,150,.18)' }}>
               <div style={{ fontSize:11, letterSpacing:'.10em', textTransform:'uppercase', color:'rgba(30,20,8,.45)', fontFamily:"'Jost',sans-serif", marginBottom:8 }}>Ambiance</div>
               <div style={{ display:'flex', gap:8 }}>
@@ -1405,8 +1408,6 @@ function SettingsPanel({ name, email, isPremium, isTrial, trialDaysLeft, trialCa
                 </div>
               </div>
             </div>
-          </>
-        )}
 
         {/* ── Notifications ── */}
         <div style={{ background:'rgba(255,255,255,.60)', borderRadius:12, border:'1px solid rgba(200,160,150,.18)', overflow:'hidden' }}>
