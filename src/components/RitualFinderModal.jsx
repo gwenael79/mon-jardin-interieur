@@ -6,7 +6,7 @@ import { supabase } from '../core/supabaseClient'
 import { useIsMobile } from '../pages/dashboardShared'
 import { ExerciseDetail } from '../pages/mafleur_rituels'
 import { PROBLEMATIQUES, PORTE_DE_SORTIE } from '../data/problematiques'
-import { completeRitualHealth, RITUAL_DELTA } from '../utils/completeRitualHealth'
+import { completeRitualHealth, resolveTodayPlantId, RITUAL_DELTA } from '../utils/completeRitualHealth'
 import { loadRitualSession, saveRitualSession } from '../utils/ritualSession'
 import { playChime } from '../utils/playChime'
 import { useUnivers } from '../hooks/useAmbiance'
@@ -162,9 +162,13 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
     setSession(newSession)
     saveRitualSession(newSession)
     playChime()
-    try { await completeRitualHealth({ plantId, zoneId: ex.zone, onHealthUpdate, userId }) } catch (e) { console.error('[ritual-finder] health update failed:', e) }
+    let pid = plantId
     try {
-      await supabase.from('rituals').insert({ user_id: userId, plant_id: plantId, name: ex.title, zone: ZONE_LABELS[ex.zone] || ex.zone, health_delta: RITUAL_DELTA, ritual_id: String(ex.n) })
+      pid = await resolveTodayPlantId({ plantId, userId }) ?? plantId
+      await completeRitualHealth({ plantId: pid, zoneId: ex.zone, onHealthUpdate, userId })
+    } catch (e) { console.error('[ritual-finder] health update failed:', e) }
+    try {
+      await supabase.from('rituals').insert({ user_id: userId, plant_id: pid, name: ex.title, zone: ZONE_LABELS[ex.zone] || ex.zone, health_delta: RITUAL_DELTA, ritual_id: String(ex.n) })
     } catch (e) { console.error('[ritual-finder] log failed:', e) }
     setActiveExercise(null)
   }
@@ -175,7 +179,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
     <div style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(10,8,5,0.82)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? 0 : 24 }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div style={{
-        width: isMobile ? '100%' : activeExercise ? 'min(900px,95vw)' : (step === 'list' || step === 'result') ? 'min(820px,95vw)' : 'min(520px,95vw)', height: isMobile ? '100%' : 'auto', maxHeight: isMobile ? '100%' : '88vh',
+        width: isMobile ? '100%' : activeExercise ? 'min(900px,95vw)' : (step === 'list' || step === 'result') ? 'min(820px,95vw)' : step === 'saved' ? 'min(640px,95vw)' : 'min(520px,95vw)', height: isMobile ? '100%' : 'auto', maxHeight: isMobile ? '100%' : '88vh',
         background: 'linear-gradient(160deg,#fdf9f4,#f4ede4)', borderRadius: isMobile ? 0 : 24,
         display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 32px 80px rgba(0,0,0,0.4)',
         transition: 'width 0.25s ease',
@@ -434,65 +438,104 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
 
 // ── Sélection déjà enregistrée : accès rapide ──
 function SavedSelectionView({ saved, onModify, onOpen, onRemove, doneNs }) {
-  const { ton } = useUnivers()
+  const { ton, palette } = useUnivers()
+  const isMobile = useIsMobile()
   const [rows, setRows] = useState(null)
+  const [aRetirer, setARetirer] = useState(null) // n du rituel dont on confirme le retrait
   useEffect(() => {
     if (!saved.ritual_ids?.length) { setRows([]); return }
     supabase.from('rituels').select('*').in('n', saved.ritual_ids)
       .then(({ data }) => setRows(saved.ritual_ids.map(n => data?.find(r => r.n === n)).filter(Boolean)))
   }, [saved])
 
+  // Moment suggéré : un le matin, un le midi, un le soir, puis « en plus »
+  const MOMENTS = [
+    { emoji: '🌅', label: 'Le matin' },
+    { emoji: '☀️', label: 'Le midi' },
+    { emoji: '🌙', label: 'Le soir' },
+  ]
+  const nbFaits = rows ? rows.filter(ex => doneNs?.has(ex.n)).length : 0
+  const total = rows?.length ?? 0
+  const fini = total > 0 && nbFaits === total
+
   return (
-    <div>
-      <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 18, color: '#1a1008', marginBottom: 16 }}>
-        {ton('Ta routine est prête. Clique sur un rituel pour le découvrir. L’idéal est d’en pratiquer un le matin, un le midi et un le soir.', 'Votre routine est prête. Cliquez sur un rituel pour le découvrir. L’idéal est d’en pratiquer un le matin, un le midi et un le soir.')}
-      </p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* Bandeau : explication + progression du jour */}
+      <div style={{ padding: isMobile ? '14px 16px' : '16px 20px', borderRadius: 18, background: `${palette.accent}0d`, border: `1px solid ${palette.accent}22` }}>
+        <p style={{ fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 14 : 15, color: '#2a1f14', lineHeight: 1.55, margin: 0 }}>
+          {ton('L’idéal : un rituel le matin, un le midi, un le soir. Touche un rituel pour le commencer.', 'L’idéal : un rituel le matin, un le midi, un le soir. Touchez un rituel pour le commencer.')}
+        </p>
+        {total > 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12 }}>
+            <div style={{ flex: 1, height: 8, borderRadius: 100, background: 'rgba(60,45,30,0.08)', overflow: 'hidden' }}>
+              <div style={{ width: `${(nbFaits / total) * 100}%`, height: '100%', borderRadius: 100, background: fini ? 'linear-gradient(90deg,#6fb27a,#3a8a4c)' : palette.banniere, transition: 'width .6s ease' }} />
+            </div>
+            <span style={{ flexShrink: 0, fontFamily: "'Jost',sans-serif", fontSize: 13, fontWeight: 700, color: fini ? '#3a7a46' : palette.accent }}>
+              {fini ? ton('Tout est fait aujourd’hui 🌸', 'Tout est fait aujourd’hui 🌸') : `${nbFaits}/${total} ${ton('fait aujourd’hui', 'fait aujourd’hui')}`}
+            </span>
+          </div>
+        )}
+      </div>
+
       {!rows ? (
         <p style={{ textAlign: 'center', color: 'rgba(30,20,8,0.4)', fontFamily: "'Jost',sans-serif", fontSize: 14, padding: '20px 0' }}>Chargement…</p>
       ) : rows.length === 0 ? (
-        <p style={{ textAlign: 'center', color: 'rgba(30,20,8,0.4)', fontFamily: "'Jost',sans-serif", fontSize: 14, padding: '20px 0' }}>{ton('Ta routine est vide pour l’instant.', 'Votre routine est vide pour l’instant.')}</p>
+        <p style={{ textAlign: 'center', color: 'rgba(30,20,8,0.5)', fontFamily: "'Jost',sans-serif", fontSize: 14, padding: '20px 0' }}>{ton('Ta routine est vide pour l’instant.', 'Votre routine est vide pour l’instant.')}</p>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {rows.map((ex, i) => {
             const isDone = doneNs?.has(ex.n)
+            const moment = MOMENTS[i] ?? { emoji: '✨', label: 'En plus' }
+            const confirmer = aRetirer === ex.n
             return (
-              <div key={ex.n} style={{
-                display: 'flex', alignItems: 'center', gap: 6, background: PASTELS[i % PASTELS.length], border: '1px solid rgba(0,0,0,0.06)',
-                borderRadius: 14, padding: '8px 8px 8px 16px',
+              <div key={ex.n} className="rf-item" style={{
+                display: 'flex', alignItems: 'stretch', overflow: 'hidden', borderRadius: 16,
+                background: isDone ? 'rgba(240,248,240,0.95)' : '#fff',
+                border: isDone ? '1px solid rgba(70,140,80,0.3)' : '1px solid rgba(60,45,30,0.08)',
+                boxShadow: '0 3px 12px rgba(60,40,30,0.07)', transition: 'transform .15s, box-shadow .15s',
               }}>
-                <button onClick={() => onOpen(ex)} style={{
-                  flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10,
-                  background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: '6px 0',
-                }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 24, fontWeight: 500, color: '#1a1008' }}>{ex.title}</div>
-                    <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, color: 'rgba(30,20,8,0.4)' }}>{ex.dur}</div>
+                <button onClick={() => onOpen(ex)} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'stretch', gap: 0, background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0 }}>
+                  <div style={{ position: 'relative', flexShrink: 0, width: isMobile ? 92 : 120, minHeight: isMobile ? 92 : 100, background: '#eee', overflow: 'hidden' }}>
+                    {ex.image_url && <img src={ex.image_url} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: isDone ? 'saturate(0.45) brightness(1.05)' : 'none' }} />}
+                    {isDone && <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30, color: '#fff', textShadow: '0 1px 6px rgba(0,0,0,0.45)' }}>✓</span>}
                   </div>
-                  {isDone ? (
-                    <span style={{ fontSize: 28, color: '#3a8050', flexShrink: 0 }}>✓ fait</span>
-                  ) : (
-                    <span style={{ color: 'rgba(30,20,8,0.25)', fontSize: 15, flexShrink: 0 }}>›</span>
-                  )}
+                  <div style={{ flex: 1, minWidth: 0, padding: isMobile ? '10px 12px' : '12px 16px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4 }}>
+                    <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: palette.accent }}>
+                      {moment.emoji} {moment.label}
+                    </span>
+                    <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 19 : 21, fontWeight: 700, color: isDone ? 'rgba(42,31,20,0.6)' : '#2a1f14', lineHeight: 1.15 }}>{ex.title}</span>
+                    <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: isDone ? '#3a7a46' : 'rgba(42,31,20,0.62)', fontWeight: isDone ? 600 : 400 }}>
+                      {isDone ? 'Fait aujourd’hui' : `⏱ ${ex.dur}`}
+                    </span>
+                  </div>
                 </button>
-                <button
-                  onClick={() => onRemove?.(ex.n)}
-                  aria-label="Retirer de ma routine"
-                  title="Retirer de ma routine"
-                  style={{
-                    width: 30, height: 30, borderRadius: '50%', flexShrink: 0, cursor: 'pointer',
-                    border: 'none', background: 'rgba(0,0,0,0.06)', color: 'rgba(30,20,8,0.5)',
-                    fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}
-                >✕</button>
+                {/* Retirer — avec confirmation */}
+                <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', padding: '0 10px' }}>
+                  {confirmer ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <button onClick={() => { onRemove?.(ex.n); setARetirer(null) }} style={{ padding: '5px 10px', borderRadius: 100, border: 'none', background: '#b5523f', color: '#fff', fontFamily: "'Jost',sans-serif", fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}>Retirer</button>
+                      <button onClick={() => setARetirer(null)} style={{ padding: '5px 10px', borderRadius: 100, border: '1px solid rgba(60,45,30,0.15)', background: '#fff', color: 'rgba(42,31,20,0.7)', fontFamily: "'Jost',sans-serif", fontSize: 11.5, cursor: 'pointer' }}>Garder</button>
+                    </div>
+                  ) : (
+                    <button onClick={() => setARetirer(ex.n)} aria-label="Retirer de ma routine" title="Retirer de ma routine" style={{
+                      width: 30, height: 30, borderRadius: '50%', cursor: 'pointer', border: 'none',
+                      background: 'rgba(60,45,30,0.06)', color: 'rgba(42,31,20,0.45)', fontSize: 13,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    }}>✕</button>
+                  )}
+                </div>
               </div>
             )
           })}
         </div>
       )}
+
       <button onClick={onModify} style={{
-        width: '100%', padding: '13px 0', borderRadius: 50, border: '1px solid rgba(0,0,0,0.10)',
-        background: 'transparent', cursor: 'pointer', fontFamily: "'Jost',sans-serif", fontSize: 13, color: 'rgba(30,20,8,0.55)',
+        width: '100%', padding: '13px 0', borderRadius: 50, cursor: 'pointer',
+        border: `1.5px dashed ${palette.accent}66`, background: 'rgba(255,255,255,0.7)',
+        fontFamily: "'Jost',sans-serif", fontSize: 14, fontWeight: 600, color: palette.accent,
       }}>+ Ajouter d’autres rituels à ma routine</button>
+      <style>{`.rf-item:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(60,40,30,0.14) !important; }`}</style>
     </div>
   )
 }
