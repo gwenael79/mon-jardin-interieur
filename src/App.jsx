@@ -35,11 +35,6 @@ import { CerclePublicPage }      from './pages/ScreenCercleFondateurs'
 import { ConfidentialitePage }   from './pages/ConfidentialitePage'
 import { PublicRituelPage }      from './pages/PublicRituelPage'
 
-// Choix de l'univers zen / féerique : proposé une fois par compte et par appareil
-const universKey = (userId) => `mji_univers_choisi_${userId}`
-function universDejaChoisi(userId) { try { return localStorage.getItem(universKey(userId)) === '1' } catch { return true } }
-function marquerUniversChoisi(userId) { try { localStorage.setItem(universKey(userId), '1') } catch {} }
-
 import { ACCES_LIBRE } from './core/acces'
 
 const ADMIN_IDS = ['aca666ad-c7f9-4a33-81bd-8ea2bd89b0e7']
@@ -166,8 +161,8 @@ export default function App() {
     }
     if (isRecovery) { setScreen('recovery'); return }
 
-    // Toute entrée dans l'appli passe par le choix d'univers tant qu'il n'est pas fait sur cet appareil
-    const entrerDansLApp = () => setScreen(universDejaChoisi(user.id) ? 'dashboard' : 'ambiance')
+    // Chaque entrée dans l'appli commence par le choix de l'univers (zen / féerique)
+    const entrerDansLApp = () => setScreen('ambiance')
 
     const params = new URLSearchParams(window.location.search)
     if (params.has('reset-cache')) {
@@ -508,8 +503,8 @@ if (screen === 'loading' || screen === 'activating' || authLoading) {
     return (
       <AmbianceChoiceScreen
         userId={user.id}
-        onChoose={() => { marquerUniversChoisi(user.id); setScreen('dashboard') }}
-        onSkip={() => { marquerUniversChoisi(user.id); setScreen('dashboard') }}
+        onChoose={() => setScreen('dashboard')}
+        onSkip={() => setScreen('dashboard')}
       />
     )
   }

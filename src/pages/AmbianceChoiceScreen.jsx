@@ -156,7 +156,7 @@ export default function AmbianceChoiceScreen({ userId, onChoose, onSkip }) {
         </div>
 
         {onSkip && (
-          <button className="amb-skip" onClick={onSkip}>Décider plus tard, dans mes paramètres</button>
+          <button className="amb-skip" onClick={onSkip}>Continuer avec mon univers actuel</button>
         )}
       </div>
       </div>
