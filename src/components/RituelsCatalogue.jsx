@@ -83,7 +83,9 @@ export default function RituelsCatalogue({ isMobile, onOpen }) {
     const pool = candidats.length ? candidats : rituels.filter(r => dureeMinutes(r.dur) <= 5)
     if (!pool.length) return null
     const jour = Number(new Date().toISOString().slice(0, 10).replace(/-/g, ''))
-    return pool[(jour + tirage * 7) % pool.length]
+    // + tirage : « Un autre » passe toujours au rituel suivant (un pas de 7
+    // retombait sur le même quand la sélection comptait 7 rituels)
+    return pool[(jour + tirage) % pool.length]
   }, [rituels, besoinHeure, tirage])
 
   // ── Liste filtrée ──
