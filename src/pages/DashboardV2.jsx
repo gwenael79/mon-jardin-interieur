@@ -360,17 +360,6 @@ function MobileSlideFlow({ slides, curIdx, onNav, onOpenModal, onOpenNeedModal, 
         </div>
         {/* Actions droite */}
         <div style={{ display:'flex', alignItems:'center', gap:6 }}>
-          {screenProps?.lumens && (
-            <div onClick={() => screenProps.onOpenLumens?.()} style={{ display:'flex', alignItems:'center', gap:3, padding:'3px 8px', borderRadius:100, background:'rgba(207,166,74,.12)', border:'1px solid rgba(207,166,74,.28)', cursor:'pointer' }}>
-              <div style={{ width:12, height:12, borderRadius:'50%', background:'radial-gradient(circle at 38% 35%,#ffe97a,#c8a040)', flexShrink:0 }}/>
-              <span style={{ fontSize:10, fontWeight:600, color:'#c8a040', fontFamily:"'Jost',sans-serif" }}>{screenProps.lumens.available}</span>
-            </div>
-          )}
-          <div onClick={onOpenProfile} style={{ padding:'3px 9px', borderRadius:100, background:'rgba(200,160,150,.12)', border:'1px solid rgba(200,160,150,.25)', fontSize:10, fontWeight:500, color:'rgba(30,20,8,.65)', cursor:'pointer', fontFamily:"'Jost',sans-serif", display:'flex', alignItems:'center', gap:4 }}>
-            <span style={{ width:16, height:16, borderRadius:'50%', background:'linear-gradient(135deg,#c8a0b0,#a07888)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:8, fontWeight:600, color:'#fff', flexShrink:0 }}>{initial}</span>
-            Mon profil
-          </div>
-          <div onClick={onHelp} style={{ padding:'3px 8px', borderRadius:100, background:'rgba(255,255,255,.5)', border:'1px solid rgba(200,160,150,.2)', fontSize:10, color:'rgba(30,20,8,.45)', cursor:'pointer', fontFamily:"'Jost',sans-serif" }}>Aide</div>
           <div onClick={onSignOut} style={{ padding:'3px 8px', borderRadius:100, background:'rgba(255,255,255,.5)', border:'1px solid rgba(200,160,150,.2)', fontSize:10, color:'rgba(30,20,8,.45)', cursor:'pointer', fontFamily:"'Jost',sans-serif" }}>✕</div>
         </div>
       </div>
@@ -630,17 +619,6 @@ function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistor
             {!isMobile && (
               <div style={{ fontSize:10, color:'rgba(30,20,8,.4)', fontFamily:"'Jost',sans-serif", letterSpacing:'.03em' }}>
                 {new Intl.DateTimeFormat('fr-FR', { weekday:'long', day:'numeric', month:'long' }).format(new Date())}
-              </div>
-            )}
-            {screenProps?.lumens && (
-              <div
-                onClick={() => screenProps.onOpenLumens?.()}
-                style={{ display:'flex', alignItems:'center', gap:6, padding:'5px 11px', borderRadius:100, background:'rgba(207,166,74,.12)', border:'1px solid rgba(207,166,74,.28)', cursor:'pointer', transition:'background .12s' }}
-                onMouseEnter={e => e.currentTarget.style.background='rgba(207,166,74,.22)'}
-                onMouseLeave={e => e.currentTarget.style.background='rgba(207,166,74,.12)'}
-              >
-                <div style={{ width:16, height:16, borderRadius:'50%', background:'radial-gradient(circle at 38% 35%, #ffe97a, #c8a040)', boxShadow:'0 0 6px rgba(207,166,74,.5)', flexShrink:0 }}/>
-                <span style={{ fontSize:11, fontWeight:600, color:'#c8a040', fontFamily:"'Jost',sans-serif" }}>{screenProps.lumens.available}</span>
               </div>
             )}
           </div>
@@ -3428,17 +3406,6 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <div style={{ display:'flex', alignItems:'center', gap:6 }}>
-                  {lumens && (
-                    <div onClick={() => setShowLumensModal(true)} style={{ display:'flex', alignItems:'center', gap:4, padding:'3px 10px', borderRadius:100, background:'rgba(207,166,74,.09)', border:'1px solid rgba(207,166,74,.22)', cursor:'pointer', transition:'background .12s' }} onMouseEnter={e=>e.currentTarget.style.background='rgba(207,166,74,.18)'} onMouseLeave={e=>e.currentTarget.style.background='rgba(207,166,74,.09)'}>
-                      <span style={{ fontSize:10, color:'#c8a040' }}>✦</span>
-                      <span style={{ fontSize:10.5, color:'#c8a040', fontWeight:500 }}>{lumens.available}</span>
-                    </div>
-                  )}
-                  <div onClick={() => setShowProfileModal(true)} style={{ padding:'3px 12px', borderRadius:100, background:'rgba(200,160,150,.12)', border:'1px solid rgba(200,160,150,.28)', fontSize:10.5, fontWeight:500, color:'rgba(30,20,8,.65)', cursor:'pointer', transition:'background .12s', fontFamily:"'Jost',sans-serif", display:'flex', alignItems:'center', gap:5 }} onMouseEnter={e=>e.currentTarget.style.background='rgba(200,160,150,.22)'} onMouseLeave={e=>e.currentTarget.style.background='rgba(200,160,150,.12)'}>
-                    <span style={{ width:18, height:18, borderRadius:'50%', background:'linear-gradient(135deg,#c8a0b0,#a07888)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:9, fontWeight:600, color:'#fff', flexShrink:0 }}>{initial}</span>
-                    Mon profil
-                  </div>
-                  <div onClick={() => setShowHelp(true)} style={{ padding:'3px 10px', borderRadius:100, background:'rgba(255,255,255,.5)', border:'1px solid rgba(200,160,150,.2)', fontSize:10.5, color:'rgba(30,20,8,.45)', cursor:'pointer', transition:'background .12s' }} onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,.85)'} onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,.5)'}>Aide</div>
                   <div onClick={signOut} style={{ padding:'3px 10px', borderRadius:100, background:'rgba(255,255,255,.5)', border:'1px solid rgba(200,160,150,.2)', fontSize:10.5, color:'rgba(30,20,8,.45)', cursor:'pointer', transition:'background .12s' }} onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,.85)'} onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,.5)'}>Quitter</div>
                   {ADMIN_IDS.includes(user?.id) && (
                     <div onClick={() => { window.location.hash = 'admin' }} style={{ padding:'3px 10px', borderRadius:100, background:'rgba(207,166,74,.07)', border:'1px solid rgba(207,166,74,.2)', fontSize:10.5, color:'rgba(180,140,50,.9)', cursor:'pointer', display:'flex', alignItems:'center', gap:3 }}>
