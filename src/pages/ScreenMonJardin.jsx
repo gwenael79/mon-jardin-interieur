@@ -5193,6 +5193,7 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
   const [gardenSettings, setGardenSettings] = useState(DEFAULT_GARDEN_SETTINGS)
   const settingsLoaded = useRef(false)
   const [showGardenSettings, setShowGardenSettings] = useState(false)
+  const { ton: tonUnivers, palette: paletteUnivers } = useUnivers()
   const [gardenTier, setGardenTier] = useState(1)
   const [showRitualsModal,        setShowRitualsModal]        = useState(false)
   const [showNeedModal,           setShowNeedModal]           = useState(false)
@@ -5703,10 +5704,19 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
     {/* ── Contenu scrollable au-dessus ── */}
     <div ref={scrollContainerRef} style={{ position:'relative', zIndex:1, flex:1, overflowY:'auto', display:'flex', flexDirection:'column', padding: isMobile ? '24px 20px 32px' : '32px 80px 40px 80px', gap:20, boxSizing:'border-box' }}>
 
-      {/* Phrase contextuelle */}
-      <div style={{ display:'flex', alignItems:'center', gap:12, justifyContent:'center', textAlign:'center' }}>
-        <span style={{ fontSize:26, flexShrink:0 }}>{timeIcon}</span>
-        <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:22, fontWeight:300, fontStyle:'italic', color:'#1a1208', lineHeight:1.3 }}>{contextMessage}</span>
+      {/* En-tête : titre + phrase du moment */}
+      <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:6, textAlign:'center', marginBottom: isMobile ? 0 : 4 }}>
+        <span style={{ fontFamily:"'Jost',sans-serif", fontSize:11.5, fontWeight:700, letterSpacing:'.18em', textTransform:'uppercase', color:paletteUnivers.accent }}>
+          {tonUnivers('Ton jardin intérieur', 'Votre jardin intérieur')}
+        </span>
+        <h1 style={{ margin:0, fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 36 : 44, fontWeight:500, fontStyle:'italic', color:'#2a1f14', lineHeight:1.05 }}>
+          {tonUnivers('Ma fleur', 'Ma fleur')}
+        </h1>
+        <span style={{ display:'flex', alignItems:'center', gap:10, marginTop:2 }}>
+          {!isMobile && <span style={{ width:28, height:1, flexShrink:0, background:`${paletteUnivers.accent}55` }}/>}
+          <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 18 : 20, fontStyle:'italic', color:'rgba(42,31,20,.68)', lineHeight:1.3 }}>{contextMessage}</span>
+          {!isMobile && <span style={{ width:28, height:1, flexShrink:0, background:`${paletteUnivers.accent}55` }}/>}
+        </span>
       </div>
 
       {/* ── Deux colonnes sur PC : la fleur | sa journée ── */}
@@ -5722,33 +5732,19 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
       }}>
 
         {/* Zone fleur */}
-        <div ref={fleurZoneRef} style={{ position:'relative', height: isMobile ? 320 : 'min(62vh, 560px)', animation: isPostRitual ? 'mjFlowerIn 2.2s ease-out forwards' : 'none' }}>
+        <div ref={fleurZoneRef} style={{ position:'relative', height: isMobile ? 380 : 'min(62vh, 560px)', animation: isPostRitual ? 'mjFlowerIn 2.2s ease-out forwards' : 'none' }}>
           <PlantSVG key={celebrateKey} health={plant?.health ?? 5} gardenSettings={gardenSettings} lumensLevel={lumens?.level ?? 'faible'} lumensTotal={lumens?.total ?? 0} celebrate={celebrateKey > 0 || isPostRitual} />
 
-          {/* Bouton personnaliser — desktop only (mobile: rendered below) */}
-          {!isMobile && (
-            <button
-              onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
-              style={{ position:'absolute', top:12, left:12, zIndex:3, display:'flex', alignItems:'center', gap:8, padding:'10px 16px', borderRadius:100, background:'rgba(255,255,255,.55)', backdropFilter:'blur(8px)', border:'1px solid rgba(255,255,255,.85)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:32, color:'rgba(255,255,255,.90)', backdropFilter:'blur(4px)', transition:'background .15s' }}
-              onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,.8)'}
-              onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,.55)'}
-            >
-              🎨
-            </button>
-          )}
+          {/* Bouton réglages du jardin — discret, sur l'image */}
+          <button
+            onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
+            title={tonUnivers('Personnaliser ta fleur', 'Personnaliser votre fleur')}
+            style={{ position:'absolute', top:12, left:12, zIndex:3, width:42, height:42, padding:0, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'50%', background:'rgba(255,255,255,.72)', backdropFilter:'blur(8px)', border:'1px solid rgba(255,255,255,.9)', boxShadow:'0 4px 12px rgba(0,0,0,.12)', cursor:'pointer', fontSize:20, transition:'transform .15s, background .15s' }}
+            onMouseEnter={e => { e.currentTarget.style.background='rgba(255,255,255,.95)'; e.currentTarget.style.transform='scale(1.06)' }}
+            onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.72)'; e.currentTarget.style.transform='none' }}
+          >🎨</button>
         </div>
 
-        {/* Mobile only — réglages sous la fleur */}
-        {isMobile && (
-          <div style={{ display:'flex', alignItems:'center', padding:'12px 14px' }}>
-            <button
-              onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
-              style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, background:'rgba(255,255,255,.75)', border:'1px solid rgba(60,45,30,.10)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:22, color:'#2a1f14' }}
-            >
-              🎨
-            </button>
-          </div>
-        )}
 
       </div>
 

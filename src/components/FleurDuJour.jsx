@@ -135,12 +135,14 @@ export default function FleurDuJour({
       {nourrie && (aiBenefits ?? benefits)?.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ ...petitTitre, textAlign: 'center' }}>{ton('Ce que cela t’apporte', 'Ce que cela vous apporte')}</div>
-          <div style={{ display: 'flex', gap: 10, flexDirection: 'column' }}>
-            {(aiBenefits ?? benefits).map((b, i) => (
-              <div key={i} style={{ ...carte, flex: 1, padding: '14px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 5 }}>
-                {b.icon && <span style={{ fontSize: 20 }}>{b.icon}</span>}
-                <span style={{ fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 16 : 17, fontWeight: 600, color: '#2a1f14', lineHeight: 1.3 }}>{adapter(b.title)}</span>
-                <span style={{ fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 14 : 14.5, color: 'rgba(42,31,20,0.7)', lineHeight: 1.5 }}>{adapter(b.desc)}</span>
+          <div style={{ ...carte, padding: '6px 18px' }}>
+            {(aiBenefits ?? benefits).map((b, i, tous) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '13px 0', borderBottom: i < tous.length - 1 ? '1px solid rgba(60,45,30,0.08)' : 'none' }}>
+                <span style={{ flexShrink: 0, width: 42, height: 42, borderRadius: '50%', background: `${palette.accent}14`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>{b.icon || '🌿'}</span>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                  <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 19 : 20, fontWeight: 600, color: '#2a1f14', lineHeight: 1.2 }}>{adapter(b.title)}</span>
+                  <span style={{ fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 13.5 : 14, color: 'rgba(42,31,20,0.68)', lineHeight: 1.45 }}>{adapter(b.desc)}</span>
+                </span>
               </div>
             ))}
           </div>
