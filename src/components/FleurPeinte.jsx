@@ -42,6 +42,48 @@ export function useImageDisponible(src) {
   return ok
 }
 
+// Fondu doux entre deux images : l'image est décodée avant d'apparaître,
+// la nouvelle se dévoile dans une brume lumineuse pendant que l'ancienne s'y dissout.
+// Les deux couches gardent leur clé : aucune ne se recharge pendant la transition.
+const DUREE_FONDU = 4200
+function FonduImages({ src, alt = '', style }) {
+  const [couches, setCouches] = useState(src ? [{ src, etat: 'fixe' }] : [])
+  useEffect(() => {
+    if (!src) return
+    let actif = true
+    const img = new Image()
+    img.src = src
+    const montrer = () => {
+      if (!actif) return
+      setCouches(cs => {
+        if (cs.length && cs[cs.length - 1].src === src) return cs
+        if (!cs.length) return [{ src, etat: 'fixe' }]
+        return [...cs.filter(c => c.src !== src).map(c => ({ ...c, etat: 'sortie' })), { src, etat: 'entree' }]
+      })
+    }
+    ;(img.decode ? img.decode() : Promise.resolve()).then(montrer, montrer)
+    const t = setTimeout(() => {
+      if (actif) setCouches(cs => cs.filter(c => c.etat !== 'sortie').map(c => ({ ...c, etat: 'fixe' })))
+    }, DUREE_FONDU + 300)
+    return () => { actif = false; clearTimeout(t) }
+  }, [src])
+  return (
+    <>
+      <style>{`
+        @keyframes fp_doux_in  { 0% { opacity: 0; filter: blur(10px) brightness(1.18) } 60% { opacity: .85; filter: blur(3px) brightness(1.08) } 100% { opacity: 1; filter: blur(0) brightness(1) } }
+        @keyframes fp_doux_out { 0% { opacity: 1; filter: blur(0) brightness(1) } 100% { opacity: 0; filter: blur(8px) brightness(1.15) } }
+      `}</style>
+      {couches.map(c => (
+        <img key={c.src} src={c.src} alt={c.etat === 'sortie' ? '' : alt} style={{
+          ...style,
+          animation: c.etat === 'entree' ? `fp_doux_in ${DUREE_FONDU}ms cubic-bezier(.45,0,.25,1) both`
+                   : c.etat === 'sortie' ? `fp_doux_out ${DUREE_FONDU}ms cubic-bezier(.45,0,.25,1) both` : 'none',
+        }}/>
+      ))}
+    </>
+  )
+}
+
 // Voile de lumière selon l'heure (sur l'image, sans la dénaturer)
 function voileHeure() {
   const h = new Date().getHours() + new Date().getMinutes() / 60
@@ -60,15 +102,9 @@ export default function FleurPeinte({ health, variete, children }) {
   const src = imageFleur(variete, stade)
   const dispo = useImageDisponible(src)
 
-  // Fondu : on garde l'image précédente le temps que la nouvelle apparaisse
+  // Dernière image disponible : on ne fond que vers une image qui existe
   const [affichee, setAffichee] = useState(null)
-  const [precedente, setPrecedente] = useState(null)
-  useEffect(() => {
-    if (dispo !== true || src === affichee) return
-    setPrecedente(affichee); setAffichee(src)
-    const t = setTimeout(() => setPrecedente(null), 3300)
-    return () => clearTimeout(t)
-  }, [dispo, src]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (dispo === true) setAffichee(src) }, [dispo, src])
 
   // Scintillement quand un rituel fait grandir la fleur
   const [eclat, setEclat] = useState(0)
@@ -93,8 +129,7 @@ export default function FleurPeinte({ health, variete, children }) {
         @keyframes fp_eclat   { 0% { opacity: 0; transform: scale(.6) } 30% { opacity: 1 } 100% { opacity: 0; transform: scale(1.5) } }
       `}</style>
       <div style={{ position: 'absolute', inset: 0, animation: 'fp_respire 11s ease-in-out infinite', transformOrigin: 'center 70%' }}>
-        {precedente && <img src={precedente} alt="" style={calque}/>}
-        <img key={affichee} src={affichee} alt="Ma fleur" style={{ ...calque, animation: precedente ? 'fp_entree 3.2s ease-in-out both' : 'none' }}/>
+        <FonduImages src={affichee} alt="Ma fleur" style={calque}/>
       </div>
       {voile && <div style={{ position: 'absolute', inset: 0, background: voile.bg, mixBlendMode: voile.blend, pointerEvents: 'none' }}/>}
       {/* Particules de lumière */}
@@ -202,7 +237,7 @@ export function EvolutionFleurModal({ variete, health, onClose, accent = '#7d436
     if (!lecture) return
     const t = setInterval(() => {
       setStade(s => { if (s >= 6) { setLecture(false); return 6 } return s + 1 })
-    }, 4800)
+    }, 5600)
     return () => clearInterval(t)
   }, [lecture])
 
@@ -210,15 +245,9 @@ export function EvolutionFleurModal({ variete, health, onClose, accent = '#7d436
   const dispo = useImageDisponible(src)
   const info = STADES_INFO[stade - 1]
 
-  // Fondu enchaîné : l'image précédente reste dessous pendant que la nouvelle apparaît
+  // Dernière image disponible : la couche de fondu reste montée pendant le chargement du stade suivant
   const [vue, setVue] = useState(null)
-  const [avant, setAvant] = useState(null)
-  useEffect(() => {
-    if (dispo !== true || src === vue) return
-    setAvant(vue); setVue(src)
-    const t = setTimeout(() => setAvant(null), 3300)
-    return () => clearTimeout(t)
-  }, [dispo, src]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (dispo === true) setVue(src); else if (dispo === false) setVue(null) }, [dispo, src])
   const T = (f, z) => (zen ? z : f)
 
   return (
@@ -247,10 +276,9 @@ export function EvolutionFleurModal({ variete, health, onClose, accent = '#7d436
 
         {/* Grande image */}
         <div style={{ position: 'relative', borderRadius: 18, overflow: 'hidden', aspectRatio: '1 / 0.8', background: '#efe7dc' }}>
-          {dispo && vue ? (
+          {vue ? (
             <div style={{ position: 'absolute', inset: 0, animation: 'fp_respire 11s ease-in-out infinite', transformOrigin: 'center 70%' }}>
-              {avant && <img src={avant} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 62%' }}/>}
-              <img key={vue} src={vue} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 62%', animation: avant ? 'fp_evo 3.2s ease-in-out both' : 'none' }}/>
+              <FonduImages src={vue} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 62%' }}/>
             </div>
           ) : dispo === false ? (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, fontFamily: "'Jost',sans-serif", color: 'rgba(42,31,20,0.5)', fontSize: 14 }}>
