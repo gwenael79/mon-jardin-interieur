@@ -86,12 +86,17 @@ const SLIDES_CONFIG = [
     title:     'Ton jardin intérieur',
     subtitle:  'Ta fleur grandit chaque jour que tu prends soin de toi. Observe-la évoluer.',
     guideDesc: 'Observe et prends soin de toi',
+    // Univers zen : vouvoiement
+    titleZen:     'Votre jardin intérieur',
+    subtitleZen:  'Votre fleur grandit chaque jour où vous prenez soin de vous. Observez-la évoluer.',
+    guideDescZen: 'Observez et prenez soin de vous',
     color:     '#b090c8',
     btnLabel:  'Je prends soin de moi',
     btnGrad:   'linear-gradient(135deg, #c8a0d8, #9070a8)',
     btnShadow: 'rgba(160,100,180,.36)',
     Component: ScreenMonJardin,
-    hiddenFromCarousel: true,
+    // Écran d'arrivée de tous les comptes (après le choix d'univers) — son bouton ouvre « Quel est ton besoin ? »
+    hiddenFromCarousel: false,
   },
   {
     id:        'champ',     illusKey: 'champ',   image: '/collectif.png',
@@ -2365,7 +2370,12 @@ export default function DashboardPage() {
   // ── Slides visibles selon la plage horaire ──
   const visibleSlides = useMemo(() => {
     // Mode développeur activé : voit tous les slides normalement masqués au reste des comptes.
-    const visible = SLIDES_CONFIG.filter(s => (devModeActive || !s.hiddenFromCarousel) && (!s.devOnly || import.meta.env.DEV))
+    const visible = SLIDES_CONFIG
+      .filter(s => (devModeActive || !s.hiddenFromCarousel) && (!s.devOnly || import.meta.env.DEV))
+      // Univers zen : textes au vouvoiement quand le slide les fournit
+      .map(s => ambiance === 'zen'
+        ? { ...s, title: s.titleZen ?? s.title, subtitle: s.subtitleZen ?? s.subtitle, guideDesc: s.guideDescZen ?? s.guideDesc }
+        : s)
     const slot = getTimeSlot()
     if (slot === 'morning') return visible
     const withoutBilan = visible.filter(s => s.id !== 'bilan')
@@ -2375,7 +2385,7 @@ export default function DashboardPage() {
     if (!boite) return withoutBilan
     const rest  = withoutBilan.filter(s => s.id !== 'boite_graine')
     return [boite, ...rest]
-  }, [devModeActive])
+  }, [devModeActive, ambiance])
 
   // ── Stripe return ──
   const isStripeReturn = useMemo(() => {
@@ -2425,7 +2435,7 @@ export default function DashboardPage() {
     return false
   }, [user?.id])
 
-  // ── Accès direct : "Quel est ton besoin en ce moment ?" à chaque connexion ──
+  // ── Arrivée : slide « Ton jardin intérieur » (bouton « Je prends soin de moi » → modal besoin) ──
   // WelcomeScreen / VideoIntro mis en sourdine (annexe) : plus aucune slide avant le jardin.
   // Mode développeur activé : retrouve l'ancien écran d'accueil (WelcomeScreen → vidéo d'intro
   // → carrousel de slides), pour comparer avec l'expérience simplifiée.
@@ -2446,7 +2456,8 @@ export default function DashboardPage() {
       }
       return
     }
-    setShowNeedModal(true)
+    // Arrivée sur le slide « Ton jardin intérieur » ; son bouton « Je prends soin de moi »
+    // ouvre « Quel est ton besoin ? » (plus d'ouverture automatique du modal besoin).
   }, [user?.id, devModeActive, ambiance])
 
   // Si l'ambiance bascule sur zen après que introVideo a été défini (race Supabase), on annule
@@ -2798,7 +2809,7 @@ export default function DashboardPage() {
       {showNeedModal && (
         <NeedSelectionModal
           onSelectNeed={need => { setShowNeedModal(false); setSelectedNeed(need); ritualCompleteCalledRef.current = false; setShowRitualSuggestion(true) }}
-          onClose={() => signOut()}
+          onClose={() => setShowNeedModal(false)}
           bilanDegradation={bilanDegradation}
           userId={user?.id}
           plantId={todayPlant?.id}
