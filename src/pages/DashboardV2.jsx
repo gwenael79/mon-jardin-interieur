@@ -1131,7 +1131,7 @@ function RitualCelebrationModal({ before, after, delta, gardenSettings, streak =
   )
 }
 
-function SettingsPanel({ name, email, isPremium, isPaidPremium, isTrial, trialDaysLeft, trialCardSeen, isPro, isAdmin, devMode, userId, onBack, onOpenFleur, onUpgrade, onTrialInfo, onNameSaved }) {
+function SettingsPanel({ name, email, isPremium, isTrial, trialDaysLeft, trialCardSeen, isPro, isAdmin, devMode, userId, onBack, onOpenFleur, onUpgrade, onTrialInfo, onNameSaved }) {
   const [portalLoading, setPortalLoading] = useState(false)
 
   async function openPortal() {
@@ -1514,9 +1514,8 @@ function SettingsPanel({ name, email, isPremium, isPaidPremium, isTrial, trialDa
           )}
         </div>
 
-        {/* Abonnement — masqué pour les pros sauf admin (géré dans Compte Pro) ; en accès libre,
-            affiché seulement pour un abonnement payé encore en cours (pour pouvoir le résilier) */}
-        {(!isPro || isAdmin) && (!ACCES_LIBRE || isPaidPremium) && (
+        {/* Abonnement — masqué pour les pros sauf admin (géré dans Compte Pro), et en accès libre */}
+        {(!isPro || isAdmin) && !ACCES_LIBRE && (
         <div style={{ padding:'12px 16px', background: isPremium ? 'rgba(122,170,80,.08)' : 'rgba(0,0,0,.04)', borderRadius:12, border: isPremium ? '1px solid rgba(122,170,80,.25)' : '1px solid rgba(0,0,0,.08)', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
           <div>
             <div style={{ fontSize:11, letterSpacing:'.10em', textTransform:'uppercase', color: isPremium ? '#5a9a28' : 'rgba(30,20,8,.45)', fontFamily:"'Jost',sans-serif", marginBottom:5 }}>Abonnement</div>
@@ -3102,7 +3101,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Abonnement — masqué pour les pros sauf admin (géré dans Compte Pro) */}
-            {(!isPro || isAdmin) && (!ACCES_LIBRE || isPaidPremium) && <div style={{ padding:'12px 16px', background: isPremium ? 'rgba(122,170,80,.08)' : 'rgba(0,0,0,.04)', borderRadius:12, border: isPremium ? '1px solid rgba(122,170,80,.25)' : '1px solid rgba(0,0,0,.08)', marginBottom:16, display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+            {(!isPro || isAdmin) && !ACCES_LIBRE && <div style={{ padding:'12px 16px', background: isPremium ? 'rgba(122,170,80,.08)' : 'rgba(0,0,0,.04)', borderRadius:12, border: isPremium ? '1px solid rgba(122,170,80,.25)' : '1px solid rgba(0,0,0,.08)', marginBottom:16, display:'flex', alignItems:'center', justifyContent:'space-between' }}>
               <div>
                 <div style={{ fontSize:10, letterSpacing:'.14em', textTransform:'uppercase', color: isPremium ? '#5a9a28' : 'rgba(30,20,8,.40)', fontFamily:"'Jost',sans-serif", marginBottom:2 }}>Abonnement</div>
                 <div style={{ fontSize:15, fontWeight:500, color: isPremium ? '#3a7a18' : 'rgba(30,20,8,.80)', fontFamily:"'Jost',sans-serif" }}>
@@ -3232,7 +3231,6 @@ export default function DashboardPage() {
                 name={name}
                 email={email}
                 isPremium={isPremium}
-                isPaidPremium={isPaidPremium}
                 isTrial={isTrialActive && !isPaidPremium}
                 trialDaysLeft={trialDaysLeft}
                 isPro={isPro}
