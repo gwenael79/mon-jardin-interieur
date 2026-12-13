@@ -163,3 +163,106 @@ export function ChoixVarieteModal({ variete, onChoisir, onClose, onReglages, acc
     </div>
   )
 }
+
+// ── Évolution de la fleur : les 6 stades, avec lecture animée ─────────
+const STADES_INFO = [
+  { n: 1, nom: 'La graine',      plage: '0 – 7 %' },
+  { n: 2, nom: 'La pousse',      plage: '8 – 24 %' },
+  { n: 3, nom: 'La tige',        plage: '25 – 44 %' },
+  { n: 4, nom: 'Le bouton',      plage: '45 – 64 %' },
+  { n: 5, nom: "L'éclosion",     plage: '65 – 84 %' },
+  { n: 6, nom: 'La floraison',   plage: '85 – 100 %' },
+]
+
+function VignetteStade({ variete, info, active, actuel, onClick, accent }) {
+  const src = imageFleur(variete, info.n)
+  const dispo = useImageDisponible(src)
+  return (
+    <button onClick={onClick} style={{
+      position: 'relative', padding: 0, cursor: 'pointer', borderRadius: 12, overflow: 'hidden', aspectRatio: '1 / 1',
+      border: active ? `3px solid ${accent}` : '1px solid rgba(60,45,30,0.12)', background: '#efe7dc',
+      boxShadow: active ? `0 6px 16px ${accent}45` : 'none', transition: 'transform .15s',
+    }}>
+      {dispo
+        ? <img src={src} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 62%' }}/>
+        : <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', fontFamily: "'Jost',sans-serif", fontSize: 10, color: 'rgba(42,31,20,0.45)', padding: '0 4px 8px', textAlign: 'center' }}>à venir</span>}
+      <span style={{ position: 'absolute', left: 4, top: 4, minWidth: 18, height: 18, borderRadius: 9, background: actuel ? accent : 'rgba(255,255,255,0.85)', color: actuel ? '#fff' : '#2a1f14', fontFamily: "'Jost',sans-serif", fontSize: 10, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 5px' }}>{info.n}</span>
+    </button>
+  )
+}
+
+export function EvolutionFleurModal({ variete, health, onClose, accent = '#7d4368', zen = true }) {
+  const actuel = stadeFleur(health)
+  const [v, setV] = useState(VARIETES.some(x => x.id === variete) ? variete : VARIETE_DEFAUT)
+  const [stade, setStade] = useState(actuel)
+  const [lecture, setLecture] = useState(false)
+
+  // Lecture animée : de la graine à la floraison
+  useEffect(() => {
+    if (!lecture) return
+    const t = setInterval(() => {
+      setStade(s => { if (s >= 6) { setLecture(false); return 6 } return s + 1 })
+    }, 1500)
+    return () => clearInterval(t)
+  }, [lecture])
+
+  const src = imageFleur(v, stade)
+  const dispo = useImageDisponible(src)
+  const info = STADES_INFO[stade - 1]
+  const T = (f, z) => (zen ? z : f)
+
+  return (
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 1200, background: 'rgba(30,20,10,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14 }}>
+      <style>{`@keyframes fp_evo { from { opacity: 0; transform: scale(1.03) } to { opacity: 1; transform: scale(1) } }`}</style>
+      <div onClick={e => e.stopPropagation()} style={{ width: 'min(620px, 100%)', maxHeight: '94vh', overflowY: 'auto', borderRadius: 24, background: '#faf5f2', boxShadow: '0 24px 70px rgba(0,0,0,0.28)', padding: '18px 18px 16px', boxSizing: 'border-box' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 25, fontStyle: 'italic', fontWeight: 600, color: '#2a1f14' }}>
+            {T("L'évolution de ta fleur", "L'évolution de votre fleur")}
+          </span>
+          <button onClick={onClose} style={{ width: 34, height: 34, flexShrink: 0, padding: 0, borderRadius: '50%', border: '1px solid rgba(60,45,30,0.15)', background: '#fff', cursor: 'pointer', color: 'rgba(42,31,20,0.6)', fontSize: 15, lineHeight: 1 }}>✕</button>
+        </div>
+
+        {/* Variétés */}
+        <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4, marginBottom: 12 }}>
+          {VARIETES.map(x => (
+            <button key={x.id} onClick={() => { setV(x.id); setLecture(false) }} style={{
+              flexShrink: 0, padding: '6px 12px', borderRadius: 100, cursor: 'pointer', fontFamily: "'Jost',sans-serif", fontSize: 13,
+              border: x.id === v ? `1.5px solid ${accent}` : '1px solid rgba(60,45,30,0.14)',
+              background: x.id === v ? `${accent}18` : '#fff', color: x.id === v ? accent : '#2a1f14', fontWeight: x.id === v ? 600 : 400,
+            }}>{x.emoji} {x.label}</button>
+          ))}
+        </div>
+
+        {/* Grande image */}
+        <div style={{ position: 'relative', borderRadius: 18, overflow: 'hidden', aspectRatio: '1 / 0.8', background: '#efe7dc' }}>
+          {dispo
+            ? <img key={src} src={src} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 62%', animation: 'fp_evo .9s ease both' }}/>
+            : <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, fontFamily: "'Jost',sans-serif", color: 'rgba(42,31,20,0.5)', fontSize: 14 }}>
+                <span style={{ fontSize: 36 }}>{VARIETES.find(x => x.id === v)?.emoji}</span>Image à venir
+              </div>}
+          <div style={{ position: 'absolute', left: 12, bottom: 12, padding: '8px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.82)', backdropFilter: 'blur(8px)' }}>
+            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, fontWeight: 600, color: '#2a1f14', lineHeight: 1.1 }}>{info.n}. {info.nom}</div>
+            <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 11, color: 'rgba(42,31,20,0.65)' }}>
+              {T('Vitalité', 'Vitalité')} {info.plage}{stade === actuel ? T(' · tu es ici', ' · vous êtes ici') : ''}
+            </div>
+          </div>
+          <button onClick={() => { if (!lecture) { setStade(1); setLecture(true) } else setLecture(false) }} style={{
+            position: 'absolute', right: 12, top: 12, padding: '9px 16px', borderRadius: 100, border: 'none', cursor: 'pointer',
+            background: accent, color: '#fff', fontFamily: "'Jost',sans-serif", fontSize: 13, fontWeight: 600, boxShadow: '0 6px 16px rgba(0,0,0,0.18)',
+          }}>{lecture ? '❚❚ Pause' : '▶ Voir la croissance'}</button>
+        </div>
+
+        {/* Les 6 stades */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0,1fr))', gap: 6, marginTop: 10 }}>
+          {STADES_INFO.map(i => (
+            <VignetteStade key={i.n} variete={v} info={i} active={i.n === stade} actuel={i.n === actuel} accent={accent}
+              onClick={() => { setLecture(false); setStade(i.n) }}/>
+          ))}
+        </div>
+        <p style={{ margin: '10px 2px 0', fontFamily: "'Jost',sans-serif", fontSize: 12, color: 'rgba(42,31,20,0.6)', textAlign: 'center' }}>
+          {T('Chaque rituel ajoute +2 % : ta fleur passe un stade tous les 8 à 10 rituels environ.', 'Chaque rituel ajoute +2 % : votre fleur passe un stade tous les 8 à 10 rituels environ.')}
+        </p>
+      </div>
+    </div>
+  )
+}

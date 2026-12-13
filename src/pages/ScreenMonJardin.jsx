@@ -15,7 +15,7 @@ import { useSlideInsight } from '../hooks/useSlideInsight'
 import { ExerciseDetail, useRituels, PLANT_RITUALS_EMPTY } from './mafleur_rituels'
 import NeedSelectionModal from '../components/NeedSelectionModal'
 import FleurDuJour from '../components/FleurDuJour'
-import FleurPeinte, { ChoixVarieteModal } from '../components/FleurPeinte'
+import FleurPeinte, { ChoixVarieteModal, EvolutionFleurModal } from '../components/FleurPeinte'
 import { useUnivers } from '../hooks/useAmbiance'
 import RitualSuggestionModal, { RITUALS as SUGGESTION_RITUALS } from '../components/RitualSuggestionModal'
 
@@ -5195,7 +5195,8 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
   const settingsLoaded = useRef(false)
   const [showGardenSettings, setShowGardenSettings] = useState(false)
   const [showVarietes, setShowVarietes] = useState(false)
-  const { palette, ton } = useUnivers()
+  const [showEvolution, setShowEvolution] = useState(false)
+  const { palette, ton, zen } = useUnivers()
   const [gardenTier, setGardenTier] = useState(1)
   const [showRitualsModal,        setShowRitualsModal]        = useState(false)
   const [showNeedModal,           setShowNeedModal]           = useState(false)
@@ -5629,6 +5630,15 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
         100% { filter: brightness(1) saturate(1); }
       }
     `}</style>
+    {showEvolution && (
+      <EvolutionFleurModal
+        variete={gardenSettings?.flowerVariety}
+        health={plant?.health}
+        accent={palette.accent}
+        zen={zen}
+        onClose={() => setShowEvolution(false)}
+      />
+    )}
     {showVarietes && (
       <ChoixVarieteModal
         variete={gardenSettings?.flowerVariety}
@@ -5768,6 +5778,17 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
               🎨
             </button>
           )}
+          {/* Bouton évolution — desktop */}
+          {!isMobile && (
+            <button
+              onClick={() => setShowEvolution(true)}
+              style={{ position:'absolute', bottom:12, left:12, zIndex:3, display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, background:'rgba(255,255,255,.6)', backdropFilter:'blur(8px)', border:'1px solid rgba(255,255,255,.85)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:13, color:'#2a1f14', transition:'all .15s' }}
+              onMouseEnter={e => { e.currentTarget.style.background='rgba(255,255,255,.85)' }}
+              onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.6)' }}
+            >
+              🌱 Évolution
+            </button>
+          )}
           {/* Bouton partage photo — desktop */}
           {!isMobile && (
             <button
@@ -5792,6 +5813,12 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
                 style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, background:'rgba(255,255,255,.75)', border:'1px solid rgba(60,45,30,.10)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:22, color:'#2a1f14' }}
               >
                 🎨
+              </button>
+              <button
+                onClick={() => setShowEvolution(true)}
+                style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderRadius:100, background:'rgba(255,255,255,.75)', border:'1px solid rgba(60,45,30,.10)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:15, fontWeight:500, color:'#2a1f14' }}
+              >
+                <span style={{ fontSize:18 }}>🌱</span>Évolution
               </button>
               <button
                 onClick={generateShareImage}
