@@ -21,10 +21,10 @@ export const BESOINS = [
 ]
 
 const DUREES = [
-  { id: 'tout',  label: 'Toutes durées' },
-  { id: 'court', label: '5 min et moins' },
-  { id: 'moyen', label: '10 à 30 min' },
-  { id: 'long',  label: 'Plus long' },
+  { id: 'tout',  label: 'Toutes durées',  court: 'Toutes' },
+  { id: 'court', label: '5 min et moins', court: '≤ 5 min' },
+  { id: 'moyen', label: '10 à 30 min',    court: '10–30 min' },
+  { id: 'long',  label: 'Plus long',      court: 'Plus long' },
 ]
 
 const ZONE_LABELS = { roots: 'Racines', stem: 'Tige', leaves: 'Feuilles', flowers: 'Fleurs', breath: 'Souffle' }
@@ -114,15 +114,20 @@ export default function RituelsCatalogue({ isMobile, onOpen }) {
     dormir:      ton('pour préparer ta nuit', 'pour préparer votre nuit'),
   }[besoinHeure]
 
-  const chip = (actif, couleur) => ({
-    flexShrink: 0, padding: isMobile ? '8px 14px' : '9px 16px', borderRadius: 100, cursor: 'pointer',
-    fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 13.5 : 14, fontWeight: 600,
-    border: actif ? `1.5px solid ${couleur}` : '1px solid rgba(60,45,30,0.16)',
-    background: actif ? couleur : 'rgba(255,255,255,0.72)',
-    color: actif ? '#fff' : '#2a1f14',
-    boxShadow: actif ? `0 4px 14px ${couleur}40` : 'none',
+  const libelle = {
+    fontFamily: "'Jost',sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: '.13em',
+    textTransform: 'uppercase', color: 'rgba(42,31,20,0.55)', marginBottom: 8,
+  }
+  // Pastille de besoin : teintée de sa couleur, pleine quand elle est choisie
+  const pastille = (actif, couleur) => ({
+    flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6,
+    padding: isMobile ? '7px 12px' : '9px 18px', borderRadius: 100, cursor: 'pointer',
+    fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 13 : 14.5, fontWeight: 600, whiteSpace: 'nowrap',
+    border: `1.5px solid ${actif ? couleur : couleur + '33'}`,
+    background: actif ? couleur : couleur + '12',
+    color: actif ? '#fff' : couleur,
+    boxShadow: actif ? `0 4px 14px ${couleur}45` : 'none',
     transition: 'all .15s',
-    whiteSpace: 'nowrap',
   })
 
   if (loading) {
@@ -176,33 +181,55 @@ export default function RituelsCatalogue({ isMobile, onOpen }) {
       )}
 
       {/* ── 2. Filtres ── */}
-      <div>
-        <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 22 : 26, fontWeight: 600, color: '#2A1F18', margin: '2px 0 10px' }}>
-          {ton('Explore les', 'Explorez les')} <em style={{ color: palette.titreEm }}>{rituels.length} rituels</em>
+      <div style={{
+        borderRadius: 20, padding: isMobile ? '14px 14px 12px' : '18px 20px 16px',
+        background: 'rgba(255,255,255,0.55)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+        border: '1px solid rgba(255,255,255,0.8)', boxShadow: '0 4px 18px rgba(60,40,30,0.06)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 14 }}>
+          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 22 : 26, fontWeight: 600, color: '#2A1F18', lineHeight: 1.1 }}>
+            {ton('Explore les', 'Explorez les')} <em style={{ color: palette.titreEm }}>{rituels.length} rituels</em>
+          </div>
+          <div style={{ flexShrink: 0, fontFamily: "'Jost',sans-serif", fontSize: 13, fontWeight: 600, color: palette.accent, padding: '4px 12px', borderRadius: 100, background: `${palette.accent}14` }}>
+            {liste.length} affiché{liste.length > 1 ? 's' : ''}
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4, flexWrap: isMobile ? 'nowrap' : 'wrap' }}>
-          <button onClick={() => setBesoin(null)} style={chip(!besoin, palette.accent)}>Tous</button>
+
+        {/* Besoin */}
+        <div style={libelle}>{ton('Ton besoin', 'Votre besoin')}</div>
+        <div style={{ display: 'flex', gap: isMobile ? 6 : 8, flexWrap: 'wrap' }}>
+          <button onClick={() => setBesoin(null)} style={pastille(!besoin, palette.accent)}>✦ Tous</button>
           {BESOINS.map(b => (
-            <button key={b.id} onClick={() => setBesoin(besoin === b.id ? null : b.id)} style={chip(besoin === b.id, b.color)}>
-              {b.emoji} {b.label}
+            <button key={b.id} onClick={() => setBesoin(besoin === b.id ? null : b.id)} style={pastille(besoin === b.id, b.color)}>
+              <span style={{ fontSize: 15 }}>{b.emoji}</span> {b.label}
             </button>
           ))}
         </div>
-        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingTop: 8, flexWrap: isMobile ? 'nowrap' : 'wrap' }}>
-          {DUREES.map(d => (
-            <button key={d.id} onClick={() => setDuree(d.id)} style={{ ...chip(duree === d.id, '#4a3f36'), fontSize: 13, padding: isMobile ? '6px 12px' : '7px 14px' }}>
-              ⏱ {d.label}
-            </button>
-          ))}
+
+        {/* Durée — sélecteur segmenté */}
+        <div style={{ ...libelle, marginTop: 14 }}>{ton('Ton temps disponible', 'Votre temps disponible')}</div>
+        <div style={{ display: 'flex', padding: 4, borderRadius: 100, background: 'rgba(60,45,30,0.07)' }}>
+          {DUREES.map(d => {
+            const actif = duree === d.id
+            return (
+              <button key={d.id} onClick={() => setDuree(d.id)} style={{
+                flex: 1, minWidth: 0, padding: isMobile ? '7px 4px' : '8px 14px', borderRadius: 100, border: 'none', cursor: 'pointer',
+                fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 12.5 : 13.5, fontWeight: actif ? 700 : 500, whiteSpace: 'nowrap',
+                background: actif ? '#fff' : 'transparent', color: actif ? '#2a1f14' : 'rgba(42,31,20,0.62)',
+                boxShadow: actif ? '0 2px 8px rgba(60,40,30,0.14)' : 'none', transition: 'all .15s',
+              }}>{isMobile ? d.court : d.label}</button>
+            )
+          })}
         </div>
+        {duree === 'long' && (
+          <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: 'rgba(30,20,8,0.6)', marginTop: 8, fontStyle: 'italic' }}>
+            {ton('Des rituels à prévoir dans ta semaine.', 'Des rituels à prévoir dans votre semaine.')}
+          </div>
+        )}
       </div>
 
       {/* ── 3. Liste ── */}
       <div>
-        <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, color: 'rgba(30,20,8,0.6)', marginBottom: 10 }}>
-          {liste.length} rituel{liste.length > 1 ? 's' : ''}
-          {duree === 'long' && ` · ${ton('à prévoir dans ta semaine', 'à prévoir dans votre semaine')}`}
-        </div>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 10 : 12 }}>
           {liste.slice(0, visibles).map(r => {
             const b = besoinInfo((r.besoins || [])[0])
