@@ -9,6 +9,8 @@ import { playChime } from '../utils/playChime'
 import { completeRitualHealth, RITUAL_DELTA } from '../utils/completeRitualHealth'
 import { loadRitualSession, saveRitualSession } from '../utils/ritualSession'
 import RitualFinderModal from './RitualFinderModal'
+import { useUnivers, useImageUnivers } from '../hooks/useAmbiance'
+import { LutinCompagnon } from './LutinCompagnon'
 
 // ─── Données ────────────────────────────────────────────────────────────────
 
@@ -180,6 +182,7 @@ const CSS = `
 // par 4 univers éditoriaux, dans l'esprit Apple Santé / Calm.
 
 function UniverseCard({ universe, index, onSelect, onToggleExpand, isMobile, isRecommended, isExpanded }) {
+  const { ton } = useUnivers()
   const hasChoice = universe.needIds.length > 1
   const cardH = isMobile ? 128 : 156
   const textW = isMobile ? '64%' : '58%'
@@ -265,7 +268,7 @@ function UniverseCard({ universe, index, onSelect, onToggleExpand, isMobile, isR
           fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 12 : 14, fontWeight:700,
           color: universe.color, marginTop: isMobile ? 2 : 5,
         }}>
-          {hasChoice ? (isExpanded ? 'Choisis un rituel ↑' : 'Voir les rituels →') : 'Voir les rituels →'}
+          {hasChoice ? (isExpanded ? ton('Choisis un rituel ↑', 'Choisissez un rituel ↑') : 'Voir les rituels →') : 'Voir les rituels →'}
         </div>
       </div>
     </button>
@@ -352,6 +355,7 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate }) {
   const [session,  setSession]  = useState(loadRitualSession)
   const [, setTick]             = useState(0)
   const isMobile = useIsMobile()
+  const { ton } = useUnivers()
 
   // Tick chaque seconde pendant le cooldown pour mettre à jour l'affichage
   useEffect(() => {
@@ -443,7 +447,7 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate }) {
           )}
           <div style={{ flex:1 }}>
             <p style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: bucket ? 20 : 26, fontWeight:600, fontStyle:'italic', color:'#1a1008', margin:0, lineHeight:1.2 }}>
-              {bucket ? bucket.label : 'Choisissez le temps que vous y accordez'}
+              {bucket ? bucket.label : ton('Choisis le temps que tu y accordes', 'Choisissez le temps que vous y accordez')}
             </p>
             {!bucket && <p style={{ fontFamily:"'Jost',sans-serif", fontSize:16, fontWeight:600, color:'#1a1008', margin:'4px 0 0' }}>Parmi 120 rituels disponibles</p>}
             {bucket && !loading && (
@@ -529,10 +533,10 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate }) {
                 <button onClick={() => { setSelected(null); setDone(false) }} style={{ background:'none', border:'none', fontFamily:"'Jost',sans-serif", fontSize:12, color:'rgba(30,20,8,0.45)', cursor:'pointer', padding:'0 0 16px', display:'flex', alignItems:'center', gap:4 }}>‹ Retour à la liste</button>
                 <div style={{ textAlign:'center', padding:'14px 0' }}>
                   <p style={{ fontFamily:"'Jost',sans-serif", fontSize:13, color:'#c04030', margin:'0 0 4px' }}>
-                    Vous avez fait 2 rituels dans cette session.
+                    {ton('Tu as fait 2 rituels dans cette session.', 'Vous avez fait 2 rituels dans cette session.')}
                   </p>
                   <p style={{ fontFamily:"'Jost',sans-serif", fontSize:13, color:'rgba(30,20,8,0.55)', margin:0 }}>
-                    Revenez dans <strong>{cooldownLabel}</strong> pour continuer.
+                    {ton('Reviens dans', 'Revenez dans')} <strong>{cooldownLabel}</strong> pour continuer.
                   </p>
                 </div>
               </div>
@@ -562,6 +566,17 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
   const [showAudio,   setShowAudio]   = useState(false)
   const [showFinder,  setShowFinder]  = useState(false)
   const [expandedUniverse, setExpandedUniverse] = useState(null)
+  const { ambiance, zen, palette, ton } = useUnivers()
+  const imgProtocole = useImageUnivers('/carte5.png', ambiance)
+  const imgAudio     = useImageUnivers('/carte6.png', ambiance)
+
+  // Lutin compagnon (univers féerique) : accueille une fois par jour, disparaît quand on ferme sa bulle
+  const lutinKey = `mji_lutin_besoin_${new Date().toISOString().slice(0,10)}`
+  const [lutinVisible, setLutinVisible] = useState(() => { try { return !localStorage.getItem(lutinKey) } catch { return true } })
+  function fermerLutin() {
+    setLutinVisible(false)
+    try { localStorage.setItem(lutinKey, '1') } catch {}
+  }
 
   const recommendedUniverseIds = [...new Set(
     recommendedIds.map(id => universeForNeed(id)?.id).filter(Boolean)
@@ -585,8 +600,8 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
       }}/>
       {/* Halos */}
       <div style={{position:'absolute', inset:0, pointerEvents:'none', zIndex:0}}>
-        <div style={{position:'absolute',top:'-10%',left:'-8%',width:360,height:360,borderRadius:'50%',background:'radial-gradient(circle,rgba(160,130,220,.10) 0%,transparent 70%)'}}/>
-        <div style={{position:'absolute',bottom:'5%',right:'-8%',width:300,height:300,borderRadius:'50%',background:'radial-gradient(circle,rgba(20,150,140,.08) 0%,transparent 70%)'}}/>
+        <div style={{position:'absolute',top:'-10%',left:'-8%',width:360,height:360,borderRadius:'50%',background:`radial-gradient(circle,${palette.halo1} 0%,transparent 70%)`}}/>
+        <div style={{position:'absolute',bottom:'5%',right:'-8%',width:300,height:300,borderRadius:'50%',background:`radial-gradient(circle,${palette.halo2} 0%,transparent 70%)`}}/>
       </div>
       {/* Particules */}
       <div style={{position:'absolute', inset:0, pointerEvents:'none', zIndex:0}}>
@@ -595,7 +610,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
             position:'absolute', left:p.x, top:p.y,
             width:p.s, height:p.s, borderRadius:'50%',
             background:'rgba(255,255,255,0.9)',
-            boxShadow:`0 0 ${p.s*4}px ${p.s*2}px rgba(210,190,255,0.35)`,
+            boxShadow:`0 0 ${p.s*4}px ${p.s*2}px ${palette.particule}`,
             animation:`nm_float ${p.dur}s ease-in-out ${p.d}s infinite`,
           }}/>
         ))}
@@ -629,21 +644,21 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
         boxSizing:'border-box', display:'flex', flexDirection:'column',
       }}>
         {/* Header */}
-        <div style={{textAlign:'center', marginBottom: isMobile ? '10px' : '20px', animation:'nm_fadeUp .45s ease both', flexShrink:0}}>
+        <div style={{textAlign:'center', marginBottom: isMobile ? '10px' : '20px', padding: isMobile ? '0 44px' : '0 56px', animation:'nm_fadeUp .45s ease both', flexShrink:0}}>
           <h1 style={{
             fontFamily:"'Cormorant Garamond',serif",
             fontSize: isMobile ? 22 : 38,
             fontWeight:400, color:'#2A1F18', lineHeight:1.2,
             margin:'0 0 4px', letterSpacing:'-.01em',
           }}>
-            {isMobile ? <>Quel est ton besoin<br/><em style={{fontStyle:'italic', fontWeight:300, color:'#4a3860'}}>en ce moment ?</em></> : <>Quel est ton besoin <em style={{fontStyle:'italic', fontWeight:300, color:'#4a3860'}}>en ce moment ?</em></>}
+            {ton('Quel est ton besoin', 'Quel est votre besoin')}{isMobile ? <br/> : ' '}<em style={{fontStyle:'italic', fontWeight:300, color:palette.titreEm}}>en ce moment ?</em>
           </h1>
           <p style={{
             fontFamily:"'Jost',sans-serif",
             fontSize: isMobile ? 20 : 26,
             fontWeight:600, color:'#1a1008',
             margin:'0 0 2px', letterSpacing:'.01em',
-          }}>Suis ce qui résonne en toi</p>
+          }}>{ton('Suis ce qui résonne en toi', 'Suivez ce qui résonne en vous')}</p>
           <p style={{
             fontFamily:"'Jost',sans-serif",
             fontSize: isMobile ? 15 : 19,
@@ -656,17 +671,17 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
               style={{
                 fontFamily:"'Jost',sans-serif",
                 fontSize: isMobile ? 12.5 : 14,
-                fontWeight:500, color:'#7d4368',
+                fontWeight:500, color:palette.accent,
                 margin: isMobile ? '10px auto 0' : '12px auto 0',
                 letterSpacing:'.01em', cursor:'pointer',
                 display:'inline-block',
                 padding: isMobile ? '8px 14px' : '9px 18px',
                 borderRadius: 100,
-                background:'rgba(125,67,104,0.10)',
-                border:'1px solid rgba(125,67,104,0.25)',
+                background:`${palette.accent}1a`,
+                border:`1px solid ${palette.accent}40`,
               }}
             >
-              Vous êtes en accès limité — accédez à l'ensemble avec l'<span className="nm-premium-word">accès Premium</span>
+              {ton('Tu es en accès limité — accède à l’ensemble avec l’', 'Vous êtes en accès limité — accédez à l’ensemble avec l’')}<span className="nm-premium-word">accès Premium</span>
             </p>
           )}
         </div>
@@ -676,8 +691,8 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
           <button onClick={() => setShowFinder(true)} style={{
             flexShrink: 0, width: '100%', height: isMobile ? 130 : 150, textAlign: 'left', border: 'none', cursor: 'pointer',
             marginBottom: isMobile ? 12 : 16, padding: 0,
-            borderRadius: 18, background: 'linear-gradient(135deg,#7d4368,#a06a8c)',
-            color: '#fff', boxShadow: '0 6px 20px rgba(125,67,104,0.30)',
+            borderRadius: 18, background: palette.banniere,
+            color: '#fff', boxShadow: `0 6px 20px ${palette.banniereOmbre}`,
             display: 'flex', alignItems: 'center', animation: 'nm_fadeUp .5s ease both',
             position: 'relative', overflow: 'hidden',
           }}>
@@ -687,7 +702,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
 
             {/* Illustration plein cadre, fondue — banderole assez haute désormais pour que
                 object-fit:cover montre le dôme correctement (plus de médaillon ni de décalage manuel) */}
-            <img src="/carte5.png" alt="" style={{
+            <img src={imgProtocole} alt="" style={{
               position:'absolute', inset:0, width:'100%', height:'100%',
               objectFit:'cover', objectPosition:'16% 62%', display:'block',
               maskImage: 'linear-gradient(90deg, #000 0%, #000 14%, transparent 34%)',
@@ -697,7 +712,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
             <div style={{ position:'relative', zIndex:1, flex: 1, minWidth:0, padding: isMobile ? '14px 16px 14px 108px' : '18px 20px 18px 160px' }}>
               <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 18 : 27, fontStyle: 'italic', fontWeight: 600, marginBottom: isMobile ? 2 : 4, lineHeight:1.15 }}>Définir mon protocole de rituels personnalisé</div>
               <div style={{ fontFamily: "'Jost',sans-serif", fontWeight:500, fontSize: isMobile ? 12 : 17, opacity: 0.92, lineHeight:1.3 }}>
-                {isPremium ? 'Un questionnaire, une sélection de rituels rien que pour toi' : '3 problématiques offertes, le reste en Premium'}
+                {isPremium ? ton('Un questionnaire, une sélection de rituels rien que pour toi', 'Un questionnaire, une sélection de rituels rien que pour vous') : '3 problématiques offertes, le reste en Premium'}
               </div>
             </div>
             <span style={{ position:'relative', zIndex:1, fontSize: isMobile ? 14 : 16, opacity: 0.8, marginRight: isMobile ? 12 : 20, flexShrink:0 }}>›</span>
@@ -722,7 +737,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
                 color:'#1c3818', lineHeight:1.45,
                 margin:'0 0 16px',
               }}>
-                Ta fleur t'attend dans ton jardin intérieur
+                {ton('Ta fleur t’attend dans ton jardin intérieur', 'Votre fleur vous attend dans votre jardin intérieur')}
               </p>
               <button
                 onClick={onEnterApp}
@@ -774,8 +789,8 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
               onClick={() => setShowAudio(true)}
               style={{
                 width:'100%', height: isMobile ? 138 : 156, display:'flex', alignItems:'stretch', padding:0,
-                borderRadius:20, border:'1px solid rgba(180,130,170,0.25)',
-                background:'linear-gradient(135deg, #F1E6F3, #F9EAEE)',
+                borderRadius:20, border:`1px solid ${palette.audioBord}`,
+                background:palette.audioFond,
                 boxShadow:'0 6px 18px rgba(140,90,140,0.12)',
                 cursor:'pointer', textAlign:'left', position:'relative', overflow:'hidden',
                 transition:'transform 0.15s, box-shadow 0.15s',
@@ -786,7 +801,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
             >
               {/* Illustration plein cadre, fondue — carte assez haute désormais pour que
                   object-fit:cover montre le casque correctement (plus de médaillon ni de décalage manuel) */}
-              <img src="/carte6.png" alt="" style={{
+              <img src={imgAudio} alt="" style={{
                 position:'absolute', inset:0, width:'100%', height:'100%',
                 objectFit:'cover', objectPosition:'16% 66%', display:'block',
                 maskImage: 'linear-gradient(90deg, #000 0%, #000 12%, transparent 32%)',
@@ -799,11 +814,11 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
                 padding: isMobile ? '0 12px 0 110px' : '0 18px 0 150px',
               }}>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 23 : 28, fontWeight:600, fontStyle:'italic', color:'#5C3A66', lineHeight:1.2 }}>
+                  <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 23 : 28, fontWeight:600, fontStyle:'italic', color:palette.audioTitre, lineHeight:1.2 }}>
                     Rituels guidés en audio
                   </div>
-                  <div style={{ fontFamily:"'Jost',sans-serif", fontWeight:500, fontSize: isMobile ? 14.5 : 17, color:'rgba(74,38,86,0.85)', marginTop:5, letterSpacing:'.02em' }}>
-                    {isPremium ? 'La voix te porte, tu fermes les yeux' : '2 rituels offerts, le reste en Premium'}
+                  <div style={{ fontFamily:"'Jost',sans-serif", fontWeight:500, fontSize: isMobile ? 14.5 : 17, color:palette.audioTexte, marginTop:5, letterSpacing:'.02em' }}>
+                    {isPremium ? ton('La voix te porte, tu fermes les yeux', 'La voix vous porte, vous fermez les yeux') : '2 rituels offerts, le reste en Premium'}
                   </div>
                 </div>
               </div>
@@ -811,7 +826,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
               <div style={{
                 position:'relative', zIndex:1, alignSelf:'center', flexShrink:0, marginRight: isMobile ? 12 : 16,
                 width: isMobile ? 44 : 54, height: isMobile ? 44 : 54, borderRadius:'50%',
-                background:'linear-gradient(135deg,#7B4FA8,#5C3A66)',
+                background:palette.audioBouton,
                 display:'flex', alignItems:'center', justifyContent:'center',
                 boxShadow:'0 4px 10px rgba(0,0,0,0.25)',
               }}>
@@ -858,14 +873,14 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
               </div>
               <div style={{ flex:1, minWidth:0, color:'#fff' }}>
                 <div style={{ fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 11.5 : 13, fontWeight:600, opacity:0.78, letterSpacing:'.04em', textTransform:'uppercase', marginBottom:4 }}>
-                  {isPremium ? 'Accède aux 120 rituels disponibles' : '120 rituels disponibles en Premium'}
+                  {isPremium ? ton('Accède aux 120 rituels disponibles', 'Accédez aux 120 rituels disponibles') : '120 rituels disponibles en Premium'}
                 </div>
                 <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 19 : 24, fontWeight:700, fontStyle:'italic', lineHeight:1.2 }}>
                   {isPremium ? 'Je choisis mon rituel' : 'Débloquer l\'accès Premium'}
                 </div>
                 {!isPremium && (
                   <div style={{ fontFamily:"'Jost',sans-serif", fontWeight:500, fontSize: isMobile ? 12 : 13.5, marginTop:5, opacity:0.82 }}>
-                    Choisis ton rituel selon le temps que tu as devant toi
+                    {ton('Choisis ton rituel selon le temps que tu as devant toi', 'Choisissez votre rituel selon le temps dont vous disposez')}
                   </div>
                 )}
               </div>
@@ -877,15 +892,28 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
         {showAudio && <AudioRitualsModal onClose={() => setShowAudio(false)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} onSeeFlower={onSeeFlower ?? onClose} onboarding={onboarding} onCompleteRitual={onCompleteRitual} vitalityTotal={vitalityTotal} vitalityGain={vitalityGain} isPremium={isPremium} onUpgrade={onUpgrade} />}
         {showFinder && <RitualFinderModal onClose={() => setShowFinder(false)} userId={userId} plantId={plantId} onHealthUpdate={onHealthUpdate} isPremium={isPremium} onUpgrade={onUpgrade} />}
       </div>
+      {/* Lutin compagnon — univers féerique seulement (LutinCompagnon se masque aussi en zen) */}
+      {!zen && (
+        <LutinCompagnon
+          contained
+          position="left"
+          visible={lutinVisible && !showByTime && !showAudio && !showFinder}
+          bubbleOpen
+          onCloseBubble={fermerLutin}
+          message="Coucou ! Je suis là pour t’accompagner. Choisis ce dont tu as besoin aujourd’hui, un seul choix suffit 🌿"
+        />
+      )}
     </>
   )
 }
 
 export default function NeedSelectionModal({ onSelectNeed, onClose, bilanDegradation, userId, plantId, plantHealth, onHealthUpdate, appUnlocked, onEnterApp, onboarding, isPremium, onUpgrade, onAudio, onSeeFlower, onCompleteRitual, vitalityTotal, vitalityGain, onOpenProfile }) {
   const isMobile = useIsMobile()
+  const { ambiance, zen } = useUnivers()
+  const fond = useImageUnivers('/fondchoix.png', ambiance)
   const bgStyle = {
-    backgroundColor: '#f7f0e6',
-    backgroundImage: 'linear-gradient(rgba(255,251,244,0.55),rgba(255,251,244,0.55)), url(/fondchoix.png)',
+    backgroundColor: zen ? '#eef0e8' : '#f7f0e6',
+    backgroundImage: `linear-gradient(rgba(255,251,244,0.55),rgba(255,251,244,0.55)), url(${fond})`,
     backgroundSize: 'cover',
     backgroundPosition: 'center top',
     backgroundRepeat: 'no-repeat',
