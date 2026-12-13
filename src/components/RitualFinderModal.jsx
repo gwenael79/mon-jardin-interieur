@@ -18,6 +18,9 @@ const PASTELS = ['#fdeae3', '#e8f3ea', '#eef0fb', '#fdf0e5', '#fbe8ef', '#e6f4f1
 // En free, seules ces 3 problématiques restent accessibles — les autres affichent un cadenas
 const FREE_PROBLEM_IDS = [1, 7, 11]
 // Regroupement des 20 situations par registre, pour une lecture plus facile
+// Nombre maximum de rituels dans la routine personnelle
+export const MAX_ROUTINE = 4
+
 const REGISTRES = [
   { id: 'emotionnel',     emoji: '💗', label: 'Mes émotions',              color: '#A65A82' },
   { id: 'cognitif',       emoji: '💭', label: 'Mes pensées',               color: '#5468A0' },
@@ -38,6 +41,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
   const [kept, setKept] = useState(new Set())
   const [activeExercise, setActiveExercise] = useState(null) // rituel ouvert en fiche complète
   const [doneNs, setDoneNs] = useState(new Set()) // rituels déjà faits AUJOURD'HUI (persiste le "✓ fait" toute la journée)
+  const routinePleine = (saved?.ritual_ids?.length ?? 0) >= MAX_ROUTINE
   // Session partagée "2 rituels max / heure" (même compteur que "Définir mon
   // protocole") — sert uniquement à limiter le RYTHME des nouvelles validations,
   // pas à décider ce qui s'affiche "✓ fait" (ça, c'est doneNs, sur la journée).
@@ -115,6 +119,8 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
   const toggleKeepInProtocol = async (ex) => {
     if (!userId) return
     const alreadyKept = kept.has(ex.n)
+    // Routine limitée à MAX_ROUTINE rituels : on peut toujours retirer, pas ajouter au-delà
+    if (!alreadyKept && (saved?.ritual_ids?.length ?? 0) >= MAX_ROUTINE) return
     setKept(prev => {
       const next = new Set(prev)
       if (alreadyKept) next.delete(ex.n); else next.add(ex.n)
@@ -297,12 +303,13 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
             const BoutonGarder = ({ ex }) => {
               const isKept = kept.has(ex.n)
               const isDone = doneNs.has(ex.n)
-              const possible = isDone || isKept
+              const pleine = !isKept && routinePleine
+              const possible = (isDone || isKept) && !pleine
               return (
                 <button
                   onClick={e => { e.stopPropagation(); if (possible) toggleKeepInProtocol(ex) }}
                   disabled={!possible}
-                  title={possible ? '' : ton('Fais ce rituel pour pouvoir le garder', 'Faites ce rituel pour pouvoir le garder')}
+                  title={possible ? '' : pleine ? ton(`Ta routine compte déjà ${MAX_ROUTINE} rituels : retires-en un pour en garder un autre`, `Votre routine compte déjà ${MAX_ROUTINE} rituels : retirez-en un pour en garder un autre`) : ton('Fais ce rituel pour pouvoir le garder', 'Faites ce rituel pour pouvoir le garder')}
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 100,
                     cursor: possible ? 'pointer' : 'default', fontFamily: "'Jost',sans-serif", fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap',
@@ -310,7 +317,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
                     background: isKept ? palette.accent : 'rgba(255,255,255,0.8)',
                     color: isKept ? '#fff' : possible ? palette.accent : 'rgba(42,31,20,0.4)',
                   }}>
-                  {isKept ? '✓ Dans ma routine' : possible ? '＋ Garder dans ma routine' : ton('Fais-le pour le garder', 'Faites-le pour le garder')}
+                  {isKept ? '✓ Dans ma routine' : pleine ? `Routine complète (${MAX_ROUTINE}/${MAX_ROUTINE})` : possible ? '＋ Garder dans ma routine' : ton('Fais-le pour le garder', 'Faites-le pour le garder')}
                 </button>
               )
             }
@@ -393,13 +400,19 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
                 </div>
               )}
 
+              {routinePleine && (
+                <p style={{ margin: 0, textAlign: 'center', fontFamily: "'Jost',sans-serif", fontSize: 13.5, color: 'rgba(42,31,20,0.7)', lineHeight: 1.5 }}>
+                  {ton(`Ta routine est complète : ${MAX_ROUTINE} rituels maximum, pour qu'elle reste légère. Retires-en un dans « Voir ma routine » pour en garder un autre.`,
+                       `Votre routine est complète : ${MAX_ROUTINE} rituels maximum, pour qu'elle reste légère. Retirez-en un dans « Voir ma routine » pour en garder un autre.`)}
+                </p>
+              )}
               <button onClick={() => setStep('saved')} disabled={kept.size === 0} style={{
                 width: '100%', padding: '15px 0', borderRadius: 50, border: 'none', marginTop: 4,
                 cursor: kept.size === 0 ? 'default' : 'pointer', opacity: kept.size === 0 ? 0.45 : 1,
                 fontFamily: "'Jost',sans-serif", fontSize: 15, fontWeight: 700, letterSpacing: '.03em',
                 background: palette.banniere, color: '#fff', boxShadow: kept.size ? `0 6px 18px ${palette.banniereOmbre}` : 'none',
               }}>
-                {kept.size > 0 ? `${ton('Voir ma routine', 'Voir ma routine')} (${kept.size})` : ton('Garde au moins un rituel pour créer ta routine', 'Gardez au moins un rituel pour créer votre routine')}
+                {kept.size > 0 ? `Voir ma routine (${saved?.ritual_ids?.length ?? kept.size}/${MAX_ROUTINE})` : ton('Garde au moins un rituel pour créer ta routine', 'Gardez au moins un rituel pour créer votre routine')}
               </button>
               <style>{`.rf-item:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(60,40,30,0.14) !important; }`}</style>
             </div>
@@ -530,11 +543,17 @@ function SavedSelectionView({ saved, onModify, onOpen, onRemove, doneNs }) {
         </div>
       )}
 
-      <button onClick={onModify} style={{
-        width: '100%', padding: '13px 0', borderRadius: 50, cursor: 'pointer',
-        border: `1.5px dashed ${palette.accent}66`, background: 'rgba(255,255,255,0.7)',
-        fontFamily: "'Jost',sans-serif", fontSize: 14, fontWeight: 600, color: palette.accent,
-      }}>+ Ajouter d’autres rituels à ma routine</button>
+      {(saved?.ritual_ids?.length ?? 0) >= MAX_ROUTINE ? (
+        <p style={{ margin: 0, padding: '12px 16px', borderRadius: 16, textAlign: 'center', background: 'rgba(255,255,255,0.7)', border: `1px dashed ${palette.accent}55`, fontFamily: "'Jost',sans-serif", fontSize: 13.5, color: 'rgba(42,31,20,0.72)', lineHeight: 1.5 }}>
+          {ton(`Ta routine est complète (${MAX_ROUTINE} rituels maximum). Retires-en un pour en ajouter un autre.`, `Votre routine est complète (${MAX_ROUTINE} rituels maximum). Retirez-en un pour en ajouter un autre.`)}
+        </p>
+      ) : (
+        <button onClick={onModify} style={{
+          width: '100%', padding: '13px 0', borderRadius: 50, cursor: 'pointer',
+          border: `1.5px dashed ${palette.accent}66`, background: 'rgba(255,255,255,0.7)',
+          fontFamily: "'Jost',sans-serif", fontSize: 14, fontWeight: 600, color: palette.accent,
+        }}>+ Ajouter d’autres rituels à ma routine ({saved?.ritual_ids?.length ?? 0}/{MAX_ROUTINE})</button>
+      )}
       <style>{`.rf-item:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(60,40,30,0.14) !important; }`}</style>
     </div>
   )
