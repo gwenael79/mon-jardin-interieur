@@ -5,6 +5,7 @@ import { supabase } from '../core/supabaseClient'
 import { logActivity } from '../utils/logActivity'
 import AudioRitualsModal from './AudioRitualsModal'
 import { ExerciseDetail } from '../pages/mafleur_rituels'
+import RituelsCatalogue from './RituelsCatalogue'
 import { playChime } from '../utils/playChime'
 import { completeRitualHealth, RITUAL_DELTA } from '../utils/completeRitualHealth'
 import { loadRitualSession, saveRitualSession } from '../utils/ritualSession'
@@ -346,11 +347,11 @@ function SparkleBurst() {
   )
 }
 
-function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate }) {
+function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate, initialSelected = null }) {
   const [bucket,   setBucket]   = useState(null)
   const [rituals,  setRituals]  = useState([])
   const [loading,  setLoading]  = useState(false)
-  const [selected, setSelected] = useState(null)
+  const [selected, setSelected] = useState(initialSelected)
   const [done,     setDone]     = useState(false)
   const [session,  setSession]  = useState(loadRitualSession)
   const [, setTick]             = useState(0)
@@ -440,7 +441,8 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate }) {
         boxShadow:'0 32px 80px rgba(0,0,0,0.4)',
         transition: 'width 0.25s ease',
       }}>
-        {/* Header */}
+        {/* Header (masqué quand la fiche est ouverte directement depuis le catalogue) */}
+        {!initialSelected && (
         <div style={{ padding:'20px 20px 12px', display:'flex', alignItems:'center', gap:12, borderBottom:'1px solid rgba(0,0,0,0.06)', flexShrink:0 }}>
           {bucket && (
             <button onClick={() => { setBucket(null); setSelected(null) }} style={{ background:'rgba(0,0,0,0.06)', border:'none', borderRadius:'50%', width:32, height:32, cursor:'pointer', fontSize:16, display:'flex', alignItems:'center', justifyContent:'center' }}>‹</button>
@@ -467,12 +469,13 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate }) {
           </div>
           <button onClick={onClose} style={{ background:'rgba(0,0,0,0.06)', border:'none', borderRadius:'50%', width:32, height:32, cursor:'pointer', fontSize:14, display:'flex', alignItems:'center', justifyContent:'center', color:'rgba(30,20,8,0.6)', flexShrink:0 }}>✕</button>
         </div>
+        )}
 
         {/* Contenu */}
         <div style={{ flex:1, overflowY:'auto', padding:'16px 16px 40px', WebkitOverflowScrolling:'touch' }}>
 
           {/* Sélection bucket */}
-          {!bucket && (
+          {!bucket && !selected && (
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
               {TIME_BUCKETS.map(b => (
                 <button key={b.id} onClick={() => setBucket(b)} style={{
@@ -530,7 +533,7 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate }) {
           {selected && (
             inCooldown ? (
               <div>
-                <button onClick={() => { setSelected(null); setDone(false) }} style={{ background:'none', border:'none', fontFamily:"'Jost',sans-serif", fontSize:12, color:'rgba(30,20,8,0.45)', cursor:'pointer', padding:'0 0 16px', display:'flex', alignItems:'center', gap:4 }}>‹ Retour à la liste</button>
+                <button onClick={() => { if (initialSelected) { onClose(); return } setSelected(null); setDone(false) }} style={{ background:'none', border:'none', fontFamily:"'Jost',sans-serif", fontSize:12, color:'rgba(30,20,8,0.45)', cursor:'pointer', padding:'0 0 16px', display:'flex', alignItems:'center', gap:4 }}>‹ Retour</button>
                 <div style={{ textAlign:'center', padding:'14px 0' }}>
                   <p style={{ fontFamily:"'Jost',sans-serif", fontSize:13, color:'#c04030', margin:'0 0 4px' }}>
                     {ton('Tu as fait 2 rituels dans cette session.', 'Vous avez fait 2 rituels dans cette session.')}
@@ -546,7 +549,7 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate }) {
                   exercise={selected}
                   zone={{ name: ZONE_LABELS[selected.zone] || selected.zone, color: ZONE_COLORS[selected.zone] || '#888', accent: ZONE_COLORS[selected.zone] || '#888' }}
                   initialMarked={done}
-                  onBack={() => { setSelected(null); setDone(false) }}
+                  onBack={() => { if (initialSelected) { onClose(); return } setSelected(null); setDone(false) }}
                   onDone={handleValidate}
                 />
                 {done && <SparkleBurst />}
@@ -565,6 +568,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
   const [showByTime,  setShowByTime]  = useState(false)
   const [showAudio,   setShowAudio]   = useState(false)
   const [showFinder,  setShowFinder]  = useState(false)
+  const [rituelOuvert, setRituelOuvert] = useState(null)
   const [expandedUniverse, setExpandedUniverse] = useState(null)
   const { ambiance, zen, palette, ton } = useUnivers()
   const imgProtocole = useImageUnivers('/carte5.png', ambiance)
@@ -616,7 +620,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
         ))}
       </div>
       {/* Bouton fermer + profil — masqués quand un sous-modal plein écran est ouvert (sinon ils restent visibles au-dessus, cf. contexte d'empilement) */}
-      {!showByTime && !showAudio && !showFinder && (
+      {!showByTime && !showAudio && !showFinder && !rituelOuvert && (
         <>
           <button onClick={onClose} style={{
             position:'absolute', top:16, right:16, zIndex:10,
@@ -655,16 +659,10 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
           </h1>
           <p style={{
             fontFamily:"'Jost',sans-serif",
-            fontSize: isMobile ? 20 : 26,
-            fontWeight:600, color:'#1a1008',
-            margin:'0 0 2px', letterSpacing:'.01em',
-          }}>{ton('Suis ce qui résonne en toi', 'Suivez ce qui résonne en vous')}</p>
-          <p style={{
-            fontFamily:"'Jost',sans-serif",
-            fontSize: isMobile ? 15 : 19,
-            fontWeight:600, color:'#1a1008',
-            margin:0, letterSpacing:'.01em',
-          }}>Un seul choix suffit pour commencer</p>
+            fontSize: isMobile ? 15 : 17,
+            fontWeight:500, color:'rgba(42,31,20,0.78)',
+            margin:'4px 0 0', letterSpacing:'.01em',
+          }}>{ton('Un rituel, quelques minutes, et ta fleur grandit', 'Un rituel, quelques minutes, et votre fleur grandit')}</p>
           {!isPremium && (
             <p
               onClick={() => onUpgrade?.()}
@@ -686,38 +684,10 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
           )}
         </div>
 
-        {/* "Trouve tes rituels" — protocole personnalisé */}
-        {(
-          <button onClick={() => setShowFinder(true)} style={{
-            flexShrink: 0, width: '100%', height: isMobile ? 130 : 150, textAlign: 'left', border: 'none', cursor: 'pointer',
-            marginBottom: isMobile ? 12 : 16, padding: 0,
-            borderRadius: 18, background: palette.banniere,
-            color: '#fff', boxShadow: `0 6px 20px ${palette.banniereOmbre}`,
-            display: 'flex', alignItems: 'center', animation: 'nm_fadeUp .5s ease both',
-            position: 'relative', overflow: 'hidden',
-          }}>
-            {!isPremium && (
-              <div style={{ position: 'absolute', zIndex: 2, top: 10, right: 12, fontSize: 22 }}>🔒</div>
-            )}
-
-            {/* Illustration plein cadre, fondue — banderole assez haute désormais pour que
-                object-fit:cover montre le dôme correctement (plus de médaillon ni de décalage manuel) */}
-            <img src={imgProtocole} alt="" style={{
-              position:'absolute', inset:0, width:'100%', height:'100%',
-              objectFit:'cover', objectPosition:'16% 62%', display:'block',
-              maskImage: 'linear-gradient(90deg, #000 0%, #000 14%, transparent 34%)',
-              WebkitMaskImage: 'linear-gradient(90deg, #000 0%, #000 14%, transparent 34%)',
-            }}/>
-
-            <div style={{ position:'relative', zIndex:1, flex: 1, minWidth:0, padding: isMobile ? '14px 16px 14px 108px' : '18px 20px 18px 160px' }}>
-              <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 18 : 27, fontStyle: 'italic', fontWeight: 600, marginBottom: isMobile ? 2 : 4, lineHeight:1.15 }}>Définir mon protocole de rituels personnalisé</div>
-              <div style={{ fontFamily: "'Jost',sans-serif", fontWeight:500, fontSize: isMobile ? 12 : 17, opacity: 0.92, lineHeight:1.3 }}>
-                {isPremium ? ton('Un questionnaire, une sélection de rituels rien que pour toi', 'Un questionnaire, une sélection de rituels rien que pour vous') : '3 problématiques offertes, le reste en Premium'}
-              </div>
-            </div>
-            <span style={{ position:'relative', zIndex:1, fontSize: isMobile ? 14 : 16, opacity: 0.8, marginRight: isMobile ? 12 : 20, flexShrink:0 }}>›</span>
-          </button>
-        )}
+        {/* Les 120 rituels — rituel du moment, filtres, liste */}
+        <div style={{ flexShrink:0 }}>
+          <RituelsCatalogue isMobile={isMobile} onOpen={r => setRituelOuvert(r)} />
+        </div>
 
         {/* Bouton jardin — visible quand 50% de vitalité atteints */}
         {appUnlocked && (
@@ -762,25 +732,43 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
           </div>
         )}
 
-        {/* Univers */}
-        <div style={{ display:'flex', flexDirection:'column', gap: isMobile ? 12 : 16, flexShrink:0, paddingBottom: isMobile ? 24 : 32 }}>
-          {UNIVERSES.map((universe, i) => (
-            <div key={universe.id} style={{ display:'flex', flexDirection:'column', gap:8 }}>
-              <UniverseCard
-                universe={universe}
-                index={i}
-                onSelect={handleUniverseSelect}
-                onToggleExpand={handleUniverseToggle}
-                isMobile={isMobile}
-                isRecommended={recommendedUniverseIds.includes(universe.id)}
-                isExpanded={expandedUniverse === universe.id}
-              />
-              {expandedUniverse === universe.id && (
-                <NeedSubChoice universe={universe} onSelect={handleUniverseSelect} isMobile={isMobile}/>
-              )}
-            </div>
-          ))}
+        <div style={{ display:'flex', alignItems:'center', gap:10, margin: isMobile ? '22px 0 12px' : '30px 0 14px', flexShrink:0 }}>
+          <div style={{ flex:1, height:1, background:'rgba(60,45,30,0.15)' }}/>
+          <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12, fontWeight:700, letterSpacing:'.14em', textTransform:'uppercase', color:'rgba(42,31,20,0.7)' }}>Aller plus loin</span>
+          <div style={{ flex:1, height:1, background:'rgba(60,45,30,0.15)' }}/>
         </div>
+        {/* "Trouve tes rituels" — protocole personnalisé */}
+        {(
+          <button onClick={() => setShowFinder(true)} style={{
+            flexShrink: 0, width: '100%', height: isMobile ? 130 : 150, textAlign: 'left', border: 'none', cursor: 'pointer',
+            marginBottom: isMobile ? 12 : 16, padding: 0,
+            borderRadius: 18, background: palette.banniere,
+            color: '#fff', boxShadow: `0 6px 20px ${palette.banniereOmbre}`,
+            display: 'flex', alignItems: 'center', animation: 'nm_fadeUp .5s ease both',
+            position: 'relative', overflow: 'hidden',
+          }}>
+            {!isPremium && (
+              <div style={{ position: 'absolute', zIndex: 2, top: 10, right: 12, fontSize: 22 }}>🔒</div>
+            )}
+
+            {/* Illustration plein cadre, fondue — banderole assez haute désormais pour que
+                object-fit:cover montre le dôme correctement (plus de médaillon ni de décalage manuel) */}
+            <img src={imgProtocole} alt="" style={{
+              position:'absolute', inset:0, width:'100%', height:'100%',
+              objectFit:'cover', objectPosition:'16% 62%', display:'block',
+              maskImage: 'linear-gradient(90deg, #000 0%, #000 14%, transparent 34%)',
+              WebkitMaskImage: 'linear-gradient(90deg, #000 0%, #000 14%, transparent 34%)',
+            }}/>
+
+            <div style={{ position:'relative', zIndex:1, flex: 1, minWidth:0, padding: isMobile ? '14px 16px 14px 108px' : '18px 20px 18px 160px' }}>
+              <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 18 : 27, fontStyle: 'italic', fontWeight: 600, marginBottom: isMobile ? 2 : 4, lineHeight:1.15 }}>Définir mon protocole de rituels personnalisé</div>
+              <div style={{ fontFamily: "'Jost',sans-serif", fontWeight:500, fontSize: isMobile ? 12 : 17, opacity: 0.92, lineHeight:1.3 }}>
+                {isPremium ? ton('Un questionnaire, une sélection de rituels rien que pour toi', 'Un questionnaire, une sélection de rituels rien que pour vous') : '3 problématiques offertes, le reste en Premium'}
+              </div>
+            </div>
+            <span style={{ position:'relative', zIndex:1, fontSize: isMobile ? 14 : 16, opacity: 0.8, marginRight: isMobile ? 12 : 20, flexShrink:0 }}>›</span>
+          </button>
+        )}
 
         {/* Card rituels audios */}
         {(
@@ -842,52 +830,32 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
           </div>
         )}
 
-        {/* Footer — accès aux 120 rituels (conditionné premium, caché en onboarding) */}
-        {!onboarding && (
-          <div style={{ flexShrink:0, paddingBottom: isMobile ? 20 : 28, animation:'nm_fadeUp .5s ease .35s both' }}>
-            <button
-              onClick={() => isPremium ? setShowByTime(true) : onUpgrade?.()}
-              style={{
-                width:'100%', display:'flex', alignItems:'center', gap: isMobile ? 14 : 18,
-                padding: isMobile ? '16px 18px' : '20px 26px',
-                borderRadius:20, border:'none', textAlign:'left', cursor:'pointer',
-                background: isPremium
-                  ? 'linear-gradient(135deg,#5a9a28,#3a7a18)'
-                  : 'linear-gradient(135deg,#2c4a1e,#1a3012)',
-                boxShadow: isPremium ? '0 8px 26px rgba(60,120,20,.30)' : '0 8px 26px rgba(20,40,10,0.32)',
-                position:'relative', overflow:'hidden',
-                transition:'transform 0.15s, box-shadow 0.15s',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.transform='translateY(-2px)' }}
-              onMouseLeave={e => { e.currentTarget.style.transform='none' }}
-            >
-              {!isPremium && (
-                <div style={{ position:'absolute', top:14, right:16, fontSize:24 }}>🔒</div>
+        <div style={{ display:'flex', alignItems:'center', gap:10, margin: isMobile ? '22px 0 12px' : '30px 0 14px', flexShrink:0 }}>
+          <div style={{ flex:1, height:1, background:'rgba(60,45,30,0.15)' }}/>
+          <span style={{ fontFamily:"'Jost',sans-serif", fontSize:12, fontWeight:700, letterSpacing:'.14em', textTransform:'uppercase', color:'rgba(42,31,20,0.7)' }}>{ton('Séances guidées par besoin', 'Séances guidées par besoin')}</span>
+          <div style={{ flex:1, height:1, background:'rgba(60,45,30,0.15)' }}/>
+        </div>
+        {/* Univers */}
+        <div style={{ display:'flex', flexDirection:'column', gap: isMobile ? 12 : 16, flexShrink:0, paddingBottom: isMobile ? 24 : 32 }}>
+          {UNIVERSES.map((universe, i) => (
+            <div key={universe.id} style={{ display:'flex', flexDirection:'column', gap:8 }}>
+              <UniverseCard
+                universe={universe}
+                index={i}
+                onSelect={handleUniverseSelect}
+                onToggleExpand={handleUniverseToggle}
+                isMobile={isMobile}
+                isRecommended={recommendedUniverseIds.includes(universe.id)}
+                isExpanded={expandedUniverse === universe.id}
+              />
+              {expandedUniverse === universe.id && (
+                <NeedSubChoice universe={universe} onSelect={handleUniverseSelect} isMobile={isMobile}/>
               )}
-              <div style={{
-                flexShrink:0, width: isMobile ? 50 : 60, height: isMobile ? 50 : 60, borderRadius:'50%',
-                background:'rgba(255,255,255,0.14)', border:'1px solid rgba(255,255,255,0.28)',
-                display:'flex', alignItems:'center', justifyContent:'center', fontSize: isMobile ? 24 : 28,
-              }}>
-                {isPremium ? '✨' : '🌿'}
-              </div>
-              <div style={{ flex:1, minWidth:0, color:'#fff' }}>
-                <div style={{ fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 11.5 : 13, fontWeight:600, opacity:0.78, letterSpacing:'.04em', textTransform:'uppercase', marginBottom:4 }}>
-                  {isPremium ? ton('Accède aux 120 rituels disponibles', 'Accédez aux 120 rituels disponibles') : '120 rituels disponibles en Premium'}
-                </div>
-                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 19 : 24, fontWeight:700, fontStyle:'italic', lineHeight:1.2 }}>
-                  {isPremium ? 'Je choisis mon rituel' : 'Débloquer l\'accès Premium'}
-                </div>
-                {!isPremium && (
-                  <div style={{ fontFamily:"'Jost',sans-serif", fontWeight:500, fontSize: isMobile ? 12 : 13.5, marginTop:5, opacity:0.82 }}>
-                    {ton('Choisis ton rituel selon le temps que tu as devant toi', 'Choisissez votre rituel selon le temps dont vous disposez')}
-                  </div>
-                )}
-              </div>
-              <span style={{ fontSize: isMobile ? 18 : 22, color:'rgba(255,255,255,0.7)', flexShrink:0 }}>→</span>
-            </button>
-          </div>
-        )}
+            </div>
+          ))}
+        </div>
+
+        {rituelOuvert && <RitualByTimeModal initialSelected={rituelOuvert} onClose={() => setRituelOuvert(null)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} />}
         {showByTime && <RitualByTimeModal onClose={() => setShowByTime(false)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} />}
         {showAudio && <AudioRitualsModal onClose={() => setShowAudio(false)} userId={userId} plantId={plantId} plantHealth={plantHealth} onHealthUpdate={onHealthUpdate} onSeeFlower={onSeeFlower ?? onClose} onboarding={onboarding} onCompleteRitual={onCompleteRitual} vitalityTotal={vitalityTotal} vitalityGain={vitalityGain} isPremium={isPremium} onUpgrade={onUpgrade} />}
         {showFinder && <RitualFinderModal onClose={() => setShowFinder(false)} userId={userId} plantId={plantId} onHealthUpdate={onHealthUpdate} isPremium={isPremium} onUpgrade={onUpgrade} />}
@@ -897,7 +865,7 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
         <LutinCompagnon
           contained
           position="left"
-          visible={lutinVisible && !showByTime && !showAudio && !showFinder}
+          visible={lutinVisible && !showByTime && !showAudio && !showFinder && !rituelOuvert}
           bubbleOpen
           onCloseBubble={fermerLutin}
           message="Coucou ! Je suis là pour t’accompagner. Choisis ce dont tu as besoin aujourd’hui, un seul choix suffit 🌿"
