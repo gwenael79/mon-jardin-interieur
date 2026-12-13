@@ -3440,7 +3440,7 @@ export default function DashboardPage() {
               </div>
 
               {/* ── Illustration pleine largeur ── */}
-              <div style={{ flexShrink:0, height: 460, position:'relative', overflow:'hidden' }}>
+              <div style={{ flexShrink:0, height:'clamp(220px, 42vh, 460px)', position:'relative', overflow:'hidden' }}>
                 <img key={`illus-${slideIdx}`} src={slideImage(slide, ambiance)} alt="" style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center 40%', display:'block', animation:'dkIllusIn .42s cubic-bezier(.4,0,.2,1) both' }}/>
                 {ambiance !== 'zen' && (
                   <div style={{ position:'absolute', inset:0, background:'linear-gradient(to bottom, rgba(250,245,242,0) 70%, rgba(250,245,242,1) 100%)' }}/>
@@ -3489,7 +3489,7 @@ export default function DashboardPage() {
               )}
 
               {/* ── Contenu texte du slide (preview) ── */}
-              <div key={`slide-${slideIdx}`} style={{ flex:1, display:'flex', flexDirection:'column', padding:'18px 24px 0', overflow:'hidden', animation:'dkSlideIn .32s cubic-bezier(.22,1,.36,1) both' }}>
+              <div key={`slide-${slideIdx}`} style={{ flex:1, display:'flex', flexDirection:'column', padding:'18px 24px 0', minHeight:150, overflowY:'auto', animation:'dkSlideIn .32s cubic-bezier(.22,1,.36,1) both' }}>
 
                 {/* Tag badge coloré */}
                 <div style={{ marginBottom:10 }}>
