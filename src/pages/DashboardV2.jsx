@@ -3498,7 +3498,7 @@ export default function DashboardPage() {
               )}
 
               {/* ── Bandeau translucide : texte (gauche) + boutons (droite) ── */}
-              <div className="dk-panel" style={{ position:'absolute', left:20, right:86, bottom:16, maxHeight:'40%', display:'flex', gap:22, alignItems:'center', padding:'14px 22px', borderRadius:22, background:'rgba(255,252,249,0.84)', backdropFilter:'blur(14px)', WebkitBackdropFilter:'blur(14px)', border:'1px solid rgba(255,255,255,0.7)', boxShadow:'0 12px 40px rgba(60,40,30,0.16)' }}>
+              <div className="dk-panel" style={{ position:'absolute', left:20, right:86, bottom:16, maxHeight:'40%', display:'flex', gap:22, alignItems:'center', padding:'14px 22px', borderRadius:22, background:'rgba(255,252,249,0.42)', backdropFilter:'blur(10px) saturate(1.1)', WebkitBackdropFilter:'blur(10px) saturate(1.1)', border:'1px solid rgba(255,255,255,0.55)', boxShadow:'0 8px 30px rgba(60,40,30,0.10)' }}>
               {/* ── Contenu texte du slide (preview) ── */}
               <div key={`slide-${slideIdx}`} style={{ flex:1, minWidth:0, alignSelf:'center', display:'flex', flexDirection:'column', overflowY:'auto', animation:'dkSlideIn .32s cubic-bezier(.22,1,.36,1) both' }}>
 
