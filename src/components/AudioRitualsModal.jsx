@@ -17,6 +17,9 @@ const NEED_TO_ZONE = {
 }
 const ZONE_LABELS = { roots: 'Racines', stem: 'Tige', leaves: 'Feuilles', flowers: 'Fleurs', breath: 'Souffle' }
 
+// Portrait de la voix des audios guidés
+export const VOIX_PHOTO = '/equipe/voix-gwenael.jpg'
+
 export const AUDIO_DAYS = [
   {
     title:'Revenir à mes racines', color:'#c8a0b0', g2:'#9a7890', glow:'rgba(200,160,176,0.45)', audio:'/audio/ancrage.mp3', emoji:'🌱', darkAt: 50, needId:'grounding',
@@ -160,9 +163,17 @@ export default function AudioRitualsModal({ onClose, userId, plantId, plantHealt
                     <span style={{ fontSize:18 }}>{activeDay.emoji}</span>
                     <span style={{ fontFamily:"'Jost',sans-serif", fontSize:14, fontWeight:600, color:'rgba(255,255,255,0.95)', letterSpacing:'.08em', textTransform:'uppercase' }}>{activeDay.title}</span>
                   </div>
+                  {/* La voix qui guide — visage de la créatrice pour humaniser l'audio */}
+                  <div style={{ display:'flex', alignItems:'center', gap:14, animation:'arm_cardIn .34s ease .03s both' }}>
+                    <img src={VOIX_PHOTO} alt="Gwenaël" style={{ width:68, height:68, borderRadius:'50%', objectFit:'cover', flexShrink:0, border:'3px solid #fff', boxShadow:`0 0 0 2px ${g1}, 0 6px 18px ${glow}` }}/>
+                    <div style={{ minWidth:0 }}>
+                      <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:22, fontStyle:'italic', fontWeight:600, color:'rgba(50,35,20,0.9)', lineHeight:1.15 }}>Guidé par la voix de Gwenaël</div>
+                      <div style={{ fontFamily:"'Jost',sans-serif", fontSize:13.5, color:'rgba(50,35,20,0.6)', marginTop:3 }}>Hypnothérapeute à Niort</div>
+                    </div>
+                  </div>
                   {intro && (
                     <div style={{ padding:'22px 20px', borderRadius:20, background:'rgba(255,255,255,0.75)', border:'1px solid rgba(180,160,140,0.22)', animation:'arm_cardIn .38s ease .06s both' }}>
-                      <p style={{ fontFamily:"'Jost',sans-serif", fontSize:22, fontWeight:300, color:'rgba(50,35,20,0.88)', margin:0, lineHeight:1.65, letterSpacing:'-.01em' }}>
+                      <p style={{ fontFamily:"'Jost',sans-serif", fontSize:19, fontWeight:300, color:'rgba(50,35,20,0.88)', margin:0, lineHeight:1.6, letterSpacing:'-.01em' }}>
                         {intro}
                       </p>
                     </div>

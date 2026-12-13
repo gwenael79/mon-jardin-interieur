@@ -3,7 +3,7 @@ import { useRef, useState, useEffect } from 'react'
 import { useIsMobile } from '../pages/dashboardShared'
 import { supabase } from '../core/supabaseClient'
 import { logActivity } from '../utils/logActivity'
-import AudioRitualsModal, { AUDIO_DAYS } from './AudioRitualsModal'
+import AudioRitualsModal, { AUDIO_DAYS, VOIX_PHOTO } from './AudioRitualsModal'
 
 // Zone et durée réelle des 5 audios guidés (même ordre que AUDIO_DAYS)
 const AUDIO_ZONES  = ['Racines', 'Tige', 'Feuilles', 'Fleurs', 'Souffle']
@@ -745,12 +745,18 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
             boxShadow:'0 6px 18px rgba(90,60,90,0.10)',
           }}>
             <div style={{ display:'flex', alignItems:'flex-end', justifyContent:'space-between', gap:12, marginBottom: isMobile ? 12 : 16 }}>
-              <div style={{ minWidth:0 }}>
-                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 24 : 29, fontWeight:600, fontStyle:'italic', color:palette.audioTitre, lineHeight:1.15 }}>
-                  🎧 Rituels guidés en audio
-                </div>
-                <div style={{ fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 13.5 : 15, color:'rgba(42,31,20,0.72)', marginTop:4 }}>
-                  {ton('Mets un casque, ferme les yeux : la voix te porte.', 'Mettez un casque, fermez les yeux : la voix vous porte.')}
+              <div style={{ display:'flex', alignItems:'center', gap: isMobile ? 12 : 16, minWidth:0 }}>
+                <img src={VOIX_PHOTO} alt="Gwenaël" style={{
+                  width: isMobile ? 58 : 72, height: isMobile ? 58 : 72, borderRadius:'50%', objectFit:'cover', flexShrink:0,
+                  border:'3px solid #fff', boxShadow:`0 0 0 2px ${palette.audioBord}, 0 6px 16px rgba(60,40,30,0.18)`,
+                }}/>
+                <div style={{ minWidth:0 }}>
+                  <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 24 : 29, fontWeight:600, fontStyle:'italic', color:palette.audioTitre, lineHeight:1.15 }}>
+                    Rituels guidés en audio
+                  </div>
+                  <div style={{ fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 13.5 : 15, color:'rgba(42,31,20,0.78)', marginTop:4, lineHeight:1.4 }}>
+                    {ton('Par la voix de Gwenaël, ton hypnothérapeute. Mets un casque, ferme les yeux.', 'Par la voix de Gwenaël, votre hypnothérapeute. Mettez un casque, fermez les yeux.')}
+                  </div>
                 </div>
               </div>
             </div>

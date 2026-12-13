@@ -78,7 +78,10 @@ export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRouti
       supabase.from('rituals').select('ritual_id').eq('user_id', userId).gte('completed_at', debutJour.toISOString()),
     ]).then(([sel, done]) => {
       if (!actif) return
-      setRoutine(sel.data?.ritual_ids ?? [])
+      // En cas d'erreur de lecture, on garde la routine déjà affichée au lieu de la faire disparaître
+      if (sel.error) { console.warn('[routine] lecture impossible', sel.error); setRoutine(prev => prev ?? []); }
+      // ritual_ids peut contenir des nombres ou des chaînes selon l'origine : on normalise en nombres
+      else setRoutine((sel.data?.ritual_ids ?? []).map(Number).filter(n => !Number.isNaN(n)))
       setFaits(new Set((done.data || []).map(x => Number(x.ritual_id)).filter(n => !Number.isNaN(n))))
     })
     return () => { actif = false }
