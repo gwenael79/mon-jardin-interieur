@@ -15,6 +15,7 @@ import { useSlideInsight } from '../hooks/useSlideInsight'
 import { ExerciseDetail, useRituels, PLANT_RITUALS_EMPTY } from './mafleur_rituels'
 import NeedSelectionModal from '../components/NeedSelectionModal'
 import FleurDuJour from '../components/FleurDuJour'
+import FleurPeinte, { ChoixVarieteModal } from '../components/FleurPeinte'
 import { useUnivers } from '../hooks/useAmbiance'
 import RitualSuggestionModal, { RITUALS as SUGGESTION_RITUALS } from '../components/RitualSuggestionModal'
 
@@ -5193,6 +5194,8 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
   const [gardenSettings, setGardenSettings] = useState(DEFAULT_GARDEN_SETTINGS)
   const settingsLoaded = useRef(false)
   const [showGardenSettings, setShowGardenSettings] = useState(false)
+  const [showVarietes, setShowVarietes] = useState(false)
+  const { palette, ton } = useUnivers()
   const [gardenTier, setGardenTier] = useState(1)
   const [showRitualsModal,        setShowRitualsModal]        = useState(false)
   const [showNeedModal,           setShowNeedModal]           = useState(false)
@@ -5306,6 +5309,7 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
           petalColor1: data.petal_color1 ?? 'var(--zone-flowers)',
           petalColor2: data.petal_color2 ?? 'var(--zone-flowers)',
           petalShape:  data.petal_shape  ?? 'round',
+          flowerVariety: data.flower_variety ?? 'cosmos',
         })
         settingsLoaded.current = true
       })
@@ -5334,6 +5338,13 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
       petal_color2: resolveColor(s.petalColor2),
       petal_shape: s.petalShape,
     }, { onConflict: 'user_id' })
+  }
+
+  // Variété de fleur (images peintes) — enregistrée à part pour ne rien casser si la colonne manque
+  const saveVariety = async v => {
+    setGardenSettings(gs => ({ ...gs, flowerVariety: v }))
+    const { error } = await supabase.from('garden_settings').upsert({ user_id: userId, flower_variety: v }, { onConflict: 'user_id' })
+    if (error) console.warn('[flower_variety] enregistrement impossible :', error.message)
   }
 
   const timeIcon = timeContext === 'matin' ? '🌅' : timeContext === 'aprem' ? '☀️' : '🌙'
@@ -5618,6 +5629,16 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
         100% { filter: brightness(1) saturate(1); }
       }
     `}</style>
+    {showVarietes && (
+      <ChoixVarieteModal
+        variete={gardenSettings?.flowerVariety}
+        accent={palette.accent}
+        titre={ton('Choisis ta fleur', 'Choisissez votre fleur')}
+        onChoisir={v => { saveVariety(v); setShowVarietes(false) }}
+        onClose={() => setShowVarietes(false)}
+        onReglages={() => { setShowVarietes(false); setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
+      />
+    )}
     {showGardenSettings && (
       <GardenSettingsModal
         settings={gardenSettings}
@@ -5723,7 +5744,9 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
 
         {/* Zone fleur */}
         <div ref={fleurZoneRef} style={{ position:'relative', height: isMobile ? 320 : 'min(62vh, 560px)', animation: isPostRitual ? 'mjFlowerIn 2.2s ease-out forwards' : 'none' }}>
-          <PlantSVG key={celebrateKey} health={plant?.health ?? 5} gardenSettings={gardenSettings} lumensLevel={lumens?.level ?? 'faible'} lumensTotal={lumens?.total ?? 0} celebrate={celebrateKey > 0 || isPostRitual} />
+          <FleurPeinte health={plant?.health ?? 5} variete={gardenSettings?.flowerVariety}>
+            <PlantSVG key={celebrateKey} health={plant?.health ?? 5} gardenSettings={gardenSettings} lumensLevel={lumens?.level ?? 'faible'} lumensTotal={lumens?.total ?? 0} celebrate={celebrateKey > 0 || isPostRitual} />
+          </FleurPeinte>
 
           {/* Streak badge — desktop only (mobile: rendered below) */}
           {!isMobile && streak >= 1 && (
@@ -5737,7 +5760,7 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
           {/* Bouton personnaliser — desktop only (mobile: rendered below) */}
           {!isMobile && (
             <button
-              onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
+              onClick={() => setShowVarietes(true)}
               style={{ position:'absolute', top:12, left:12, zIndex:3, display:'flex', alignItems:'center', gap:8, padding:'10px 16px', borderRadius:100, background:'rgba(255,255,255,.55)', backdropFilter:'blur(8px)', border:'1px solid rgba(255,255,255,.85)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:32, color:'rgba(255,255,255,.90)', backdropFilter:'blur(4px)', transition:'background .15s' }}
               onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,.8)'}
               onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,.55)'}
@@ -5765,7 +5788,7 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
           <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 14px' }}>
             <div style={{ display:'flex', alignItems:'center', gap:8 }}>
               <button
-                onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
+                onClick={() => setShowVarietes(true)}
                 style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 16px', borderRadius:100, background:'rgba(255,255,255,.75)', border:'1px solid rgba(60,45,30,.10)', cursor:'pointer', fontFamily:"'Jost',sans-serif", fontSize:22, color:'#2a1f14' }}
               >
                 🎨
