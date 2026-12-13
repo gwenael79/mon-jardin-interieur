@@ -66,7 +66,7 @@ export default function FleurPeinte({ health, variete, children }) {
   useEffect(() => {
     if (dispo !== true || src === affichee) return
     setPrecedente(affichee); setAffichee(src)
-    const t = setTimeout(() => setPrecedente(null), 1600)
+    const t = setTimeout(() => setPrecedente(null), 3300)
     return () => clearTimeout(t)
   }, [dispo, src]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -94,7 +94,7 @@ export default function FleurPeinte({ health, variete, children }) {
       `}</style>
       <div style={{ position: 'absolute', inset: 0, animation: 'fp_respire 11s ease-in-out infinite', transformOrigin: 'center 70%' }}>
         {precedente && <img src={precedente} alt="" style={calque}/>}
-        <img key={affichee} src={affichee} alt="Ma fleur" style={{ ...calque, animation: precedente ? 'fp_entree 1.5s ease both' : 'none' }}/>
+        <img key={affichee} src={affichee} alt="Ma fleur" style={{ ...calque, animation: precedente ? 'fp_entree 3.2s ease-in-out both' : 'none' }}/>
       </div>
       {voile && <div style={{ position: 'absolute', inset: 0, background: voile.bg, mixBlendMode: voile.blend, pointerEvents: 'none' }}/>}
       {/* Particules de lumière */}
@@ -202,7 +202,7 @@ export function EvolutionFleurModal({ variete, health, onClose, accent = '#7d436
     if (!lecture) return
     const t = setInterval(() => {
       setStade(s => { if (s >= 6) { setLecture(false); return 6 } return s + 1 })
-    }, 2300)
+    }, 4800)
     return () => clearInterval(t)
   }, [lecture])
 
@@ -216,7 +216,7 @@ export function EvolutionFleurModal({ variete, health, onClose, accent = '#7d436
   useEffect(() => {
     if (dispo !== true || src === vue) return
     setAvant(vue); setVue(src)
-    const t = setTimeout(() => setAvant(null), 1500)
+    const t = setTimeout(() => setAvant(null), 3300)
     return () => clearTimeout(t)
   }, [dispo, src]) // eslint-disable-line react-hooks/exhaustive-deps
   const T = (f, z) => (zen ? z : f)
@@ -250,7 +250,7 @@ export function EvolutionFleurModal({ variete, health, onClose, accent = '#7d436
           {dispo && vue ? (
             <div style={{ position: 'absolute', inset: 0, animation: 'fp_respire 11s ease-in-out infinite', transformOrigin: 'center 70%' }}>
               {avant && <img src={avant} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 62%' }}/>}
-              <img key={vue} src={vue} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 62%', animation: avant ? 'fp_evo 1.4s ease both' : 'none' }}/>
+              <img key={vue} src={vue} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 62%', animation: avant ? 'fp_evo 3.2s ease-in-out both' : 'none' }}/>
             </div>
           ) : dispo === false ? (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, fontFamily: "'Jost',sans-serif", color: 'rgba(42,31,20,0.5)', fontSize: 14 }}>
