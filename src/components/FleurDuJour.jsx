@@ -1,5 +1,5 @@
 // FleurDuJour — partie basse de l'écran « Voir ma fleur »
-// Vitalité (une seule fois) + 5 zones, bilan VRAI de la journée (rituels faits ou non),
+// Vitalité (une seule fois), bilan VRAI de la journée (rituels faits ou non),
 // lien avec la routine du jour, bouton « Je prends soin de moi ».
 // Suit l'univers : couleurs (palette) et ton (féerique tutoie, zen vouvoie).
 import { useEffect, useState } from 'react'
@@ -7,13 +7,6 @@ import { supabase } from '../core/supabaseClient'
 import { useUnivers } from '../hooks/useAmbiance'
 import { vouvoyer } from './RituelsCatalogue'
 
-const ZONES = [
-  { key: 'zone_racines',  label: 'Racines',  emoji: '🌱', color: '#B07A4A' },
-  { key: 'zone_tige',     label: 'Tige',     emoji: '🌿', color: '#5E8F5A' },
-  { key: 'zone_feuilles', label: 'Feuilles', emoji: '🍃', color: '#4F9A7A' },
-  { key: 'zone_fleurs',   label: 'Fleurs',   emoji: '🌸', color: '#C0688E' },
-  { key: 'zone_souffle',  label: 'Souffle',  emoji: '🌬️', color: '#6E8FB8' },
-]
 
 function debutDuJour() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString() }
 
@@ -73,7 +66,7 @@ export default function FleurDuJour({
 
   return (
     <>
-      {/* ── 1. Vitalité + zones ── */}
+      {/* ── 1. Vitalité ── */}
       <div style={{ ...carte, boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
           <div style={{
@@ -93,27 +86,11 @@ export default function FleurDuJour({
                           : ton('Elle attend ton prochain geste', 'Elle attend votre prochain geste')}
             </div>
             <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 13.5, color: 'rgba(42,31,20,0.65)', marginTop: 3 }}>
-              {ton('Chaque rituel ajoute +2 % à ta fleur et à sa zone.', 'Chaque rituel ajoute +2 % à votre fleur et à sa zone.')}
+              {ton('Chaque rituel ajoute +2 % à ta fleur.', 'Chaque rituel ajoute +2 % à votre fleur.')}
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 9, marginTop: 18 }}>
-          {ZONES.map(z => {
-            const v = Math.max(0, Math.min(100, Math.round(plant?.[z.key] ?? 0)))
-            return (
-              <div key={z.key} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, minWidth: 108 }}>
-                  <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, fontWeight: 600, color: '#2a1f14', whiteSpace: 'nowrap' }}>{z.emoji} {z.label}</span>
-                                  </div>
-                <div style={{ flex: 1, height: 7, borderRadius: 4, background: 'rgba(60,45,30,0.10)', overflow: 'hidden' }}>
-                  <div style={{ width: `${v}%`, height: '100%', borderRadius: 4, background: z.color, transition: 'width .6s ease' }}/>
-                </div>
-                <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 12, color: 'rgba(42,31,20,0.6)', width: 34, textAlign: 'right' }}>{v}%</span>
-              </div>
-            )
-          })}
-        </div>
       </div>
 
       {/* ── 2. Bilan vrai de la journée ── */}
