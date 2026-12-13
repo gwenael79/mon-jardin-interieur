@@ -148,8 +148,10 @@ export default function RituelsCatalogue({ isMobile, onOpen }) {
         }}>
           <div style={{ position: 'absolute', right: -40, top: -40, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.22), transparent 70%)', pointerEvents: 'none' }} />
           <div style={{ display: 'flex', gap: 16, alignItems: 'center', flex: 1, minWidth: 0 }}>
-            <div style={{ flexShrink: 0, width: isMobile ? 58 : 72, height: isMobile ? 58 : 72, borderRadius: '50%', background: 'rgba(255,255,255,0.22)', border: '1px solid rgba(255,255,255,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 28 : 34 }}>
-              {duMoment.icon || besoinInfo(besoinHeure)?.emoji}
+            <div style={{ flexShrink: 0, width: isMobile ? 72 : 104, height: isMobile ? 72 : 104, borderRadius: 18, overflow: 'hidden', background: 'rgba(255,255,255,0.22)', border: '2px solid rgba(255,255,255,0.55)', boxShadow: '0 6px 18px rgba(0,0,0,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 28 : 34 }}>
+              {duMoment.image_url
+                ? <img key={duMoment.n} src={duMoment.image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                : (duMoment.icon || besoinInfo(besoinHeure)?.emoji)}
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', opacity: 0.9 }}>
@@ -230,29 +232,51 @@ export default function RituelsCatalogue({ isMobile, onOpen }) {
 
       {/* ── 3. Liste ── */}
       <div>
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 10 : 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(3, 1fr)', gap: isMobile ? 10 : 14 }}>
           {liste.slice(0, visibles).map(r => {
             const b = besoinInfo((r.besoins || [])[0])
             const zc = ZONE_COLORS[r.zone] || '#999'
+            // Féerique : sous-titre (impératif au tutoiement). Zen : objectif (à l'infinitif),
+            // qui passe proprement au vouvoiement — « Dépose ta journée » ne se convertit pas.
+            const sousTitre = zen ? vouvoyer(r.objective || r.subtitle || '') : (r.subtitle || r.objective || '')
             return (
               <button key={r.n} onClick={() => onOpen?.(r)} className="rc-item" style={{
-                display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left', cursor: 'pointer',
-                padding: isMobile ? '12px 14px' : '14px 16px', borderRadius: 16,
-                background: 'rgba(255,255,255,0.82)', border: '1px solid rgba(255,255,255,0.95)',
-                boxShadow: '0 3px 12px rgba(60,40,30,0.07)', transition: 'transform .15s, box-shadow .15s',
+                display: 'flex', flexDirection: 'column', textAlign: 'left', cursor: 'pointer', padding: 0, overflow: 'hidden',
+                borderRadius: 18, background: 'rgba(255,255,255,0.9)', border: '1px solid rgba(255,255,255,0.95)',
+                boxShadow: '0 4px 16px rgba(60,40,30,0.08)', transition: 'transform .18s, box-shadow .18s',
               }}>
-                <div style={{ flexShrink: 0, width: 46, height: 46, borderRadius: '50%', background: `${zc}1f`, border: `1px solid ${zc}45`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}>
-                  {r.icon || '🌿'}
+                {/* Illustration */}
+                <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 3', background: `${zc}22`, overflow: 'hidden' }}>
+                  {r.image_url
+                    ? <img src={r.image_url} alt="" loading="lazy" className="rc-img" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform .4s ease' }} />
+                    : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>{r.icon || '🌿'}</div>}
+                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(20,12,6,0.35), transparent 45%)' }} />
+                  {/* Durée */}
+                  <span style={{
+                    position: 'absolute', top: 8, right: 8, padding: '3px 9px', borderRadius: 100,
+                    background: 'rgba(255,255,255,0.92)', color: '#2a1f14',
+                    fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 11 : 12, fontWeight: 700, boxShadow: '0 2px 6px rgba(0,0,0,0.12)',
+                  }}>⏱ {r.dur}</span>
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 19, fontWeight: 600, color: '#2a1f14', lineHeight: 1.2 }}>{r.title}</div>
-                  <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: 'rgba(30,20,8,0.62)', marginTop: 3, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span>⏱ {r.dur}</span>
-                    <span style={{ color: zc, fontWeight: 600 }}>· {ZONE_LABELS[r.zone] || r.zone}</span>
-                    {b && !besoin && <span>· {b.emoji} {b.label}</span>}
+                {/* Texte */}
+                <div style={{ padding: isMobile ? '10px 11px 12px' : '12px 14px 14px', display: 'flex', flexDirection: 'column', gap: 5, flex: 1 }}>
+                  <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                    <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 10, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: zc, background: `${zc}18`, padding: '2px 8px', borderRadius: 100 }}>
+                      {ZONE_LABELS[r.zone] || r.zone}
+                    </span>
+                    {b && !besoin && !isMobile && (
+                      <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 10, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: b.color, background: `${b.color}14`, padding: '2px 8px', borderRadius: 100 }}>
+                        {b.label}
+                      </span>
+                    )}
                   </div>
+                  <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 17 : 19, fontWeight: 700, color: '#2a1f14', lineHeight: 1.15 }}>{r.title}</div>
+                  {sousTitre && (
+                    <div style={{ fontFamily: "'Jost',sans-serif", fontSize: isMobile ? 12 : 13, color: 'rgba(42,31,20,0.72)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                      {sousTitre}
+                    </div>
+                  )}
                 </div>
-                <span style={{ flexShrink: 0, fontSize: 20, color: 'rgba(30,20,8,0.3)' }}>›</span>
               </button>
             )
           })}
@@ -266,7 +290,7 @@ export default function RituelsCatalogue({ isMobile, onOpen }) {
           </div>
         )}
       </div>
-      <style>{`.rc-item:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(60,40,30,0.12) !important; }`}</style>
+      <style>{`.rc-item:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(60,40,30,0.16) !important; } .rc-item:hover .rc-img { transform: scale(1.05); }`}</style>
     </div>
   )
 }
