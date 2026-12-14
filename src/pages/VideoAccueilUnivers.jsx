@@ -10,7 +10,8 @@ import { sansLimiteRituels as estCompteTest } from '../utils/ritualSession'
 const POOLS = {
   feerique: Array.from({ length: 20 }, (_, i) => `/video/video${i + 1}.mp4`),
   // (zen-1v à zen-6v retirées : elles racontent la croissance de la fleur et n'ont pas de sens tirées au hasard)
-  zen: ['/video/zen-cheminjours.mp4'],
+  // En attendant de nouvelles vidéos : l'accueil et le chemin de jardin, en alternance irrégulière
+  zen: ['/video/zen-Accueil_lutin.mp4', '/video/zen-cheminjours.mp4'],
 }
 const ACCUEIL = { feerique: '/Accueil_lutin.mp4', zen: '/video/zen-Accueil_lutin.mp4' }
 const cleAccueil  = uid => `mji_video_accueil_vue__${uid}`
@@ -29,7 +30,7 @@ export function choisirVideoUnivers(userId, ambiance) {
   // Compte de test : une vidéo à chaque entrée, en passant par toutes les vidéos de l'univers
   // (accueil compris) avant d'en revoir une
   if (estCompteTest()) {
-    const tout = [ACCUEIL[a], ...POOLS[a]]
+    const tout = [...new Set([ACCUEIL[a], ...POOLS[a]])]
     let vues = []
     try { vues = JSON.parse(lire(cleHisto(uid, 'test-' + a)) || '[]') } catch { /* */ }
     let restantes = tout.filter(v => !vues.includes(v))
@@ -49,7 +50,8 @@ export function choisirVideoUnivers(userId, ambiance) {
   const pool = POOLS[a]
   let histo = []
   try { histo = JSON.parse(lire(cleHisto(uid, a)) || '[]') } catch { /* */ }
-  const ecart = Math.min(5, pool.length - 1)
+  // Petite liste (2 vidéos) : tirage libre, pour une alternance irrégulière plutôt qu'un va-et-vient
+  const ecart = pool.length > 2 ? Math.min(5, pool.length - 1) : 0
   const recents = new Set(histo.slice(-ecart))
   const possibles = pool.filter(src => !recents.has(src))
   const src = (possibles.length ? possibles : pool)[Math.floor(Math.random() * (possibles.length || pool.length))]
