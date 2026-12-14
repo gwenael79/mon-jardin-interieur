@@ -64,22 +64,6 @@ export default function FleurDuJour({
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
 
-      {/* ── 1. État de la fleur (l'anneau de vitalité est posé dans le sol de la scène) ── */}
-      <div>
-        <div style={petitTitre}>{ton('Vitalité de ta fleur', 'Vitalité de votre fleur')} · {animHealth} %</div>
-        <div style={{ ...titreSection, fontSize: isMobile ? 21 : 23, marginTop: 6 }}>
-          {displayDelta > 0
-            ? ton(`+${displayDelta} % grâce à ton attention`, `+${displayDelta} % grâce à votre attention`)
-            : nourrie ? ton('Elle a reçu tes soins aujourd’hui', 'Elle a reçu vos soins aujourd’hui')
-                      : ton('Elle attend ton prochain geste', 'Elle attend votre prochain geste')}
-        </div>
-        <div style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, color: 'rgba(42,31,20,0.62)', marginTop: 4 }}>
-          {ton('Chaque rituel ajoute +2 % à ta fleur', 'Chaque rituel ajoute +2 % à votre fleur')}
-        </div>
-      </div>
-
-      {separateur}
-
       {/* ── 2. La journée, telle qu'elle est ── */}
       {faitsDuJour != null && (nourrie ? (
         <div>
