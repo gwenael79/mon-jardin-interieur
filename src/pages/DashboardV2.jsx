@@ -736,6 +736,25 @@ function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistor
           >{isMobile ? '✕' : '‹ Retour'}</button>
         )}
 
+        {/* « Ma fleur » : voir le jardin collectif */}
+        {immersif && (
+          <button
+            onClick={() => onOpenSlide?.('champ')}
+            aria-label="Voir le jardin collectif"
+            style={isMobile ? {
+              position:'absolute', top:'calc(24px + env(safe-area-inset-top, 0px))', right:68, zIndex:400, width:42, height:42, padding:0, borderRadius:'50%',
+              background:'rgba(255,255,255,.18)', backdropFilter:'blur(10px)', WebkitBackdropFilter:'blur(10px)', border:'1px solid rgba(255,255,255,.45)',
+              fontSize:19, cursor:'pointer',
+            } : {
+              position:'absolute', top:30, right:'calc(min(470px, 40%) + 24px)', zIndex:400, display:'flex', alignItems:'center', gap:8, padding:'10px 18px', borderRadius:100,
+              background:'rgba(255,255,255,.18)', backdropFilter:'blur(10px)', WebkitBackdropFilter:'blur(10px)', border:'1px solid rgba(255,255,255,.5)',
+              color:'#fff', fontFamily:"'Jost',sans-serif", fontSize:13, letterSpacing:'.03em', cursor:'pointer', transition:'background .15s',
+            }}
+            onMouseEnter={e => { e.currentTarget.style.background='rgba(255,255,255,.32)' }}
+            onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.18)' }}
+          >{isMobile ? '🌻' : <><span style={{ fontSize:16 }}>🌻</span>Le jardin collectif</>}</button>
+        )}
+
         {/* Bouton Retour en overlay pour le jardin collectif */}
         {slide.id === 'champ' && (
           <div style={{ position:'absolute', bottom:'calc(24px + env(safe-area-inset-bottom))', left:24, zIndex:400 }}>
@@ -2316,6 +2335,7 @@ export default function DashboardPage() {
   const [unreadCoeurs,        setUnreadCoeurs]        = useState(0)
   const [pendingDegradation,  setPendingDegradation]  = useState(null)
   const [openModalId,         setOpenModalId]         = useState(null)   // id du slide dont la modal est ouverte
+  const [modalPrecedent,      setModalPrecedent]      = useState(null)   // pour revenir à « Ma fleur » depuis le jardin collectif
   const [postRitualSlide,     setPostRitualSlide]     = useState(false)  // true = slide ouvert après rituel → animations
   const [showNeedModal,       setShowNeedModal]       = useState(false)
   const [bilanDegradation,    setBilanDegradation]    = useState(null)
@@ -3339,9 +3359,9 @@ export default function DashboardPage() {
           bilanDoneToday={bilanDoneToday}
           bilanHistory={bilanHistory}
           onBilan={() => setShowBilanModal(true)}
-          onClose={() => { setOpenModalId(null); setPostRitualSlide(false) }}
+          onClose={() => { if (modalPrecedent) { setOpenModalId(modalPrecedent); setModalPrecedent(null) } else { setOpenModalId(null); setPostRitualSlide(false) } }}
           onNav={handleModalNav}
-          onOpenSlide={(id) => setOpenModalId(id)}
+          onOpenSlide={(id) => { setModalPrecedent(openModalId === 'jardin' ? 'jardin' : null); setOpenModalId(id) }}
         />
       )}
 

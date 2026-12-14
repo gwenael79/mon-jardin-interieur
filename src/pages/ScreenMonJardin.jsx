@@ -5750,7 +5750,7 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
       <div style={{
         position: isMobile ? 'relative' : 'absolute', zIndex:2,
         top: isMobile ? 0 : 34, left: isMobile ? 0 : 44,
-        padding: isMobile ? 'calc(26px + env(safe-area-inset-top, 0px)) 72px 0 22px' : 0,
+        padding: isMobile ? 'calc(26px + env(safe-area-inset-top, 0px)) 120px 0 22px' : 0,
         display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:12,
         width: isMobile ? '100%' : 'auto', boxSizing:'border-box', pointerEvents:'none',
       }}>
