@@ -1335,7 +1335,7 @@ export function SceneMaFleur({ userId, health, gardenSettings, isSparkling = fal
     const t = setTimeout(() => setBrille(false), 2200)
     return () => clearTimeout(t)
   }, [isSparkling])
-  const groundY = Math.round(svgH * 0.76)
+  const groundY = Math.round(svgH * (cadrageLarge ? 0.86 : 0.76))   // popup : sol plus fin
 
   const hour   = new Date().getHours() + new Date().getMinutes() / 60
   const riseH  = (gardenSettings?.sunrise_h ?? 7)  + (gardenSettings?.sunrise_m ?? 0) / 60
@@ -1347,9 +1347,9 @@ export function SceneMaFleur({ userId, health, gardenSettings, isSparkling = fal
   // Le soleil passe à droite de la fleur, sous le titre : toujours visible, sur PC comme sur mobile
   const sunX = svgW * (0.56 + dp * 0.14)
   const sunY = cadrageLarge
-    ? svgH * (0.56 - 0.10 * Math.sin(dp * Math.PI))
+    ? svgH * (0.49 - 0.08 * Math.sin(dp * Math.PI))
     : svgH * (0.40 - 0.16 * Math.sin(dp * Math.PI))
-  const moonY = svgH * (cadrageLarge ? 0.48 : 0.30)
+  const moonY = svgH * (cadrageLarge ? 0.43 : 0.30)
   const skyHue = isNight ? null : Math.round(200 - dp * (1 - dp) * 4 * 60)
   const skyA = isNight ? '#020510'  : isGolden ? '#1a0a04' : '#0b1e3a'
   const skyB = isNight ? '#060c1e'  : isGolden ? `hsl(${skyHue},72%,22%)` : '#1e4e8a'
