@@ -572,9 +572,6 @@ export function AuthPage({ initialView = 'login', resetError, onPasswordUpdated 
               <button className="auth-btn-primary" onClick={() => goTo('register')}>
                 M'inscrire la première fois
               </button>
-              <button onClick={() => goTo('login')} style={{background:'none',border:'none',padding:'6px 0',cursor:'pointer',fontFamily:"'Jost',sans-serif",fontSize:15,fontWeight:400,color:'rgba(15,42,8,.75)',textAlign:'center',width:'100%',transition:'color .2s'}} onMouseOver={e=>e.currentTarget.style.color='rgba(15,42,8,1)'} onMouseOut={e=>e.currentTarget.style.color='rgba(15,42,8,.75)'}>
-                Déjà un jardin ? Le retrouver
-              </button>
               <AvisEtoiles />
             </div>
           </div>
