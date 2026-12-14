@@ -69,6 +69,10 @@ export default function VideoAccueilUnivers({ ambiance, src, onDone }) {
   const [visible, setVisible] = useState(false)
   const [sortie,  setSortie]  = useState(false)
   const [finie,   setFinie]   = useState(false)   // vidéo terminée : on attend le clic sur le bouton
+  // Fond flouté (2e vidéo) seulement sur grand écran : sur téléphone, deux vidéos dont une floutée
+  // saturent l'iPhone (image gelée, page qui plante).
+  const [grandEcran] = useState(() => typeof window !== 'undefined'
+    && window.matchMedia?.('(min-width: 900px) and (pointer: fine)').matches)
 
   const terminer = () => {
     if (finiRef.current) return
@@ -87,7 +91,10 @@ export default function VideoAccueilUnivers({ ambiance, src, onDone }) {
       v.play().catch(() => terminer())
     })
     const t = setTimeout(() => setVisible(true), 60)
-    return () => clearTimeout(t)
+    // Filet de sécurité : si la vidéo n'a pas démarré au bout de 7 s (réseau lent, lecture bloquée),
+    // on met le bouton « Entrer dans mon jardin » en avant pour ne jamais rester coincé.
+    const garde = setTimeout(() => { if (!v.currentTime) setFinie(true) }, 7000)
+    return () => { clearTimeout(t); clearTimeout(garde) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -125,10 +132,10 @@ export default function VideoAccueilUnivers({ ambiance, src, onDone }) {
       `}</style>
 
       {/* Fond : la même vidéo, floutée, pour habiller les côtés sur PC */}
-      <video src={src} autoPlay muted loop playsInline aria-hidden="true" style={{
+      {grandEcran && <video src={src} autoPlay muted loop playsInline aria-hidden="true" style={{
         position:'absolute', inset:'-8%', width:'116%', height:'116%', objectFit:'cover',
         filter:'blur(38px) brightness(.55) saturate(1.15)', pointerEvents:'none',
-      }}/>
+      }}/>}
 
       <div className="vau-cadre" style={ratio >= 1 ? { aspectRatio:String(ratio), height:'auto', width:'min(88vw, 1280px)' } : { aspectRatio:String(ratio) }}>
         <video
