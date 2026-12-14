@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { ambianceAsset } from '../hooks/useAmbiance'
 import { sansLimiteRituels as estCompteTest } from '../utils/ritualSession'
 
 // Vidéo jouée juste après le choix de l'univers, avant le slide « Ton jardin intérieur ».
 //  - Toute première connexion : la vidéo d'accueil de l'univers
-//      Féerique : /Accueil_lutin.mp4 (le lutin)   ·   Zen : /zen-Accueil_lutin.mp4 (la pousse)
+//      Féerique : /Accueil_lutin.mp4 (le lutin)   ·   Zen : /video/zen-Accueil_lutin.mp4 (le sentier, la pousse)
 //  - Ensuite : une vidéo tirée au hasard dans l'univers, une seule fois par jour
 //      (pas la même qu'une des dernières vues).
 
@@ -13,6 +12,7 @@ const POOLS = {
   zen: ['/video/zen-1v.mp4', '/video/zen-2v.mp4', '/video/zen-3v.mp4', '/video/zen-4v.mp4',
         '/video/zen-5v.mp4', '/video/zen-6v.mp4', '/video/zen-cheminjours.mp4'],
 }
+const ACCUEIL = { feerique: '/Accueil_lutin.mp4', zen: '/video/zen-Accueil_lutin.mp4' }
 const cleAccueil  = uid => `mji_video_accueil_vue__${uid}`
 const cleJour     = uid => `mji_video_jour__${uid}`
 const cleHisto    = (uid, a) => `mji_video_histo__${a}__${uid}`
@@ -29,7 +29,7 @@ export function choisirVideoUnivers(userId, ambiance) {
   // Compte de test : une vidéo à chaque entrée, en passant par toutes les vidéos de l'univers
   // (accueil compris) avant d'en revoir une
   if (estCompteTest()) {
-    const tout = [ambianceAsset('/Accueil_lutin.mp4', a), ...POOLS[a]]
+    const tout = [ACCUEIL[a], ...POOLS[a]]
     let vues = []
     try { vues = JSON.parse(lire(cleHisto(uid, 'test-' + a)) || '[]') } catch { /* */ }
     let restantes = tout.filter(v => !vues.includes(v))
@@ -43,7 +43,7 @@ export function choisirVideoUnivers(userId, ambiance) {
 
   if (!lire(cleAccueil(uid))) {
     ecrire(cleAccueil(uid), aujourdhui)
-    return ambianceAsset('/Accueil_lutin.mp4', a)
+    return ACCUEIL[a]
   }
 
   const pool = POOLS[a]

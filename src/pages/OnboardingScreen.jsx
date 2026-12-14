@@ -188,7 +188,7 @@ function IntroGwenael({ onStart }) {
       }}>
         <video
           ref={videoRef}
-          src={ambianceAsset('/Accueil_lutin.mp4', ambiance)}
+          src={ambiance === 'zen' ? '/video/zen-Accueil_lutin.mp4' : '/Accueil_lutin.mp4'}
           autoPlay
           playsInline
           muted={muted}
