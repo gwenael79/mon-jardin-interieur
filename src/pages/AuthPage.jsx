@@ -160,6 +160,8 @@ html,body,#root{height:100%;width:100%}
   box-shadow:0 5px 18px rgba(42,104,8,.28); transition:filter .2s; margin-top:6px;
 }
 .auth-submit:hover { filter:brightness(1.08); }
+/* Le thème de l'appli impose sa police à tous les boutons et champs (!important) : on garde Jost ici */
+.auth-wrap button, .auth-wrap input, .auth-wrap textarea { font-family:'Jost',sans-serif !important; }
 .auth-submit:disabled { opacity:.4; cursor:not-allowed; filter:none; }
 .auth-forgot { font-size:12px; color:rgba(30,20,8,.38); text-align:right; margin-top:5px; cursor:pointer; text-decoration:underline; }
 .auth-switch { margin-top:18px; font-size:13px; color:rgba(30,20,8,.45); text-align:center; }
@@ -597,7 +599,7 @@ export function AuthPage({ initialView = 'login', resetError, onPasswordUpdated 
                   {error && <div className="auth-error">{error}</div>}
                   <button className="auth-submit" type="submit" disabled={isLoading}>{isLoading ? '…' : 'Entrer dans mon Espace'}</button>
                 </form>
-                <div className="auth-switch">Pas encore de compte ? <span onClick={() => goTo('register')}>Créer mon jardin</span></div>
+                <div className="auth-switch">Première visite ? <span onClick={() => goTo('register')}>M'inscrire la première fois</span></div>
                 <div className="auth-footer">Votre jardin est privé par défaut.</div>
               </div>
             )}
