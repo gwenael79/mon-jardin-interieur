@@ -1491,7 +1491,8 @@ const GuidePanel = memo(function GuidePanel({ slides, curIdx, onNavigate, onClos
         { label: 'Faire un rituel rapidement',    done: false, slideId: 'jardin' },
       ]
     : [
-        { label: 'Faire ton bilan du matin',      done: bilanDoneToday, slideId: 'bilan' },
+        // Bilan du matin désactivé pour l'instant (refonte cabinet)
+        // { label: 'Faire ton bilan du matin',      done: bilanDoneToday, slideId: 'bilan' },
         { label: 'Faire un rituel rapidement',    done: false, slideId: 'jardin' },
       ]
   const doneCount = steps.filter(s => s.done).length
