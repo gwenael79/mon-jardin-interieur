@@ -88,106 +88,145 @@ export function SoutienMensuel({ user }) {
 
   if (!etape) return null
   const mois = new Date().toLocaleDateString('fr-FR', { month: 'long' })
-  const titre = { fontFamily: "'Cormorant Garamond',serif", fontWeight: 400, fontSize: 30, lineHeight: 1.15, color: '#3a2d36', margin: '0 0 10px' }
-  const texte = { fontFamily: "'Jost',sans-serif", fontSize: 14.5, lineHeight: 1.6, color: 'rgba(58,45,54,0.78)', margin: '0 0 18px' }
-  const lienDiscret = { background: 'none', border: 'none', color: 'rgba(58,45,54,0.62)', fontFamily: "'Jost',sans-serif", fontSize: 14, cursor: 'pointer', padding: '10px 6px', textDecoration: 'underline', textUnderlineOffset: 3 }
-  const boutonPlein = { width: '100%', padding: '15px 20px', borderRadius: 999, border: 'none', background: palette.banniere, color: '#fff', fontFamily: "'Jost',sans-serif", fontSize: 16, fontWeight: 500, letterSpacing: '.02em', cursor: 'pointer', outline: 'none', boxShadow: `0 10px 26px ${palette.banniereOmbre}` }
-  const libelles = ['', 'Pas convaincu', 'Peut mieux faire', 'Pas mal', 'Très bien', ton('Je l’adore !', 'Je l’adore !')]
+  const serif = "'Cormorant Garamond',Georgia,serif"
+  const titre = { fontFamily: serif, fontWeight: 400, fontSize: 31, lineHeight: 1.12, color: '#3a2d36', margin: '0 0 12px', letterSpacing: '-.005em' }
+  const texte = { fontSize: 14.5, lineHeight: 1.65, color: 'rgba(58,45,54,0.74)', margin: '0 0 6px' }
+  const etiquette = { fontSize: 11, letterSpacing: '.22em', textTransform: 'uppercase', color: palette.accent, opacity: .8, margin: '0 0 8px' }
+  const boutonPlein = { width: '100%', padding: '16px 22px', borderRadius: 999, border: 'none', background: palette.banniere, color: '#fff', fontSize: 16, fontWeight: 500, letterSpacing: '.02em', cursor: 'pointer', outline: 'none', boxShadow: `0 12px 28px ${palette.banniereOmbre}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }
+  const lienDiscret = { background: 'none', border: 'none', borderRadius: 0, color: 'rgba(58,45,54,0.58)', fontSize: 14, fontWeight: 400, cursor: 'pointer', padding: '10px 6px', textDecoration: 'underline', textDecorationColor: 'rgba(58,45,54,0.25)', textUnderlineOffset: 4 }
+  const libelles = ['', 'Pas convaincu', 'Peut mieux faire', 'Pas mal', 'Très bien', 'Je l’adore !']
+
+  // Bandeau du haut, aux couleurs de l'univers, avec des pétales qui flottent
+  const Bandeau = ({ children }) => (
+    <div style={{ position: 'relative', height: 128, background: palette.audioFond, overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(120% 90% at 50% 120%, rgba(255,255,255,.85), transparent 60%), radial-gradient(60% 80% at 15% 0%, ${palette.halo1.replace(/[\d.]+\)$/, '.6)')}, transparent 70%), radial-gradient(60% 80% at 85% 10%, ${palette.halo2.replace(/[\d.]+\)$/, '.5)')}, transparent 70%)` }}/>
+      {Array.from({ length: 9 }, (_, i) => (
+        <span key={i} aria-hidden="true" style={{ position: 'absolute', left: `${8 + i * 10.5}%`, bottom: -14, fontSize: 10 + (i % 3) * 4, color: i % 3 === 1 ? '#e8b04a' : palette.accent, opacity: .35, animation: `smPetale ${6 + (i % 4)}s ${i * 0.7}s linear infinite` }}>{i % 2 ? '❀' : '✦'}</span>
+      ))}
+      {children}
+    </div>
+  )
+  const Medaillon = ({ children }) => (
+    <div style={{ position: 'relative', width: 104, height: 104, margin: '-56px auto 14px', borderRadius: '50%', background: '#fff', padding: 4, boxShadow: '0 10px 28px rgba(58,45,54,0.16)' }}>
+      {children}
+    </div>
+  )
+  const portrait = <img src="/equipe/voix-gwenael.jpg" alt="" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover', display: 'block' }}/>
+  const icone = e => <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: palette.audioFond, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>{e}</div>
 
   return (
-    <div onClick={e => e.target === e.currentTarget && fermer()}
-      style={{ position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(40,28,36,0.42)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, animation: 'smFond .4s ease' }}>
+    <div className="sm-pop" onClick={e => e.target === e.currentTarget && fermer()}
+      style={{ position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(40,28,36,0.45)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, animation: 'smFond .4s ease' }}>
       <style>{`
+        .sm-pop, .sm-pop button, .sm-pop textarea, .sm-pop p, .sm-pop span { font-family: 'Jost', sans-serif !important; }
+        .sm-pop .sm-serif { font-family: 'Cormorant Garamond', Georgia, serif !important; }
+        .sm-pop button:hover { border-color: transparent; }
         @keyframes smFond{from{opacity:0}to{opacity:1}}
-        @keyframes smCarte{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-        @keyframes smCoeur{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-70px) scale(1.1)}}
-        @keyframes smEclat{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-120px) scale(1)}}
+        @keyframes smCarte{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+        @keyframes smPetale{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-150px) rotate(200deg)}}
+        @keyframes smEclat{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-110px) scale(1)}}
+        @keyframes smBat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
       `}</style>
       <div role="dialog" aria-modal="true" aria-labelledby="sm-titre"
-        style={{ position: 'relative', width: '100%', maxWidth: 420, maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', background: 'linear-gradient(180deg,#fffaf6,#faf5f2)', borderRadius: 26, padding: '34px 28px 22px', textAlign: 'center', boxShadow: '0 30px 80px rgba(40,28,36,0.30)', animation: 'smCarte .5s cubic-bezier(.2,.8,.2,1)' }}>
+        style={{ position: 'relative', width: '100%', maxWidth: 430, maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', background: '#fffaf6', borderRadius: 28, textAlign: 'center', boxShadow: '0 34px 90px rgba(40,28,36,0.32), 0 0 0 1px rgba(255,255,255,.6) inset', animation: 'smCarte .55s cubic-bezier(.2,.8,.2,1)' }}>
         <button onClick={fermer} aria-label="Fermer"
-          style={{ position: 'absolute', top: 12, right: 12, width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'rgba(58,45,54,0.06)', color: 'rgba(58,45,54,0.6)', fontSize: 20, cursor: 'pointer', lineHeight: 1 }}>×</button>
+          style={{ position: 'absolute', top: 14, right: 14, zIndex: 2, width: 34, height: 34, minWidth: 0, padding: 0, borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.75)', color: 'rgba(58,45,54,0.55)', fontSize: 18, lineHeight: '34px', cursor: 'pointer', boxShadow: '0 2px 8px rgba(58,45,54,0.10)' }}>✕</button>
 
         {etape === 'demande' && (
           <>
-            <div aria-hidden="true" style={{ position: 'relative', width: 104, height: 104, margin: '0 auto 18px' }}>
-              <div style={{ position: 'absolute', inset: -10, borderRadius: '50%', background: `radial-gradient(circle, ${palette.halo1.replace(/[\d.]+\)$/, '.45)')}, transparent 70%)` }}/>
-              <img src="/equipe/voix-gwenael.jpg" alt="" style={{ position: 'relative', width: 104, height: 104, borderRadius: '50%', objectFit: 'cover', border: '3px solid #fff', boxShadow: '0 8px 22px rgba(58,45,54,0.18)' }}/>
-              {['-26px', '4px', '30px'].map((dx, i) => (
-                <span key={i} style={{ position: 'absolute', left: '50%', top: 30, color: palette.accent, fontSize: 14 + i * 2, '--dx': dx, animation: `smCoeur 3.2s ${i * 0.9}s ease-out infinite`, opacity: 0 }}>❤</span>
-              ))}
+            <Bandeau/>
+            <Medaillon>{portrait}</Medaillon>
+            <div style={{ padding: '0 30px 24px' }}>
+              <p style={etiquette}>Un mot de Gwenaël</p>
+              <h2 id="sm-titre" className="sm-serif" style={titre}>
+                {ton('Ton jardin te fait', 'Votre jardin vous fait')} <em style={{ color: palette.titreEm, whiteSpace: 'nowrap' }}>du bien&nbsp;?</em>
+              </h2>
+              <p style={texte}>
+                {ton(
+                  'Mon Jardin Intérieur est gratuit, sans publicité, et tes données ne sont jamais vendues. S’il t’accompagne entre deux séances, tu peux soutenir son existence.',
+                  'Mon Jardin Intérieur est gratuit, sans publicité, et vos données ne sont jamais vendues. S’il vous accompagne entre deux séances, vous pouvez soutenir son existence.'
+                )}
+              </p>
+              <p className="sm-serif" style={{ fontStyle: 'italic', fontSize: 17, color: palette.titreEm, margin: '4px 0 22px' }}>Gwenaël, {ton('ton', 'votre')} hypnothérapeute</p>
+
+              <button ref={cta} onClick={soutenir} style={boutonPlein}>
+                <span aria-hidden="true" style={{ display: 'inline-block', animation: 'smBat 1.6s ease-in-out infinite' }}>♥</span>
+                <span>Je soutiens pour <b style={{ fontWeight: 600 }}>1&nbsp;€</b></span>
+              </button>
+              <p style={{ fontSize: 12.5, color: 'rgba(58,45,54,0.55)', margin: '10px 0 4px' }}>
+                Pour le mois de {mois} · sans engagement
+              </p>
+              <button onClick={() => { localStorage.setItem(cle, 'refus'); setEtape('avis') }} style={{ ...lienDiscret, display: 'block', margin: '0 auto' }}>
+                Non, merci, et j’offre un avis
+              </button>
+              <div style={{ height: 1, background: 'rgba(58,45,54,0.08)', margin: '12px 0 12px' }}/>
+              <p style={{ fontSize: 11.5, color: 'rgba(58,45,54,0.45)', margin: 0 }}>
+                🔒 Paiement sécurisé par Stripe · une fois par mois au plus
+              </p>
+              {!SOUTIEN_URL && <p style={{ fontSize: 11.5, color: '#b0504a', margin: '6px 0 0' }}>Test : le lien de paiement n’est pas encore réglé.</p>}
             </div>
-            <h2 id="sm-titre" style={titre}>{ton('Ton jardin te fait du bien\u00a0?', 'Votre jardin vous fait du bien\u00a0?')}</h2>
-            <p style={texte}>
-              {ton(
-                'Mon Jardin Intérieur est gratuit, sans publicité, et tes données ne sont jamais vendues. S’il t’accompagne entre deux séances, tu peux soutenir son existence.',
-                'Mon Jardin Intérieur est gratuit, sans publicité, et vos données ne sont jamais vendues. S’il vous accompagne entre deux séances, vous pouvez soutenir son existence.'
-              )}
-              <span style={{ display: 'block', marginTop: 8, fontFamily: "'Cormorant Garamond',serif", fontStyle: 'italic', fontSize: 16, color: palette.titreEm }}>Gwenaël</span>
-            </p>
-            <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 10, padding: '10px 22px', borderRadius: 16, background: palette.audioFond, border: `1px solid ${palette.audioBord}`, marginBottom: 20 }}>
-              <b style={{ fontFamily: "'Jost',sans-serif", fontSize: 28, fontWeight: 500, color: palette.audioTitre }}>1&nbsp;€</b>
-              <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 14, color: palette.audioTexte }}>pour le mois de {mois}</span>
-            </div>
-            <button ref={cta} onClick={soutenir} style={boutonPlein}>Je soutiens <span aria-hidden="true">❤️</span></button>
-            <button onClick={() => { localStorage.setItem(cle, 'refus'); setEtape('avis') }} style={{ ...lienDiscret, display: 'block', margin: '8px auto 0' }}>
-              Non, merci, et j’offre un avis <span aria-hidden="true">💬</span>
-            </button>
-            <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 12, color: 'rgba(58,45,54,0.5)', margin: '10px 0 0' }}>
-              <span aria-hidden="true">🔒</span> Paiement sécurisé par Stripe · sans engagement · une fois par mois au plus
-            </p>
-            {!SOUTIEN_URL && <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 12, color: '#b0504a', margin: '6px 0 0' }}>Test : le lien de paiement n’est pas encore réglé.</p>}
           </>
         )}
 
         {etape === 'avis' && (
           <form onSubmit={envoyerAvis}>
-            <div aria-hidden="true" style={{ fontSize: 40, marginBottom: 8 }}>💬</div>
-            <h2 id="sm-titre" style={titre}>{ton('Ton avis compte', 'Votre avis compte')}</h2>
-            <p style={{ ...texte, marginBottom: 12 }}>{ton('Comment trouves-tu Mon Jardin Intérieur ?', 'Comment trouvez-vous Mon Jardin Intérieur ?')}</p>
-            <div role="radiogroup" aria-label="Note sur 5" style={{ display: 'flex', justifyContent: 'center', gap: 6 }}>
-              {[1, 2, 3, 4, 5].map(n => (
-                <button key={n} type="button" role="radio" aria-checked={note === n} aria-label={`${n} sur 5`} onClick={() => setNote(n)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 38, lineHeight: 1, padding: 2, color: n <= note ? '#e8b04a' : 'rgba(58,45,54,0.18)', transform: n <= note ? 'scale(1.08)' : 'none', transition: 'transform .15s, color .15s' }}>★</button>
-              ))}
+            <Bandeau/>
+            <Medaillon>{icone('💬')}</Medaillon>
+            <div style={{ padding: '0 30px 22px' }}>
+              <p style={etiquette}>{ton('Merci pour ta franchise', 'Merci pour votre franchise')}</p>
+              <h2 id="sm-titre" className="sm-serif" style={titre}>{ton('Ton', 'Votre')} <em style={{ color: palette.titreEm }}>avis</em> compte</h2>
+              <p style={{ ...texte, marginBottom: 12 }}>{ton('Comment trouves-tu Mon Jardin Intérieur ?', 'Comment trouvez-vous Mon Jardin Intérieur ?')}</p>
+              <div role="radiogroup" aria-label="Note sur 5" style={{ display: 'flex', justifyContent: 'center', gap: 4 }}>
+                {[1, 2, 3, 4, 5].map(n => (
+                  <button key={n} type="button" role="radio" aria-checked={note === n} aria-label={`${n} sur 5`} onClick={() => setNote(n)}
+                    style={{ background: 'none', border: 'none', borderRadius: 0, cursor: 'pointer', fontSize: 40, lineHeight: 1, padding: 2, color: n <= note ? '#e8b04a' : 'rgba(58,45,54,0.15)', transform: n <= note ? 'scale(1.08)' : 'none', transition: 'transform .15s, color .15s', textShadow: n <= note ? '0 4px 12px rgba(232,176,74,.35)' : 'none' }}>★</button>
+                ))}
+              </div>
+              <p style={{ fontSize: 13, color: 'rgba(58,45,54,0.6)', minHeight: 20, margin: '6px 0 12px' }}>{libelles[note]}</p>
+              <textarea rows={3} maxLength={1000} value={mot} onChange={e => setMot(e.target.value)}
+                placeholder={ton('Ce que tu aimes, ce qui te manque, une idée…', 'Ce que vous aimez, ce qui vous manque, une idée…')}
+                aria-label="Commentaire (facultatif)"
+                style={{ width: '100%', boxSizing: 'border-box', borderRadius: 16, border: `1px solid ${palette.audioBord}`, background: '#fff', padding: '12px 14px', fontSize: 15, color: '#3a2d36', resize: 'vertical', outline: 'none', marginBottom: 14 }}/>
+              <button disabled={!note || envoi} style={{ ...boutonPlein, opacity: !note || envoi ? 0.45 : 1, cursor: !note || envoi ? 'default' : 'pointer' }}>
+                {envoi ? 'Envoi…' : 'Envoyer mon avis'}
+              </button>
+              <button type="button" onClick={() => setEtape(null)} style={{ ...lienDiscret, display: 'block', margin: '6px auto 0' }}>Plus tard</button>
             </div>
-            <p style={{ fontFamily: "'Jost',sans-serif", fontSize: 13, color: 'rgba(58,45,54,0.6)', minHeight: 20, margin: '6px 0 12px' }}>{libelles[note]}</p>
-            <textarea rows={3} maxLength={1000} value={mot} onChange={e => setMot(e.target.value)}
-              placeholder={ton('Ce que tu aimes, ce qui te manque, une idée…', 'Ce que vous aimez, ce qui vous manque, une idée…')}
-              aria-label="Commentaire (facultatif)"
-              style={{ width: '100%', boxSizing: 'border-box', borderRadius: 14, border: `1px solid ${palette.audioBord}`, background: '#fff', padding: '12px 14px', fontFamily: "'Jost',sans-serif", fontSize: 15, color: '#3a2d36', resize: 'vertical', outline: 'none', marginBottom: 14 }}/>
-            <button disabled={!note || envoi} style={{ ...boutonPlein, opacity: !note || envoi ? 0.5 : 1, cursor: !note || envoi ? 'default' : 'pointer' }}>
-              {envoi ? 'Envoi…' : ton('Envoyer mon avis', 'Envoyer mon avis')}
-            </button>
-            <button type="button" onClick={() => setEtape(null)} style={{ ...lienDiscret, display: 'block', margin: '6px auto 0' }}>Plus tard</button>
           </form>
         )}
 
         {etape === 'merci-paye' && (
-          <div style={{ position: 'relative' }}>
-            <div aria-hidden="true" style={{ position: 'absolute', left: '50%', top: 56, pointerEvents: 'none' }}>
-              {Array.from({ length: 14 }, (_, i) => (
-                <span key={i} style={{ position: 'absolute', left: -6, top: -6, fontSize: 13, color: i % 2 ? '#e8b04a' : palette.accent, '--a': `${i * (360 / 14)}deg`, animation: `smEclat 1.6s ${(i % 4) * 0.06}s ease-out both` }}>{['❤', '✦', '●'][i % 3]}</span>
-              ))}
+          <div>
+            <Bandeau>
+              <div aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '88%', pointerEvents: 'none' }}>
+                {Array.from({ length: 14 }, (_, i) => (
+                  <span key={i} style={{ position: 'absolute', left: -6, top: -6, fontSize: 13, color: i % 2 ? '#e8b04a' : palette.accent, '--a': `${i * (360 / 14)}deg`, animation: `smEclat 1.6s ${(i % 4) * 0.06}s ease-out both` }}>{['♥', '✦', '●'][i % 3]}</span>
+                ))}
+              </div>
+            </Bandeau>
+            <Medaillon>{portrait}</Medaillon>
+            <div style={{ padding: '0 30px 26px' }}>
+              <h2 id="sm-titre" className="sm-serif" style={titre}>Merci <em style={{ color: palette.titreEm }}>du fond du cœur</em>&nbsp;!</h2>
+              <p style={{ ...texte, marginBottom: 20 }}>{ton(
+                'Grâce à toi, Mon Jardin Intérieur continue de fleurir, sans publicité. Prends soin de toi.',
+                'Grâce à vous, Mon Jardin Intérieur continue de fleurir, sans publicité. Prenez soin de vous.'
+              )}</p>
+              <button ref={cta} onClick={() => setEtape(null)} style={boutonPlein}>Avec plaisir</button>
             </div>
-            <img src="/equipe/voix-gwenael.jpg" alt="" style={{ width: 96, height: 96, borderRadius: '50%', objectFit: 'cover', border: '3px solid #fff', boxShadow: '0 8px 22px rgba(58,45,54,0.18)', marginBottom: 16 }}/>
-            <h2 id="sm-titre" style={titre}>Merci du fond du cœur !</h2>
-            <p style={texte}>{ton(
-              'Grâce à toi, Mon Jardin Intérieur continue de fleurir, sans publicité. Prends soin de toi.',
-              'Grâce à vous, Mon Jardin Intérieur continue de fleurir, sans publicité. Prenez soin de vous.'
-            )}</p>
-            <button ref={cta} onClick={() => setEtape(null)} style={boutonPlein}>Avec plaisir</button>
           </div>
         )}
 
         {etape === 'merci-avis' && (
           <div>
-            <div aria-hidden="true" style={{ fontSize: 42, marginBottom: 8 }}>🌸</div>
-            <h2 id="sm-titre" style={titre}>Merci, ça compte aussi !</h2>
-            <p style={{ ...texte, marginBottom: 6 }}>{ton(
-              'Ton avis aide Mon Jardin Intérieur à grandir. Prends soin de toi.',
-              'Votre avis aide Mon Jardin Intérieur à grandir. Prenez soin de vous.'
-            )}</p>
+            <Bandeau/>
+            <Medaillon>{icone('🌸')}</Medaillon>
+            <div style={{ padding: '0 30px 28px' }}>
+              <h2 id="sm-titre" className="sm-serif" style={titre}>Merci, <em style={{ color: palette.titreEm }}>ça compte aussi</em>&nbsp;!</h2>
+              <p style={{ ...texte, marginBottom: 0 }}>{ton(
+                'Ton avis aide Mon Jardin Intérieur à grandir. Prends soin de toi.',
+                'Votre avis aide Mon Jardin Intérieur à grandir. Prenez soin de vous.'
+              )}</p>
+            </div>
           </div>
         )}
       </div>
