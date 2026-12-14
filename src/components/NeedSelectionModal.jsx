@@ -12,7 +12,7 @@ import { ExerciseDetail } from '../pages/mafleur_rituels'
 import RituelsCatalogue from './RituelsCatalogue'
 import { playChime } from '../utils/playChime'
 import { completeRitualHealth, resolveTodayPlantId, RITUAL_DELTA } from '../utils/completeRitualHealth'
-import { loadRitualSession, saveRitualSession, RITUELS_PAR_HEURE } from '../utils/ritualSession'
+import { loadRitualSession, saveRitualSession, RITUELS_PAR_HEURE, limiteRituels, sansLimiteRituels } from '../utils/ritualSession'
 import RitualFinderModal from './RitualFinderModal'
 import { useUnivers, useImageUnivers } from '../hooks/useAmbiance'
 import { LutinCompagnon } from './LutinCompagnon'
@@ -383,7 +383,8 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate, initialSe
   const now = Date.now()
   const cooldownMs = session.cooldownUntil ? Math.max(0, new Date(session.cooldownUntil).getTime() - now) : 0
   const inCooldown = cooldownMs > 0
-  const canValidate = !inCooldown && session.count < RITUELS_PAR_HEURE
+  const limite = limiteRituels()   // Infinity pour les comptes de test
+  const canValidate = !inCooldown && session.count < limite
   const cooldownH = Math.floor(cooldownMs / 3600000)
   const cooldownM = Math.floor((cooldownMs % 3600000) / 60000)
   const cooldownLabel = cooldownH > 0 ? `${cooldownH}h ${cooldownM} min` : `${cooldownM} min`
@@ -391,7 +392,7 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate, initialSe
   async function handleValidate() {
     if (!canValidate || done) return
     const newCount = session.count + 1
-    const newCooldownUntil = newCount >= RITUELS_PAR_HEURE ? new Date(now + 60 * 60 * 1000).toISOString() : null
+    const newCooldownUntil = newCount >= limite ? new Date(now + 60 * 60 * 1000).toISOString() : null
     const newDoneIds = [...session.doneIds, selected.n]
     const newSession = { count: newCount, cooldownUntil: newCooldownUntil, doneIds: newDoneIds }
     setSession(newSession)
@@ -470,7 +471,7 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate, initialSe
                 </span>
               ) : (
                 <span style={{ fontFamily:"'Jost',sans-serif", fontSize:11, background:'rgba(60,140,80,0.10)', color:'#3a8050', borderRadius:20, padding:'2px 8px' }}>
-                  {session.count}/{RITUELS_PAR_HEURE} rituels
+                  {limite === Infinity ? `${session.count} rituels · test sans limite` : `${session.count}/${limite} rituels`}
                 </span>
               )}
             </div>
@@ -512,7 +513,7 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate, initialSe
             ) : (
               <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
                 {rituals.map(r => (
-                  <button key={r.n} onClick={() => { setSelected(r); setDone(session.doneIds.includes(r.n)) }} style={{
+                  <button key={r.n} onClick={() => { setSelected(r); setDone(!sansLimiteRituels() && session.doneIds.includes(r.n)) }} style={{
                     display:'flex', alignItems:'center', gap:12,
                     background:'#fff', border:'1px solid rgba(0,0,0,0.07)',
                     borderRadius:14, padding:'12px 14px',

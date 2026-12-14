@@ -8,7 +8,7 @@ import { useIsMobile } from '../pages/dashboardShared'
 import { ExerciseDetail } from '../pages/mafleur_rituels'
 import { PROBLEMATIQUES, PORTE_DE_SORTIE } from '../data/problematiques'
 import { completeRitualHealth, resolveTodayPlantId, RITUAL_DELTA } from '../utils/completeRitualHealth'
-import { loadRitualSession, saveRitualSession, RITUELS_PAR_HEURE } from '../utils/ritualSession'
+import { loadRitualSession, saveRitualSession, RITUELS_PAR_HEURE, limiteRituels, sansLimiteRituels } from '../utils/ritualSession'
 import { playChime } from '../utils/playChime'
 import { useUnivers } from '../hooks/useAmbiance'
 import { vouvoyer } from './RituelsCatalogue'
@@ -90,7 +90,8 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
   const now = Date.now()
   const cooldownMs = session.cooldownUntil ? Math.max(0, new Date(session.cooldownUntil).getTime() - now) : 0
   const inCooldown = cooldownMs > 0
-  const canValidate = !inCooldown && session.count < RITUELS_PAR_HEURE
+  const limite = limiteRituels()   // Infinity pour les comptes de test
+  const canValidate = !inCooldown && session.count < limite
   const cooldownH = Math.floor(cooldownMs / 3600000)
   const cooldownM = Math.floor((cooldownMs % 3600000) / 60000)
   const cooldownLabel = cooldownH > 0 ? `${cooldownH}h ${cooldownM} min` : `${cooldownM} min`
@@ -162,11 +163,11 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
 
   const handleRitualDone = async (ex) => {
     // Déjà validé aujourd'hui — on ferme juste la fiche, sans réincrémenter la fleur
-    if (doneNs.has(ex.n)) { setActiveExercise(null); return }
+    if (doneNs.has(ex.n) && !sansLimiteRituels()) { setActiveExercise(null); return }
     if (!canValidate) { setActiveExercise(null); return }
     setDoneNs(prev => new Set(prev).add(ex.n))
     const newCount = session.count + 1
-    const newCooldownUntil = newCount >= RITUELS_PAR_HEURE ? new Date(now + 60 * 60 * 1000).toISOString() : null
+    const newCooldownUntil = newCount >= limite ? new Date(now + 60 * 60 * 1000).toISOString() : null
     const newSession = { count: newCount, cooldownUntil: newCooldownUntil, doneIds: [...session.doneIds, ex.n] }
     setSession(newSession)
     saveRitualSession(newSession)
@@ -210,7 +211,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
                 </span>
               ) : (
                 <span style={{ fontFamily: "'Jost',sans-serif", fontSize: 11, background: 'rgba(60,140,80,0.10)', color: '#3a8050', borderRadius: 20, padding: '2px 8px', display: 'inline-block', marginTop: 6 }}>
-                  {session.count}/{RITUELS_PAR_HEURE} rituels
+                  {limite === Infinity ? `${session.count} rituels · test sans limite` : `${session.count}/${limite} rituels`}
                 </span>
               )
             )}
