@@ -608,8 +608,7 @@ export function AuthPage({ initialView = 'login', resetError, onPasswordUpdated 
             {rightPanel === 'register' && !success && (
               <div>
                 <button className="auth-back-btn" onClick={() => goTo('image')}>←</button>
-                <div className="auth-form-title">Planter une graine 🌱</div>
-                <div className="auth-form-sub">Créez votre espace de bien-être</div>
+                <div className="auth-form-title" style={{ marginBottom:26, lineHeight:1.25 }}>Créez votre espace <span style={{ whiteSpace:'nowrap' }}>de bien-être</span></div>
                 <form onSubmit={handleSignUp}>
                   <div className="auth-field">
                     <label className="auth-label">Prénom ou pseudo</label>
@@ -625,7 +624,7 @@ export function AuthPage({ initialView = 'login', resetError, onPasswordUpdated 
                     <input className="auth-input" type="password" placeholder="8 caractères min." value={password} onChange={e=>setPassword(e.target.value)} required minLength={8}/>
                   </div>
                   {error && <div className="auth-error">{error}</div>}
-                  <button className="auth-submit" type="submit" disabled={isLoading}>{isLoading ? '…' : 'Créer mon jardin'}</button>
+                  <button className="auth-submit" type="submit" disabled={isLoading}>{isLoading ? '…' : 'Créer mon Espace'}</button>
                 </form>
                 <div className="auth-switch">Déjà un compte ? <span onClick={() => goTo('login')}>Me connecter</span></div>
               </div>
