@@ -28,7 +28,7 @@ export function AppAvisModal({ userId, displayName: displayNameProp, onClose }) 
   const handleSubmit = async () => {
     if (!rating) return
     setSaving(true)
-    await supabase.from('app_avis').insert({ note: rating, commentaire: comment.trim() || null })
+    await supabase.from('app_avis').insert({ note: rating, commentaire: comment.trim().slice(0, 1000) })
     setSaving(false)
     setDone(true)
   }

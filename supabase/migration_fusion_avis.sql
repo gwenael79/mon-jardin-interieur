@@ -8,7 +8,7 @@ insert into public.app_avis (user_id, note, commentaire, statut, created_at, anc
 select
   r.user_id,
   greatest(1, least(5, r.rating::int)),
-  nullif(left(coalesce(r.comment, ''), 1000), ''),
+  left(coalesce(r.comment, ''), 1000),
   case r.status when 'approved' then 'valide' when 'rejected' then 'refuse' else 'attente' end,
   coalesce(r.created_at, now()),
   r.id
