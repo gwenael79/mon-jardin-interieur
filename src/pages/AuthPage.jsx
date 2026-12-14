@@ -595,7 +595,7 @@ export function AuthPage({ initialView = 'login', resetError, onPasswordUpdated 
                     <div className="auth-forgot" onClick={() => goTo('reset')}>Mot de passe oublié ?</div>
                   </div>
                   {error && <div className="auth-error">{error}</div>}
-                  <button className="auth-submit" type="submit" disabled={isLoading}>{isLoading ? '…' : 'Entrer dans mon jardin'}</button>
+                  <button className="auth-submit" type="submit" disabled={isLoading}>{isLoading ? '…' : 'Entrer dans mon Espace'}</button>
                 </form>
                 <div className="auth-switch">Pas encore de compte ? <span onClick={() => goTo('register')}>Créer mon jardin</span></div>
                 <div className="auth-footer">Votre jardin est privé par défaut.</div>
