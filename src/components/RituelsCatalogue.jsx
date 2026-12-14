@@ -153,8 +153,23 @@ export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRouti
     transition: 'all .15s',
   })
 
-  if (loading) {
-    return <p style={{ textAlign: 'center', fontFamily: "'Jost',sans-serif", fontSize: 14, color: 'rgba(30,20,8,0.5)', padding: '30px 0' }}>Chargement des rituels…</p>
+  // Tant que les rituels ET la routine ne sont pas chargés, on réserve la place de la page :
+  // sinon la suite (« Aller plus loin », rituels audio) s'affichait en haut puis glissait vers le bas.
+  if (loading || routine === null) {
+    const bloc = (h, extra = {}) => (
+      <div style={{ height: h, borderRadius: 22, background: 'rgba(255,255,255,0.45)', border: '1px solid rgba(255,255,255,0.6)', animation: 'rcAttente 1.4s ease-in-out infinite', ...extra }}/>
+    )
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? 16 : 20, minHeight: isMobile ? 1500 : 1300 }} aria-busy="true">
+        <style>{`@keyframes rcAttente { 0%,100% { opacity:.55 } 50% { opacity:1 } }`}</style>
+        {bloc(isMobile ? 150 : 170)}
+        {bloc(isMobile ? 230 : 210, { animationDelay: '.15s' })}
+        {bloc(isMobile ? 150 : 130, { animationDelay: '.3s' })}
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)', gap: isMobile ? 10 : 14 }}>
+          {Array.from({ length: 6 }, (_, i) => <div key={i}>{bloc(isMobile ? 190 : 230, { animationDelay: `${0.1 * i}s` })}</div>)}
+        </div>
+      </div>
+    )
   }
 
   return (
