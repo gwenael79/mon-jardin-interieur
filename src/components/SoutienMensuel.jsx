@@ -9,7 +9,7 @@ import { useUnivers } from '../hooks/useAmbiance'
 // Dans Stripe, régler « Après le paiement » → rediriger vers <adresse de l'appli>/?soutien=merci
 // pour afficher le remerciement au retour.
 // Tant que le lien est vide, la fenêtre ne s'ouvre qu'en test (?soutien-test).
-export const SOUTIEN_URL = ''
+export const SOUTIEN_URL = 'https://buy.stripe.com/7sY7sK36Y78a0ru0J54Rq00'
 
 const LATER_DAYS = 3 // « Plus tard » : la question revient 3 jours après, toujours avant le 10
 
