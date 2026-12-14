@@ -4,6 +4,7 @@ import { AuthPage } from './pages/AuthPage'
 import DashboardPage from './pages/DashboardV2'
 import AccessPage, { FlowerModal, PremiumModal } from './pages/AccessPage'
 import AmbianceChoiceScreen from './pages/AmbianceChoiceScreen'
+import VideoAccueilUnivers from './pages/VideoAccueilUnivers'
 import { useSubscription } from './hooks/useSubscription'
 import { AppAvisModal } from './components/AppAvisModal'
 import { query, supabase } from './core/supabaseClient'
@@ -53,6 +54,7 @@ export default function App() {
   const { activateFree, refresh } = useSubscription()
 
   const [screen,          setScreen]          = useState('loading')
+  const [ambianceVideo,   setAmbianceVideo]   = useState('feerique')
   const [isPro,           setIsPro]           = useState(false)
   const [isPremium,       setIsPremium]       = useState(false)
   const [showProProfile,  setShowProProfile]  = useState(false)
@@ -503,10 +505,19 @@ if (screen === 'loading' || screen === 'activating' || authLoading) {
     return (
       <AmbianceChoiceScreen
         userId={user.id}
-        onChoose={() => setScreen('dashboard')}
-        onSkip={() => setScreen('dashboard')}
+        onChoose={id => { setAmbianceVideo(id); setScreen('video-univers') }}
+        onSkip={() => {
+          let id = 'feerique'
+          try { id = localStorage.getItem('mji_ambiance') || 'feerique' } catch { /* */ }
+          setAmbianceVideo(id); setScreen('video-univers')
+        }}
       />
     )
+  }
+
+  // Vidéo de l'univers choisi, puis le slide « Ton jardin intérieur »
+  if (screen === 'video-univers') {
+    return <VideoAccueilUnivers ambiance={ambianceVideo} onDone={() => setScreen('dashboard')} />
   }
 
   if (screen === 'pro_welcome') {
