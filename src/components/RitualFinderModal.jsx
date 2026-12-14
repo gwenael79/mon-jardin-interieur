@@ -1,6 +1,7 @@
 // RitualFinderModal.jsx — "Trouve tes rituels"
 // Questionnaire orienté "j'ai un problème" → rituels curés (table PROBLEMATIQUES)
 // → sélection personnelle gardée et retrouvable au prochain accès.
+import { useJourCourant } from '../hooks/useJourCourant'
 import { useEffect, useState } from 'react'
 import { supabase } from '../core/supabaseClient'
 import { useIsMobile } from '../pages/dashboardShared'
@@ -40,6 +41,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
   const [ritualDetails, setRitualDetails] = useState([]) // lignes rituels complètes
   const [kept, setKept] = useState(new Set())
   const [activeExercise, setActiveExercise] = useState(null) // rituel ouvert en fiche complète
+  const jour = useJourCourant()
   const [doneNs, setDoneNs] = useState(new Set()) // rituels déjà faits AUJOURD'HUI (persiste le "✓ fait" toute la journée)
   const routinePleine = (saved?.ritual_ids?.length ?? 0) >= MAX_ROUTINE
   // Session partagée "2 rituels max / heure" (même compteur que "Définir mon
@@ -63,12 +65,13 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
   useEffect(() => {
     if (!userId) return
     const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0)
+    setDoneNs(new Set())   // nouveau jour : on repart de zéro
     supabase.from('rituals').select('ritual_id').eq('user_id', userId).gte('completed_at', startOfDay.toISOString())
       .then(({ data }) => {
         const ns = (data || []).map(r => Number(r.ritual_id)).filter(n => !Number.isNaN(n))
         if (ns.length) setDoneNs(prev => new Set([...prev, ...ns]))
       })
-  }, [userId])
+  }, [userId, jour])
 
   // Tick chaque seconde pendant le cooldown pour mettre à jour l'affichage
   useEffect(() => {

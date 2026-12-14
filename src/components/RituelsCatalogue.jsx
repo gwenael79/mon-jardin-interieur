@@ -9,6 +9,7 @@
 //
 //  Le ton suit l'univers : féerique tutoie, zen vouvoie.
 // ─────────────────────────────────────────────────────────────────────────────
+import { useJourCourant } from '../hooks/useJourCourant'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../core/supabaseClient'
 import { useUnivers } from '../hooks/useAmbiance'
@@ -67,6 +68,7 @@ export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRouti
   const [tirage,  setTirage]  = useState(0)
   const [routine, setRoutine] = useState(null)       // n des rituels gardés (user_ritual_selections)
   const [faits,   setFaits]   = useState(new Set())  // n des rituels faits aujourd'hui
+  const jour = useJourCourant()                     // change à minuit / au retour sur l'appli
 
   // ── Routine personnelle + rituels déjà faits aujourd'hui ──
   useEffect(() => {
@@ -85,7 +87,7 @@ export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRouti
       setFaits(new Set((done.data || []).map(x => Number(x.ritual_id)).filter(n => !Number.isNaN(n))))
     })
     return () => { actif = false }
-  }, [userId, refreshKey])
+  }, [userId, refreshKey, jour])
 
   useEffect(() => {
     let actif = true
@@ -103,11 +105,11 @@ export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRouti
     const candidats = rituels.filter(r => (r.besoins || []).includes(besoinHeure) && dureeMinutes(r.dur) <= 5)
     const pool = candidats.length ? candidats : rituels.filter(r => dureeMinutes(r.dur) <= 5)
     if (!pool.length) return null
-    const jour = Number(new Date().toISOString().slice(0, 10).replace(/-/g, ''))
+    const numJour = Number(jour.replace(/-/g, ''))   // jour local (pas UTC)
     // + tirage : « Un autre » passe toujours au rituel suivant (un pas de 7
     // retombait sur le même quand la sélection comptait 7 rituels)
-    return pool[(jour + tirage) % pool.length]
-  }, [rituels, besoinHeure, tirage])
+    return pool[(numJour + tirage) % pool.length]
+  }, [rituels, besoinHeure, tirage, jour])
 
   // ── Liste filtrée ──
   const liste = useMemo(() => {
