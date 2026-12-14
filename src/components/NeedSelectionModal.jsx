@@ -575,6 +575,30 @@ function RitualByTimeModal({ onClose, userId, plantId, onHealthUpdate, initialSe
 // ─── Modal principal ─────────────────────────────────────────────────────────
 
 function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], userId, plantId, plantHealth, onHealthUpdate, appUnlocked, onEnterApp, onboarding, isPremium, onUpgrade, onAudio, onSeeFlower, onCompleteRitual, vitalityTotal, vitalityGain, onOpenProfile }) {
+  // La page s'ouvre toujours en haut : on remet le défilement à zéro à l'ouverture et pendant
+  // le chargement (routine, rituels, images), tant que la personne n'a pas fait défiler elle-même.
+  const contenuRef = useRef(null)
+  useEffect(() => {
+    const el = contenuRef.current
+    if (!el) return
+    let touche = false
+    const marquer = () => { touche = true }
+    const enHaut = () => { if (!touche && el.scrollTop !== 0) el.scrollTop = 0 }
+    enHaut()
+    el.addEventListener('wheel', marquer, { passive: true })
+    el.addEventListener('touchstart', marquer, { passive: true })
+    el.addEventListener('keydown', marquer)
+    el.addEventListener('mousedown', marquer)
+    const obs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(enHaut) : null
+    if (obs) Array.from(el.children).forEach(c => obs.observe(c))
+    const t = setInterval(enHaut, 150)
+    const fin = setTimeout(() => { clearInterval(t); obs?.disconnect() }, 3000)
+    return () => {
+      clearInterval(t); clearTimeout(fin); obs?.disconnect()
+      el.removeEventListener('wheel', marquer); el.removeEventListener('touchstart', marquer)
+      el.removeEventListener('keydown', marquer); el.removeEventListener('mousedown', marquer)
+    }
+  }, [])
   const [showByTime,  setShowByTime]  = useState(false)
   const [showAudio,   setShowAudio]   = useState(false)
   const [audioIndex,  setAudioIndex]  = useState(null)
@@ -642,8 +666,8 @@ function NeedModalInner({ onSelectNeed, onClose, isMobile, recommendedIds = [], 
         </>
       )}
       {/* Contenu */}
-      <div style={{
-        position:'relative', zIndex:1, flex:1, minHeight:0, overflowY:'auto',
+      <div ref={contenuRef} style={{
+        position:'relative', zIndex:1, flex:1, minHeight:0, overflowY:'auto', overflowAnchor:'none',
         width:'100%', margin:'0 auto',
         padding: onboarding && isMobile ? '12px 12px 0 76px' : isMobile ? '16px 16px 0' : '32px 32px 0',
         boxSizing:'border-box', display:'flex', flexDirection:'column',
