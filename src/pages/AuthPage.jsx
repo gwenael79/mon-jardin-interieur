@@ -99,6 +99,22 @@ html,body,#root{height:100%;width:100%}
   transition:all .2s; margin-bottom:8px;
 }
 .auth-btn-primary:hover { background:rgba(42,104,8,.72); border-color:rgba(42,104,8,.72); }
+.auth-btn-rituels {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  width:100%; padding:15px 24px; border-radius:50px; border:none; margin-bottom:12px;
+  background:linear-gradient(135deg,#d89ab4 0%,#c07aa0 55%,#a8648c 100%);
+  color:#fff; font-size:16px; font-weight:600; letter-spacing:.03em;
+  font-family:'Jost',sans-serif; cursor:pointer; position:relative; overflow:hidden;
+  box-shadow:0 8px 24px rgba(168,100,140,.35), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .2s, box-shadow .2s;
+}
+.auth-btn-rituels::after {
+  content:''; position:absolute; top:0; left:-60%; width:40%; height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);
+  animation:authReflet 4.5s ease-in-out infinite;
+}
+@keyframes authReflet { 0%,60% { left:-60% } 100% { left:130% } }
+.auth-btn-rituels:hover { transform:translateY(-1px); box-shadow:0 12px 30px rgba(168,100,140,.45), inset 0 1px 0 rgba(255,255,255,.35); }
 .auth-btn-ghost {
   width:100%; padding:12px 24px; border-radius:50px;
   border:1.5px solid rgba(255,255,255,.55);
@@ -550,8 +566,11 @@ export function AuthPage({ initialView = 'login', resetError, onPasswordUpdated 
             </h1>
 
             <div className="auth-btns">
+              <button className="auth-btn-rituels" onClick={() => goTo('login')}>
+                <span aria-hidden="true">✿</span> Accéder aux rituels
+              </button>
               <button className="auth-btn-primary" onClick={() => goTo('register')}>
-                Commencer mon jardin →
+                M'inscrire la première fois
               </button>
               <button onClick={() => goTo('login')} style={{background:'none',border:'none',padding:'6px 0',cursor:'pointer',fontFamily:"'Jost',sans-serif",fontSize:15,fontWeight:400,color:'rgba(15,42,8,.75)',textAlign:'center',width:'100%',transition:'color .2s'}} onMouseOver={e=>e.currentTarget.style.color='rgba(15,42,8,1)'} onMouseOut={e=>e.currentTarget.style.color='rgba(15,42,8,.75)'}>
                 Déjà un jardin ? Le retrouver
