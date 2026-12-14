@@ -55,7 +55,6 @@ export default function FleurDuJour({
 
   const nbFaits = faitsDuJour?.length ?? 0
   const nourrie = nbFaits > 0
-  const nomsUniques = [...new Set((faitsDuJour || []).map(x => x.name).filter(Boolean))]
 
   const petitTitre = { fontFamily: "'Jost',sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: palette.accent }
   const separateur = <div style={{ height: 1, background: 'rgba(60,45,30,0.09)', margin: '18px 0' }}/>
@@ -69,13 +68,6 @@ export default function FleurDuJour({
         <div>
           <div style={petitTitre}>{ton('Ta journée', 'Votre journée')} · {nbFaits} rituel{nbFaits > 1 ? 's' : ''}</div>
           <div style={{ ...titreSection, marginTop: 6 }}>{ton('Aujourd’hui, tu as nourri ta fleur', 'Aujourd’hui, vous avez nourri votre fleur')}</div>
-          {nomsUniques.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
-              {nomsUniques.slice(0, 6).map(n => (
-                <span key={n} style={{ fontFamily: "'Jost',sans-serif", fontSize: 12.5, color: '#2a1f14', background: `${palette.accent}12`, borderRadius: 100, padding: '5px 11px' }}>✓ {n}</span>
-              ))}
-            </div>
-          )}
           {!jardinInsightLoading && jardinInsight && (
             <p style={{ margin: '12px 0 0', fontFamily: "'Cormorant Garamond',serif", fontSize: isMobile ? 17.5 : 18.5, fontStyle: 'italic', color: '#2a1f14', lineHeight: 1.5 }}>{adapter(jardinInsight)}</p>
           )}
