@@ -24,6 +24,7 @@ import { usePlantStore } from '../store/plant.store'
 import { useCircle }    from '../hooks/useCircle'
 import { useDefi }      from '../hooks/useDefi'
 import { supabase }     from '../core/supabaseClient'
+import { SoutienMensuel } from '../components/SoutienMensuel'
 import { useTheme }     from '../hooks/useTheme'
 import { useAmbiance, ambianceAsset, useUnivers } from '../hooks/useAmbiance'
 import { SceneMaFleur } from '../components/CommunityGarden'
@@ -2875,6 +2876,7 @@ export default function DashboardPage() {
           onClose={() => { setShowPremiumTeaser(false); track('premium_teaser_dismiss', {}, active, 'monetization') }}
         />
       )}
+      <SoutienMensuel user={user} />
       {ritualCelebration && (
         <RitualCelebrationModal
           userId={user?.id}

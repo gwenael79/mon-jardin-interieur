@@ -23,6 +23,7 @@ const AdminClientsPage        = lazy(() => import('./pages/AdminClientsPage').th
 const AdminActivitePage       = lazy(() => import('./pages/AdminActivitePage').then(m => ({ default: m.AdminActivitePage })))
 const AdminProsPage           = lazy(() => import('./pages/AdminProsPage').then(m => ({ default: m.AdminProsPage })))
 const AdminMessagesPage       = lazy(() => import('./pages/AdminMessagesPage').then(m => ({ default: m.AdminMessagesPage })))
+const AdminAvisPage           = lazy(() => import('./pages/AdminAvisPage').then(m => ({ default: m.AdminAvisPage })))
 const AdminJardinothequePage  = lazy(() => import('./pages/AdminJardinothequePage').then(m => ({ default: m.AdminJardinothequePage })))
 const AdminFondateursPage     = lazy(() => import('./pages/AdminFondateursPage').then(m => ({ default: m.AdminFondateursPage })))
 const Entreprise              = lazy(() => import('./Entreprise'))
@@ -145,6 +146,7 @@ export default function App() {
     if (hash === '#jardinotheque') setScreen('admin-jardinotheque')
     if (hash === '#pros')          setScreen('admin-pros')
     if (hash === '#messages')      setScreen('admin-messages')
+    if (hash === '#avis')          setScreen('admin-avis')
     if (hash === '#fondateurs')    setScreen('admin-fondateurs')
     if (hash === '#entreprise')    setScreen('entreprise')
   }, [hash, user?.id])
@@ -188,6 +190,7 @@ export default function App() {
     if (ADMIN_IDS.includes(user.id) && window.location.hash === '#jardinotheque') { setScreen('admin-jardinotheque'); return }
     if (ADMIN_IDS.includes(user.id) && window.location.hash === '#pros')          { setScreen('admin-pros');          return }
     if (ADMIN_IDS.includes(user.id) && window.location.hash === '#messages')      { setScreen('admin-messages');      return }
+    if (ADMIN_IDS.includes(user.id) && window.location.hash === '#avis')          { setScreen('admin-avis');          return }
     if (ADMIN_IDS.includes(user.id) && window.location.hash === '#fondateurs')   { setScreen('admin-fondateurs');    return }
     if (ADMIN_IDS.includes(user.id) && window.location.hash === '#entreprise')    { setScreen('entreprise');          return }
 
@@ -452,6 +455,7 @@ if (screen === 'loading' || screen === 'activating' || authLoading) {
   if (screen === 'admin-jardinotheque') return <Suspense fallback={<SuspenseFallback />}><AdminJardinothequePage /></Suspense>
   if (screen === 'admin-pros')          return <Suspense fallback={<SuspenseFallback />}><AdminProsPage /></Suspense>
   if (screen === 'admin-messages')      return <Suspense fallback={<SuspenseFallback />}><AdminMessagesPage /></Suspense>
+  if (screen === 'admin-avis')          return <Suspense fallback={<SuspenseFallback />}><AdminAvisPage /></Suspense>
   if (screen === 'admin-fondateurs')   return <Suspense fallback={<SuspenseFallback />}><AdminFondateursPage /></Suspense>
 
   if (screen === 'entreprise') return <Suspense fallback={<SuspenseFallback />}><Entreprise /></Suspense>

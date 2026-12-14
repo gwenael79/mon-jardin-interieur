@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../core/supabaseClient'
+import { AvisEtoiles } from '../components/SoutienMensuel'
 
 const FLOWER_NAMES = [
   'Aubépine','Cèdre','Pivoine','Iris','Verveine','Jasmin','Glycine',
@@ -555,6 +556,7 @@ export function AuthPage({ initialView = 'login', resetError, onPasswordUpdated 
               <button onClick={() => goTo('login')} style={{background:'none',border:'none',padding:'6px 0',cursor:'pointer',fontFamily:"'Jost',sans-serif",fontSize:15,fontWeight:400,color:'rgba(15,42,8,.75)',textAlign:'center',width:'100%',transition:'color .2s'}} onMouseOver={e=>e.currentTarget.style.color='rgba(15,42,8,1)'} onMouseOut={e=>e.currentTarget.style.color='rgba(15,42,8,.75)'}>
                 Déjà un jardin ? Le retrouver
               </button>
+              <AvisEtoiles />
             </div>
           </div>
         ) : (
