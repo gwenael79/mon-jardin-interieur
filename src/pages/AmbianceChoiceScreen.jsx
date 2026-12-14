@@ -138,7 +138,7 @@ export default function AmbianceChoiceScreen({ userId, onChoose, onSkip }) {
         </div>
         <div className="amb-sep"><span className="amb-heart">♥</span></div>
         <p className="amb-subtitle">
-          Sélectionne l'univers qui te correspond<br/>pour personnaliser ton jardin intérieur
+          Sélectionne l'univers qui te correspond<br/>pour personnaliser ta session d'aujourd'hui.
         </p>
 
         <div className="amb-grid">
