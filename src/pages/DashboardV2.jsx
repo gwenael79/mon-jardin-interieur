@@ -895,7 +895,7 @@ const ETOILES_CELEBRATION = Array.from({ length: 22 }, (_, i) => {
   const dist  = 70 + (i * 37) % 90
   return {
     x: Math.round(Math.cos(angle) * dist), y: Math.round(Math.sin(angle) * dist * 0.8 - 30),
-    size: 9 + (i * 7) % 12, delay: (i % 7) * 0.09 + Math.floor(i / 7) * 0.35, dur: 1.5 + (i % 4) * 0.25,
+    size: 9 + (i * 7) % 12, delay: (i % 7) * 0.05 + Math.floor(i / 7) * 0.12, dur: 0.9 + (i % 4) * 0.12,
     char: i % 3 === 0 ? '✧' : '✦',
   }
 })
@@ -964,6 +964,7 @@ function RitualCelebrationModal({ userId, before, after, delta, gardenSettings, 
             userId={userId}
             health={displayHealth}
             isSparkling
+            cadrageLarge
             gardenSettings={{
               petal_color1: gardenSettings?.petalColor1, petal_color2: gardenSettings?.petalColor2, petal_shape: gardenSettings?.petalShape,
               sunrise_h: gardenSettings?.sunriseH, sunrise_m: gardenSettings?.sunriseM, sunset_h: gardenSettings?.sunsetH, sunset_m: gardenSettings?.sunsetM,
@@ -973,7 +974,7 @@ function RitualCelebrationModal({ userId, before, after, delta, gardenSettings, 
           {/* Halo et étoiles qui jaillissent de la fleur */}
           <div style={{ position:'absolute', left:'50%', top:'36%', width:180, height:180, borderRadius:'50%', pointerEvents:'none',
             background:'radial-gradient(circle, rgba(255,236,170,.75) 0%, rgba(255,214,120,.25) 40%, rgba(255,214,120,0) 70%)',
-            animation:'rcHalo 1.8s ease-out .15s both' }}/>
+            animation:'rcHalo 1.1s ease-out .1s both' }}/>
           {ETOILES_CELEBRATION.map((e, i) => (
             <span key={i} style={{
               position:'absolute', left:'50%', top:'36%', '--x':`${e.x}px`, '--y':`${e.y}px`,

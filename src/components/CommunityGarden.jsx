@@ -1324,8 +1324,17 @@ export default function CommunityGarden({ currentUserId, onClose, embedded, cont
    gardenSettings : réglages au format de la table garden_settings
    (petal_color1, petal_color2, petal_shape, sunrise_h…).
 ───────────────────────────────────────────────────── */
-export function SceneMaFleur({ userId, health, gardenSettings, isSparkling = false }) {
+// cadrageLarge : scène dans un cadre plus large que haut (popup) — le haut du ciel est rogné, on abaisse soleil et lune
+export function SceneMaFleur({ userId, health, gardenSettings, isSparkling = false, cadrageLarge = false }) {
   const svgW = 380, svgH = 420
+  // Le scintillement ne dure qu'un instant (2,2 s), comme dans le jardin collectif
+  const [brille, setBrille] = useState(false)
+  useEffect(() => {
+    if (!isSparkling) { setBrille(false); return }
+    setBrille(true)
+    const t = setTimeout(() => setBrille(false), 2200)
+    return () => clearTimeout(t)
+  }, [isSparkling])
   const groundY = Math.round(svgH * 0.76)
 
   const hour   = new Date().getHours() + new Date().getMinutes() / 60
@@ -1337,7 +1346,10 @@ export function SceneMaFleur({ userId, health, gardenSettings, isSparkling = fal
   const isGolden = isDay && (Math.abs(hour - riseH) < 1.2 || Math.abs(hour - setH) < 1.2)
   // Le soleil passe à droite de la fleur, sous le titre : toujours visible, sur PC comme sur mobile
   const sunX = svgW * (0.56 + dp * 0.14)
-  const sunY = svgH * (0.40 - 0.16 * Math.sin(dp * Math.PI))
+  const sunY = cadrageLarge
+    ? svgH * (0.56 - 0.10 * Math.sin(dp * Math.PI))
+    : svgH * (0.40 - 0.16 * Math.sin(dp * Math.PI))
+  const moonY = svgH * (cadrageLarge ? 0.48 : 0.30)
   const skyHue = isNight ? null : Math.round(200 - dp * (1 - dp) * 4 * 60)
   const skyA = isNight ? '#020510'  : isGolden ? '#1a0a04' : '#0b1e3a'
   const skyB = isNight ? '#060c1e'  : isGolden ? `hsl(${skyHue},72%,22%)` : '#1e4e8a'
@@ -1389,9 +1401,9 @@ export function SceneMaFleur({ userId, health, gardenSettings, isSparkling = fal
         <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="rgba(245,242,235,0.70)" style={{ animation: `cgStar ${2.2+(i%8)*0.4}s ease-in-out infinite ${s.delay}s` }}/>
       ))}
       {isNight && <>
-        <circle cx={svgW*0.70} cy={svgH*0.30} r={16} fill="rgba(225,218,198,0.07)" filter="url(#mfSoftGlow)"/>
-        <circle cx={svgW*0.70} cy={svgH*0.30} r={9} fill="rgba(235,228,208,0.88)"/>
-        <circle cx={svgW*0.70+3.5} cy={svgH*0.30-2.5} r={6.8} fill={skyA}/>
+        <circle cx={svgW*0.70} cy={moonY} r={16} fill="rgba(225,218,198,0.07)" filter="url(#mfSoftGlow)"/>
+        <circle cx={svgW*0.70} cy={moonY} r={9} fill="rgba(235,228,208,0.88)"/>
+        <circle cx={svgW*0.70+3.5} cy={moonY-2.5} r={6.8} fill={skyA}/>
       </>}
       {!isNight && <>
         <circle cx={sunX} cy={sunY} r={isGolden ? 46 : 36} fill={isGolden ? 'rgba(255,130,20,0.16)' : 'rgba(255,218,78,0.11)'} filter="url(#mfSoftGlow)"/>
@@ -1412,7 +1424,7 @@ export function SceneMaFleur({ userId, health, gardenSettings, isSparkling = fal
       <GrassLayer svgW={svgW} groundY={groundY}/>
       {/* La fleur, un peu agrandie pour être le sujet de l'écran */}
       <g transform={`translate(${svgW / 2},${groundY + 2}) scale(1.3) translate(${-svgW / 2},${-(groundY + 2)})`}>
-        <FieldFlower plant={plant} isMine={false} x={svgW / 2} groundY={groundY + 2} sceneH={svgH} isSparkling={isSparkling}/>
+        <FieldFlower plant={plant} isMine={false} x={svgW / 2} groundY={groundY + 2} sceneH={svgH} isSparkling={brille}/>
       </g>
       <rect width={svgW} height={svgH} fill="url(#mfVig)"/>
     </svg>
