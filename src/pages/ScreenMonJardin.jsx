@@ -4931,7 +4931,7 @@ function FleurShareModal({ imageUrl, firstName = '', onClose }) {
   )
 }
 
-function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumens, bilanDoneToday, onOpenBilan, openRitualsModal, onCloseRituals, onOpenNeedModal, isPostRitual = false, userLevel, isPremium = false, onUpgrade }) {
+function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumens, bilanDoneToday, onOpenBilan, openRitualsModal, onCloseRituals, onOpenNeedModal, isPostRitual = false, userLevel, isPremium = false, onUpgrade, onOpenCollectif }) {
   // ── Charge PLANT_RITUALS depuis Supabase ──────────────────
   const { rituals: _rituals, loading: ritualsLoading } = useRituels()
   useEffect(() => {
@@ -5741,6 +5741,18 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
         >🎨</button>
       )}
 
+      {/* Bouton jardin collectif — bas de l'image (PC) */}
+      {!isMobile && onOpenCollectif && (
+          <button
+            onClick={onOpenCollectif}
+            aria-label="Voir le jardin collectif"
+            title="Voir le jardin collectif"
+            style={{ position:'absolute', zIndex:2, right:'calc(min(470px, 40%) + 78px)', bottom:24, padding:'0 18px', gap:8, borderRadius:100, color:'#fff', fontFamily:"'Jost',sans-serif", fontSize:13, letterSpacing:'.03em', height:44, display:'flex', alignItems:'center', background:'rgba(30,18,10,.38)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', border:'1px solid rgba(255,235,200,.25)', boxShadow:'0 8px 22px rgba(0,0,0,.28)', cursor:'pointer', transition:'transform .15s' }}
+            onMouseEnter={e => { e.currentTarget.style.transform='scale(1.05)' }}
+            onMouseLeave={e => { e.currentTarget.style.transform='none' }}
+          ><span style={{ fontSize:17 }}>🌻</span>Le jardin collectif</button>
+        )}
+
       {/* PC : panneau à droite, sur toute la hauteur */}
       {!isMobile && (
         <div style={{ position:'absolute', top:0, right:0, bottom:0, width:'min(470px, 40%)', background:'linear-gradient(180deg, #faf5f2 0%, #f5ede6 100%)', boxShadow:'-18px 0 50px rgba(0,0,0,.18)' }}/>
@@ -5780,6 +5792,17 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
           onMouseEnter={e => { e.currentTarget.style.transform='scale(1.08)' }}
           onMouseLeave={e => { e.currentTarget.style.transform='none' }}
         >🎨</button>
+        )}
+        {/* Bouton jardin collectif — bas de l'image (mobile) */}
+        {isMobile && onOpenCollectif && (
+          <button
+            onClick={onOpenCollectif}
+            aria-label="Voir le jardin collectif"
+            title="Voir le jardin collectif"
+            style={{ position:'absolute', zIndex:2, top:'calc(76vh + 46px)', left:16, width:44, padding:0, justifyContent:'center', borderRadius:'50%', fontSize:20, height:44, display:'flex', alignItems:'center', background:'rgba(30,18,10,.38)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', border:'1px solid rgba(255,235,200,.25)', boxShadow:'0 8px 22px rgba(0,0,0,.28)', cursor:'pointer', transition:'transform .15s' }}
+            onMouseEnter={e => { e.currentTarget.style.transform='scale(1.05)' }}
+            onMouseLeave={e => { e.currentTarget.style.transform='none' }}
+          >🌻</button>
         )}
         <div style={isMobile ? {
           minHeight:'100%', borderRadius:'28px 28px 0 0', padding:'14px 22px 34px', boxSizing:'border-box',

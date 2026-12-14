@@ -690,7 +690,7 @@ function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistor
                   </div>
                 </div>
               ) : (
-                <slide.Component {...screenProps}/>
+                <slide.Component {...screenProps} onOpenCollectif={immersif ? () => onOpenSlide?.('champ') : undefined}/>
               )
             )
           )}
@@ -734,25 +734,6 @@ function ScreenModal({ slideId, slides, screenProps, bilanDoneToday, bilanHistor
             onMouseEnter={e => { e.currentTarget.style.background='rgba(255,255,255,.34)' }}
             onMouseLeave={e => { e.currentTarget.style.background= isMobile ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.2)' }}
           >{isMobile ? '✕' : '‹ Retour'}</button>
-        )}
-
-        {/* « Ma fleur » : voir le jardin collectif */}
-        {immersif && (
-          <button
-            onClick={() => onOpenSlide?.('champ')}
-            aria-label="Voir le jardin collectif"
-            style={isMobile ? {
-              position:'absolute', top:'calc(24px + env(safe-area-inset-top, 0px))', right:68, zIndex:400, width:42, height:42, padding:0, borderRadius:'50%',
-              background:'rgba(255,255,255,.18)', backdropFilter:'blur(10px)', WebkitBackdropFilter:'blur(10px)', border:'1px solid rgba(255,255,255,.45)',
-              fontSize:19, cursor:'pointer',
-            } : {
-              position:'absolute', top:30, right:'calc(min(470px, 40%) + 24px)', zIndex:400, display:'flex', alignItems:'center', gap:8, padding:'10px 18px', borderRadius:100,
-              background:'rgba(255,255,255,.18)', backdropFilter:'blur(10px)', WebkitBackdropFilter:'blur(10px)', border:'1px solid rgba(255,255,255,.5)',
-              color:'#fff', fontFamily:"'Jost',sans-serif", fontSize:13, letterSpacing:'.03em', cursor:'pointer', transition:'background .15s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.background='rgba(255,255,255,.32)' }}
-            onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,.18)' }}
-          >{isMobile ? '🌻' : <><span style={{ fontSize:16 }}>🌻</span>Le jardin collectif</>}</button>
         )}
 
         {/* Bouton Retour en overlay pour le jardin collectif */}

@@ -1335,8 +1335,9 @@ export function SceneMaFleur({ userId, health, gardenSettings, isSparkling = fal
   const isDay    = hour >= riseH && hour <= setH
   const isNight  = !isDay
   const isGolden = isDay && (Math.abs(hour - riseH) < 1.2 || Math.abs(hour - setH) < 1.2)
-  const sunX = svgW * 0.12 + dp * (svgW * 0.76)
-  const sunY = svgH * (0.30 - 0.18 * Math.sin(dp * Math.PI))
+  // Le soleil passe à droite de la fleur, sous le titre : toujours visible, sur PC comme sur mobile
+  const sunX = svgW * (0.56 + dp * 0.14)
+  const sunY = svgH * (0.40 - 0.16 * Math.sin(dp * Math.PI))
   const skyHue = isNight ? null : Math.round(200 - dp * (1 - dp) * 4 * 60)
   const skyA = isNight ? '#020510'  : isGolden ? '#1a0a04' : '#0b1e3a'
   const skyB = isNight ? '#060c1e'  : isGolden ? `hsl(${skyHue},72%,22%)` : '#1e4e8a'
@@ -1388,9 +1389,9 @@ export function SceneMaFleur({ userId, health, gardenSettings, isSparkling = fal
         <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="rgba(245,242,235,0.70)" style={{ animation: `cgStar ${2.2+(i%8)*0.4}s ease-in-out infinite ${s.delay}s` }}/>
       ))}
       {isNight && <>
-        <circle cx={svgW*0.82} cy={groundY*0.16} r={16} fill="rgba(225,218,198,0.07)" filter="url(#mfSoftGlow)"/>
-        <circle cx={svgW*0.82} cy={groundY*0.16} r={9} fill="rgba(235,228,208,0.88)"/>
-        <circle cx={svgW*0.82+3.5} cy={groundY*0.16-2.5} r={6.8} fill={skyA}/>
+        <circle cx={svgW*0.70} cy={svgH*0.30} r={16} fill="rgba(225,218,198,0.07)" filter="url(#mfSoftGlow)"/>
+        <circle cx={svgW*0.70} cy={svgH*0.30} r={9} fill="rgba(235,228,208,0.88)"/>
+        <circle cx={svgW*0.70+3.5} cy={svgH*0.30-2.5} r={6.8} fill={skyA}/>
       </>}
       {!isNight && <>
         <circle cx={sunX} cy={sunY} r={isGolden ? 46 : 36} fill={isGolden ? 'rgba(255,130,20,0.16)' : 'rgba(255,218,78,0.11)'} filter="url(#mfSoftGlow)"/>
