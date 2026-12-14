@@ -66,6 +66,7 @@ export default function VideoAccueilUnivers({ ambiance, src, onDone }) {
   const [muted,   setMuted]   = useState(false)
   const [visible, setVisible] = useState(false)
   const [sortie,  setSortie]  = useState(false)
+  const [finie,   setFinie]   = useState(false)   // vidéo terminée : on attend le clic sur le bouton
 
   const terminer = () => {
     if (finiRef.current) return
@@ -116,6 +117,9 @@ export default function VideoAccueilUnivers({ ambiance, src, onDone }) {
           box-shadow:0 30px 90px rgba(0,0,0,.55); }
         @media (max-width: 640px) { .vau-cadre { height:100% !important; width:100%; max-width:none; aspect-ratio:auto !important; border-radius:0; box-shadow:none; } }
         .vau-btn:hover { background:rgba(20,14,10,.55) !important; transform:translateY(-1px); }
+        @keyframes vauAppel { 0%,100% { box-shadow:0 8px 22px rgba(0,0,0,.25), 0 0 0 0 rgba(255,255,255,.45) } 50% { box-shadow:0 8px 22px rgba(0,0,0,.25), 0 0 0 10px rgba(255,255,255,0) } }
+        .vau-fin { background:rgba(255,255,255,.92) !important; color:#2a1f18 !important; animation:vauAppel 1.8s ease-in-out infinite; }
+        .vau-fin:hover { background:#fff !important; }
       `}</style>
 
       {/* Fond : la même vidéo, floutée, pour habiller les côtés sur PC */}
@@ -130,7 +134,7 @@ export default function VideoAccueilUnivers({ ambiance, src, onDone }) {
           src={src}
           playsInline
           preload="auto"
-          onEnded={terminer}
+          onEnded={() => setFinie(true)}
           onError={terminer}
           onLoadedMetadata={e => { const v = e.currentTarget; if (v.videoWidth && v.videoHeight) setRatio(v.videoWidth / v.videoHeight) }}
           style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }}
@@ -157,8 +161,9 @@ export default function VideoAccueilUnivers({ ambiance, src, onDone }) {
         </button>
 
         {/* Passer */}
-        <button className="vau-btn" onClick={terminer}
-          style={{ ...verre, position:'absolute', bottom:'calc(24px + env(safe-area-inset-bottom, 0px))', right:20, padding:'0 20px' }}>
+        <button className={'vau-btn' + (finie ? ' vau-fin' : '')} onClick={terminer}
+          style={{ ...verre, position:'absolute', bottom:'calc(24px + env(safe-area-inset-bottom, 0px))', right: finie ? '50%' : 20,
+            transform: finie ? 'translateX(50%)' : 'none', padding: finie ? '0 28px' : '0 20px', height: finie ? 52 : 44, fontSize: finie ? 15.5 : 13.5, fontWeight: finie ? 600 : 400, whiteSpace:'nowrap' }}>
           Entrer dans mon jardin <span style={{ fontSize:17, lineHeight:1 }}>›</span>
         </button>
       </div>
