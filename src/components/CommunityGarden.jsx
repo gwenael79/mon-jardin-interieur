@@ -79,7 +79,8 @@ async function loadCommunityPlants() {
    HASH DÉTERMINISTE — génère des couleurs par défaut
    si l'utilisateur n'a pas de settings personnalisés
 ───────────────────────────────────────────────────── */
-function hash(str, seed = 0) {
+function hash(s0, seed = 0) {
+  const str = String(s0 ?? "")
   let h = (2166136261 ^ seed) >>> 0
   for (let i = 0; i < str.length; i++) {
     h ^= str.charCodeAt(i)
@@ -1360,7 +1361,7 @@ export function SceneMaFleur({ userId, health, gardenSettings, isSparkling = fal
     : [], [isNight, groundY])
 
   const plant = useMemo(() => ({
-    user_id: userId, health,
+    user_id: userId || 'ma-fleur', health,
     gardenSettings: gardenSettings && String(gardenSettings.petal_color1 || '').startsWith('#') ? gardenSettings : { ...(gardenSettings || {}), petal_color1: null },
   }), [userId, health, gardenSettings])
 

@@ -9,6 +9,7 @@
 //
 //  Le ton suit l'univers : féerique tutoie, zen vouvoie.
 // ─────────────────────────────────────────────────────────────────────────────
+import { imageRituel, surErreurImageRituel } from '../utils/imageRituel'
 import { useJourCourant } from '../hooks/useJourCourant'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../core/supabaseClient'
@@ -234,7 +235,7 @@ export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRouti
                     transition: 'transform .18s, box-shadow .18s',
                   }}>
                     <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 3', background: '#eee', overflow: 'hidden' }}>
-                      {x.image_url && <img src={x.image_url} alt="" loading="lazy" className="rc-img" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: fait ? 'saturate(0.45) brightness(1.05)' : 'none', transition: 'transform .4s ease' }} />}
+                      {x.image_url && <img src={imageRituel(x.image_url)} onError={surErreurImageRituel(x.image_url)} alt="" loading="lazy" className="rc-img" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: fait ? 'saturate(0.45) brightness(1.05)' : 'none', transition: 'transform .4s ease' }} />}
                       {fait && (
                         <span style={{ position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: '50%', background: '#3a8a4c', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 700, boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>✓</span>
                       )}
@@ -290,7 +291,7 @@ export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRouti
           <div style={{ display: 'flex', gap: 16, alignItems: 'center', flex: 1, minWidth: 0 }}>
             <div style={{ flexShrink: 0, width: isMobile ? 72 : 104, height: isMobile ? 72 : 104, borderRadius: 18, overflow: 'hidden', background: 'rgba(255,255,255,0.22)', border: '2px solid rgba(255,255,255,0.55)', boxShadow: '0 6px 18px rgba(0,0,0,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 28 : 34 }}>
               {duMoment.image_url
-                ? <img key={duMoment.n} src={duMoment.image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                ? <img key={duMoment.n} src={imageRituel(duMoment.image_url)} onError={surErreurImageRituel(duMoment.image_url)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                 : (duMoment.icon || besoinInfo(besoinHeure)?.emoji)}
             </div>
             <div style={{ minWidth: 0 }}>
@@ -388,7 +389,7 @@ export default function RituelsCatalogue({ isMobile, onOpen, userId, onOpenRouti
                 {/* Illustration */}
                 <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 3', background: `${zc}22`, overflow: 'hidden' }}>
                   {r.image_url
-                    ? <img src={r.image_url} alt="" loading="lazy" className="rc-img" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform .4s ease' }} />
+                    ? <img src={imageRituel(r.image_url)} onError={surErreurImageRituel(r.image_url)} alt="" loading="lazy" className="rc-img" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform .4s ease' }} />
                     : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>{r.icon || '🌿'}</div>}
                   <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(20,12,6,0.35), transparent 45%)' }} />
                   {/* Durée */}

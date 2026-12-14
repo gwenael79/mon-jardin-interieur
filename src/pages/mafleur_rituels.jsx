@@ -1,4 +1,5 @@
 // @refresh reset
+import { imageRituel } from '../utils/imageRituel'
 import { useState, useEffect, useRef, useMemo } from "react";
 import { supabase } from "../core/supabaseClient";
 import { RitualCard } from "../components/RitualCard";
@@ -713,7 +714,8 @@ export function buildRitualData(exercise, zone) {
     // /tige.png… portent du texte intégré au visuel (« jour 2 », etc.)
     // pensé pour l'écran d'accueil du parcours 7 jours, pas pour une fiche
     // générique. Sans image_url dédiée, la fiche retombe sur l'icône.
-    image: exercise.image_url || undefined,
+    image: exercise.image_url ? imageRituel(exercise.image_url, 1080) : undefined,
+    imageOrigine: exercise.image_url || undefined,
     categoryIcon: ZONE_CATEGORY_ICON[zone?.name],
     title: exercise.title,
     category: zone?.name,

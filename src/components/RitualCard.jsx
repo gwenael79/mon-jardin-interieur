@@ -98,7 +98,7 @@ export function RitualCard({
   const premium = variant === 'premium'
   const desktop = layout === 'desktop'
   const {
-    image, icon, categoryIcon, title, category, duration, subtitle,
+    image, imageOrigine, icon, categoryIcon, title, category, duration, subtitle,
     audioUrl, audioDuration,
     objective, why,
     steps = [], benefits: rawBenefits = [], reflection,
@@ -187,7 +187,7 @@ export function RitualCard({
           display: 'flex', gap: 36, marginBottom: 40, alignItems: 'center', padding: '8px 8px 8px 0',
         }}>
           {image ? (
-            <img src={image} alt="" style={{
+            <img src={image} onError={e => { const im = e.currentTarget; if (imageOrigine && im.dataset.repli !== '1') { im.dataset.repli = '1'; im.src = imageOrigine } }} alt="" style={{
               width: 'auto', height: 'auto', maxWidth: 320, maxHeight: 380, flexShrink: 0,
               borderRadius: 26, display: 'block', objectFit: 'contain',
               boxShadow: premium ? '0 24px 48px rgba(40,20,10,0.22)' : '0 6px 16px rgba(40,20,10,0.10)',
@@ -233,7 +233,7 @@ export function RitualCard({
             boxShadow: premium ? '0 14px 30px rgba(40,20,10,0.18)' : '0 3px 10px rgba(40,20,10,0.09)',
           }}>
             {image
-              ? <img src={image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ? <img src={image} onError={e => { const im = e.currentTarget; if (imageOrigine && im.dataset.repli !== '1') { im.dataset.repli = '1'; im.src = imageOrigine } }} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               : <span style={{ fontSize: 60 }}>{icon || '🌿'}</span>}
           </div>
           <div style={{ flex: 1, minWidth: 0, paddingTop: 6 }}>

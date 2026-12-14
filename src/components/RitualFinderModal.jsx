@@ -1,6 +1,7 @@
 // RitualFinderModal.jsx — "Trouve tes rituels"
 // Questionnaire orienté "j'ai un problème" → rituels curés (table PROBLEMATIQUES)
 // → sélection personnelle gardée et retrouvable au prochain accès.
+import { imageRituel, surErreurImageRituel } from '../utils/imageRituel'
 import { useJourCourant } from '../hooks/useJourCourant'
 import { useEffect, useState } from 'react'
 import { supabase } from '../core/supabaseClient'
@@ -358,7 +359,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
                   transition: 'transform .15s, box-shadow .15s',
                 }}>
                   <div style={{ position: 'relative', flexShrink: 0, width: isMobile ? '100%' : 280, aspectRatio: isMobile ? '16 / 9' : undefined, minHeight: isMobile ? undefined : 190, background: '#eee', overflow: 'hidden' }}>
-                    {principal.image_url && <img src={principal.image_url} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+                    {principal.image_url && <img src={imageRituel(principal.image_url, 1080)} onError={surErreurImageRituel(principal.image_url)} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                     <span style={{ position: 'absolute', left: 10, top: 10, padding: '4px 11px', borderRadius: 100, background: palette.accent, color: '#fff', fontFamily: "'Jost',sans-serif", fontSize: 11.5, fontWeight: 700, boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
                       ★ {ton('Recommandé pour toi', 'Recommandé pour vous')}
                     </span>
@@ -391,7 +392,7 @@ export default function RitualFinderModal({ onClose, userId, plantId, onHealthUp
                         transition: 'transform .15s, box-shadow .15s',
                       }}>
                         <div style={{ position: 'relative', flexShrink: 0, width: isMobile ? 96 : '100%', aspectRatio: isMobile ? undefined : '4 / 3', background: '#eee', overflow: 'hidden' }}>
-                          {ex.image_url && <img src={ex.image_url} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: doneNs.has(ex.n) ? 'saturate(0.5)' : 'none' }} />}
+                          {ex.image_url && <img src={imageRituel(ex.image_url)} onError={surErreurImageRituel(ex.image_url)} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: doneNs.has(ex.n) ? 'saturate(0.5)' : 'none' }} />}
                         </div>
                         <div style={{ flex: 1, minWidth: 0, padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 5 }}>
                           <Etat ex={ex} />
@@ -513,7 +514,7 @@ function SavedSelectionView({ saved, onModify, onOpen, onRemove, doneNs }) {
               }}>
                 <button onClick={() => onOpen(ex)} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'stretch', gap: 0, background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0 }}>
                   <div style={{ position: 'relative', flexShrink: 0, width: isMobile ? 92 : 120, minHeight: isMobile ? 92 : 100, background: '#eee', overflow: 'hidden' }}>
-                    {ex.image_url && <img src={ex.image_url} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: isDone ? 'saturate(0.45) brightness(1.05)' : 'none' }} />}
+                    {ex.image_url && <img src={imageRituel(ex.image_url)} onError={surErreurImageRituel(ex.image_url)} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: isDone ? 'saturate(0.45) brightness(1.05)' : 'none' }} />}
                     {isDone && <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30, color: '#fff', textShadow: '0 1px 6px rgba(0,0,0,0.45)' }}>✓</span>}
                   </div>
                   <div style={{ flex: 1, minWidth: 0, padding: isMobile ? '10px 12px' : '12px 16px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4 }}>
