@@ -585,7 +585,7 @@ export function AuthPage({ initialView = 'login', resetError, onPasswordUpdated 
               <div>
                 <button className="auth-back-btn" onClick={() => goTo('image')}>←</button>
                 <div className="auth-form-title">{hasLoggedInBefore ? 'Bon retour 🌿' : 'Bienvenue 🌱'}</div>
-                <div className="auth-form-sub">Votre jardin vous attend</div>
+                <div className="auth-form-sub">Votre espace de bien-être vous attend</div>
                 <form onSubmit={handleSignIn}>
                   <div className="auth-field">
                     <label className="auth-label">Email</label>
