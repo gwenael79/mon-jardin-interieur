@@ -3488,6 +3488,259 @@ function BoiteAGraines({ userId, inline, aiMessage = null, aiLoading = false, is
   ]
   const tip = ENCOURAGEMENTS[new Date().getDay() % ENCOURAGEMENTS.length]
 
+  function renderTresor() {
+    return (
+        <div
+          style={{
+            position: 'fixed', inset: 0, background: 'var(--overlay)', zIndex: 300,
+            display: 'flex',
+            alignItems: isMobile ? 'flex-end' : 'center',
+            justifyContent: 'center',
+            padding: isMobile ? 0 : 20,
+          }}
+          onClick={() => setShowModal(false)}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              background: '#faf7f2',
+              border: `1px solid ${C.bord}`,
+              borderRadius: isMobile ? '20px 20px 0 0' : 20,
+              padding: isMobile ? '22px 20px 36px' : 32,
+              width: '100%', maxWidth: isMobile ? '100%' : 520,
+              maxHeight: isMobile ? '88vh' : '85vh',
+              display: 'flex', flexDirection: 'column', gap: 16,
+            }}
+          >
+            {/* Handle mobile */}
+            {isMobile && (
+              <div style={{ width:44, height:5, borderRadius:3, background:'rgba(0,0,0,0.12)', margin:'-6px auto 2px' }} />
+            )}
+
+            {/* Header */}
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
+              <div>
+                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 28 : 30, color:'#1a1208', lineHeight:1.2, display:'flex', alignItems:'center', gap:12 }}>
+                  <Icone size={34} /> Mon trésor
+                </div>
+                <div style={{ fontSize: isMobile ? 15 : 16, color:C.sous, marginTop:5, fontFamily:"'Jost',sans-serif" }}>
+                  {loadingG ? '…' : `${graines.length} réussite${graines.length > 1 ? 's' : ''} semée${graines.length > 1 ? 's' : ''}`}
+                </div>
+              </div>
+              <div
+                onClick={() => setShowModal(false)}
+                style={{ minWidth:44, minHeight:44, display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, color:'#888', cursor:'pointer' }}
+              >✕</div>
+            </div>
+
+            {/* Message d'ancrage */}
+            <div style={{ background:C.doux, border:`1px solid ${C.bord}`, borderRadius:12, padding:'12px 16px' }}>
+              <span style={{ fontSize: 24, color:'#1a1208', lineHeight:1.7, fontStyle:'italic', fontFamily:"'Cormorant Garamond',serif", fontWeight:700 }}>
+                Ces moments sont réels. {ton('Tu les as vécus.', 'Vous les avez vécus.')}<br/>{ton('Ils font partie de qui tu es.', 'Ils font partie de qui vous êtes.')}
+              </span>
+            </div>
+
+            {/* Liste */}
+            <div style={{ overflowY:'auto', display:'flex', flexDirection:'column', gap:10, flex:1, WebkitOverflowScrolling:'touch' }}>
+              {loadingG && (
+                <div style={{ textAlign:'center', color:'#888', fontSize:16, padding:24 }}>Chargement…</div>
+              )}
+              {!loadingG && graines.length === 0 && (
+                <div style={{ textAlign:'center', color:'#888', fontSize:17, fontStyle:'italic', padding:24 }}>
+                  {ton('Aucune graine pour l’instant — reviens ce soir 🌙', 'Aucune graine pour l’instant — revenez ce soir 🌙')}
+                </div>
+              )}
+              {graines.map((g, i) => {
+                const d = new Date(g.created_at)
+                const label = new Intl.DateTimeFormat('fr-FR', { weekday:'long', day:'numeric', month:'long' }).format(d)
+                const isToday = today === g.created_at?.slice(0,10)
+                return (
+                  <div key={g.id} style={{
+                    padding: isMobile ? '14px 16px' : '16px 18px',
+                    background: isToday ? C.doux : '#fff',
+                    border: `1.5px solid ${isToday ? C.bordFort : 'rgba(0,0,0,0.08)'}`,
+                    borderRadius: 14,
+                  }}>
+                    <div style={{ fontSize: isMobile ? 13 : 14, color:C.sous, letterSpacing:'.06em', textTransform:'uppercase', marginBottom:7, fontFamily:"'Jost',sans-serif" }}>
+                      {label}
+                      {isToday && <span style={{ marginLeft:8, color:C.libelle, fontWeight:600 }}>· aujourd'hui</span>}
+                    </div>
+                    <div style={{ display:'flex', alignItems:'flex-start', gap:12 }}>
+                      <div style={{ flex:1, fontSize: isMobile ? 18 : 19, color:'#1a1208', lineHeight:1.65, fontStyle:'italic', fontFamily:"'Cormorant Garamond',serif" }}>
+                        « {g.content} »
+                      </div>
+                      {g.tags?.length > 0 && (
+                        <div style={{ display:'flex', gap:6, flexShrink:0, paddingTop:2 }}>
+                          {GRAINE_TAGS.filter(t => g.tags.includes(t.id)).map(t => (
+                            <span key={t.id} title={t.label} style={{ fontSize:24 }}>{t.emoji}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Bouton fermer */}
+            <div
+              onClick={() => setShowModal(false)}
+              style={{ textAlign:'center', minHeight:50, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:12, background:'rgba(0,0,0,0.06)', border:'1px solid rgba(0,0,0,0.1)', fontSize: isMobile ? 16 : 17, color:'#555', cursor:'pointer', fontFamily:"'Jost',sans-serif" }}
+            >
+              Fermer
+            </div>
+          </div>
+        </div>
+    )
+  }
+
+  // ── Mode slide (« La boîte à graines » en plein écran) : présentation en deux temps ──
+  if (inline) {
+    const actif = text.trim() && !saving
+    const libelle = { fontFamily:"'Jost',sans-serif", fontSize:11.5, fontWeight:600, letterSpacing:'.18em', textTransform:'uppercase', color:C.libelle }
+    return (
+      <>
+        <style>{`
+          @keyframes bgIn { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:none } }
+          .bg-tag:hover { transform:translateY(-1px) }
+          .bg-voir:hover { filter:brightness(.97); transform:translateY(-1px) }
+          .bg-zone:focus { border-color:${C.boutonBord} !important; box-shadow:0 0 0 4px ${C.puce} !important }
+        `}</style>
+        <div style={{
+          display:'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 0.9fr) minmax(0, 1.1fr)',
+          gap: isMobile ? 18 : 34, alignItems:'center',
+          padding: isMobile ? '22px 16px 26px' : '34px 40px 36px', maxWidth:1040, margin:'0 auto', boxSizing:'border-box',
+        }}>
+
+          {/* ── Colonne gauche : le sens ── */}
+          <div style={{ textAlign: isMobile ? 'center' : 'left', animation:'bgIn .5s ease both' }}>
+            <div style={{ display:'flex', alignItems:'center', gap:14, justifyContent: isMobile ? 'center' : 'flex-start', marginBottom:14 }}>
+              <div style={{ width: isMobile ? 58 : 66, height: isMobile ? 58 : 66, borderRadius:'50%', background:C.puce, border:`1px solid ${C.bord}`, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                <Icone size={isMobile ? 36 : 40} />
+              </div>
+              <div style={{ textAlign:'left' }}>
+                <div style={libelle}>{ton('Ton estime de soi', 'Votre estime de soi')} · {ton('chaque soir', 'chaque soir')}</div>
+                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 30 : 38, fontWeight:500, fontStyle:'italic', color:'#1a1208', lineHeight:1.05, marginTop:4 }}>
+                  La boîte à graines
+                </div>
+              </div>
+            </div>
+
+            <p style={{ margin:'0 0 10px', fontFamily:"'Jost',sans-serif", fontSize: isMobile ? 16 : 16.5, color:'#2a2018', lineHeight:1.65 }}>
+              {ton('Chaque soir, dépose ', 'Chaque soir, déposez ')}<strong style={{ fontWeight:600, color:C.texte }}>{ton('une réussite de ta journée', 'une réussite de votre journée')}</strong> :
+              {ton(' un moment dont tu es fier·e', ' un moment dont vous êtes fier·e')}, un geste de soin, une petite victoire.
+            </p>
+            <p style={{ margin:0, fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 17 : 18.5, fontStyle:'italic', color:'#5a4a3a', lineHeight:1.5 }}>
+              {ton('Jour après jour, ces graines deviennent ton trésor : la preuve vivante de ta valeur.', 'Jour après jour, ces graines deviennent votre trésor : la preuve vivante de votre valeur.')}
+            </p>
+
+            {/* Pensée du jour */}
+            <div style={{ position:'relative', marginTop:20, padding: isMobile ? '16px 18px 16px 22px' : '18px 22px 18px 26px', borderRadius:16, background:C.doux, borderLeft:`3px solid ${C.bordFort}`, textAlign:'left' }}>
+              <div style={{ ...libelle, fontSize:10.5, marginBottom:6 }}>Pensée du jour</div>
+              <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 21 : 23, fontStyle:'italic', fontWeight:500, color:'#1a1208', lineHeight:1.35, minHeight:30 }}>
+                {aiLoading ? '…' : `« ${aiMessage ?? tip} »`}
+              </div>
+            </div>
+
+            {(grainesCount > 0 || savedToday) && (
+              <button className="bg-voir" onClick={openModal} style={{
+                marginTop:18, display:'inline-flex', alignItems:'center', gap:10, padding:'10px 20px 10px 14px', borderRadius:100, cursor:'pointer',
+                background:'#fff', border:`1px solid ${C.bord}`, boxShadow:'0 4px 14px rgba(60,40,20,.08)', transition:'transform .15s, filter .15s',
+                fontFamily:"'Jost',sans-serif", fontSize:15, fontWeight:500, color:C.texte,
+              }}>
+                <Icone size={24} />
+                {ton('Mon trésor', 'Mon trésor')}
+                <span style={{ padding:'2px 10px', borderRadius:100, background:C.puce, fontSize:13, fontWeight:600 }}>{grainesCount > 0 ? grainesCount : '…'} graine{grainesCount > 1 ? 's' : ''}</span>
+              </button>
+            )}
+          </div>
+
+          {/* ── Colonne droite : écrire la graine du soir ── */}
+          <div style={{
+            background:'#fff', borderRadius:22, border:`1px solid ${C.bord}`, boxShadow:'0 14px 40px rgba(60,40,20,.10)',
+            padding: isMobile ? '20px 18px 18px' : '26px 28px 24px', animation:'bgIn .5s ease .12s both',
+          }}>
+            {savedToday ? (
+              <div style={{ display:'flex', flexDirection:'column', gap:14, textAlign:'center', padding: isMobile ? '6px 0' : '10px 4px' }}>
+                <div style={{ display:'flex', justifyContent:'center' }}>
+                  <div style={{ width:64, height:64, borderRadius:'50%', background:C.puce, display:'flex', alignItems:'center', justifyContent:'center' }}><Icone size={38} /></div>
+                </div>
+                <div style={{ ...libelle }}>✓ Graine du jour plantée</div>
+                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 22 : 25, fontStyle:'italic', color:'#1a1208', lineHeight:1.45 }}>
+                  « {todayEntry?.content} »
+                </div>
+                {todayEntry?.tags?.length > 0 && (
+                  <div style={{ display:'flex', gap:8, justifyContent:'center' }}>
+                    {GRAINE_TAGS.filter(t => todayEntry.tags.includes(t.id)).map(t => (
+                      <span key={t.id} style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 14px', borderRadius:100, background:C.puce, border:`1px solid ${C.bord}`, fontFamily:"'Jost',sans-serif", fontSize:14, color:C.texte }}>
+                        <span style={{ fontSize:17 }}>{t.emoji}</span> {t.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div style={{ fontFamily:"'Jost',sans-serif", fontSize:14, color:C.sous }}>
+                  {ton('Reviens demain soir pour planter une nouvelle graine 🌿', 'Revenez demain soir pour planter une nouvelle graine 🌿')}
+                </div>
+              </div>
+            ) : (
+              <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
+                <div>
+                  <div style={libelle}>{ton('Ta graine de ce soir', 'Votre graine de ce soir')}</div>
+                  <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 22 : 25, fontStyle:'italic', color:'#1a1208', lineHeight:1.25, marginTop:4 }}>
+                    {ton('Qu’est-ce qui s’est bien passé aujourd’hui ?', 'Qu’est-ce qui s’est bien passé aujourd’hui ?')}
+                  </div>
+                </div>
+                <textarea
+                  className="bg-zone"
+                  value={text}
+                  onChange={e => setText(e.target.value)}
+                  placeholder="Une réussite, un moment, une fierté…"
+                  maxLength={400}
+                  style={{
+                    width:'100%', boxSizing:'border-box', resize:'none', height: isMobile ? 120 : 140,
+                    background:'#fdfbf8', border:`1px solid ${C.bordFort}`, borderRadius:14, padding:'14px 16px',
+                    fontFamily:"'Jost',sans-serif", fontSize:17, color:'#1a1208', lineHeight:1.65, outline:'none',
+                    transition:'border-color .15s, box-shadow .15s',
+                  }}
+                />
+                <div style={{ display:'flex', gap:10, flexWrap:'wrap', alignItems:'center' }}>
+                  <span style={{ fontFamily:"'Jost',sans-serif", fontSize:13, color:C.sous }}>{ton('Elle touche à :', 'Elle touche à :')}</span>
+                  {GRAINE_TAGS.map(t => {
+                    const sel = tags.includes(t.id)
+                    return (
+                      <button key={t.id} className="bg-tag" onClick={() => toggleTag(t.id)} style={{
+                        display:'inline-flex', alignItems:'center', gap:7, padding:'7px 16px', borderRadius:100, cursor:'pointer',
+                        background: sel ? C.puce : '#fff', border:`1.5px solid ${sel ? C.boutonBord : 'rgba(0,0,0,0.12)'}`,
+                        color: sel ? C.texte : '#4a3a30', fontFamily:"'Jost',sans-serif", fontSize:15, fontWeight: sel ? 600 : 400,
+                        transition:'all .15s', WebkitTapHighlightColor:'transparent',
+                      }}>
+                        <span style={{ fontSize:18 }}>{t.emoji}</span>{t.label}
+                      </button>
+                    )
+                  })}
+                </div>
+                <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, flexWrap: isMobile ? 'wrap' : 'nowrap', marginTop:2 }}>
+                  <span style={{ fontFamily:"'Jost',sans-serif", fontSize:13, color:C.sous }}>
+                    {text.length > 0 ? `${text.length}/400` : ton('🔒 Privé · visible uniquement par toi', '🔒 Privé · visible uniquement par vous')}
+                  </span>
+                  <button onClick={handleSave} disabled={!actif} style={{
+                    minHeight:50, padding:'0 30px', borderRadius:100, border:'none', width: isMobile ? '100%' : 'auto',
+                    background: actif ? C.bouton : 'rgba(0,0,0,0.07)', color: actif ? '#fff' : '#a09890',
+                    boxShadow: actif ? `0 10px 24px ${C.puce}` : 'none', cursor: actif ? 'pointer' : 'default',
+                    fontFamily:"'Jost',sans-serif", fontSize:16, fontWeight:600, letterSpacing:'.03em', transition:'all .18s',
+                  }}>
+                    {saving ? '…' : '🌱 Planter cette graine'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+        {showModal && renderTresor()}
+      </>
+    )
+  }
+
   return (
     <>
       {/* ── CARD ── */}
@@ -3694,110 +3947,7 @@ function BoiteAGraines({ userId, inline, aiMessage = null, aiLoading = false, is
         )}
       </div>
 
-      {/* ── MODAL ── */}
-      {showModal && (
-        <div
-          style={{
-            position: 'fixed', inset: 0, background: 'var(--overlay)', zIndex: 300,
-            display: 'flex',
-            alignItems: isMobile ? 'flex-end' : 'center',
-            justifyContent: 'center',
-            padding: isMobile ? 0 : 20,
-          }}
-          onClick={() => setShowModal(false)}
-        >
-          <div
-            onClick={e => e.stopPropagation()}
-            style={{
-              background: '#faf7f2',
-              border: `1px solid ${C.bord}`,
-              borderRadius: isMobile ? '20px 20px 0 0' : 20,
-              padding: isMobile ? '22px 20px 36px' : 32,
-              width: '100%', maxWidth: isMobile ? '100%' : 520,
-              maxHeight: isMobile ? '88vh' : '85vh',
-              display: 'flex', flexDirection: 'column', gap: 16,
-            }}
-          >
-            {/* Handle mobile */}
-            {isMobile && (
-              <div style={{ width:44, height:5, borderRadius:3, background:'rgba(0,0,0,0.12)', margin:'-6px auto 2px' }} />
-            )}
-
-            {/* Header */}
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
-              <div>
-                <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize: isMobile ? 28 : 30, color:'#1a1208', lineHeight:1.2, display:'flex', alignItems:'center', gap:12 }}>
-                  <Icone size={34} /> Mon trésor
-                </div>
-                <div style={{ fontSize: isMobile ? 15 : 16, color:C.sous, marginTop:5, fontFamily:"'Jost',sans-serif" }}>
-                  {loadingG ? '…' : `${graines.length} réussite${graines.length > 1 ? 's' : ''} semée${graines.length > 1 ? 's' : ''}`}
-                </div>
-              </div>
-              <div
-                onClick={() => setShowModal(false)}
-                style={{ minWidth:44, minHeight:44, display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, color:'#888', cursor:'pointer' }}
-              >✕</div>
-            </div>
-
-            {/* Message d'ancrage */}
-            <div style={{ background:C.doux, border:`1px solid ${C.bord}`, borderRadius:12, padding:'12px 16px' }}>
-              <span style={{ fontSize: 24, color:'#1a1208', lineHeight:1.7, fontStyle:'italic', fontFamily:"'Cormorant Garamond',serif", fontWeight:700 }}>
-                Ces moments sont réels. {ton('Tu les as vécus.', 'Vous les avez vécus.')}<br/>{ton('Ils font partie de qui tu es.', 'Ils font partie de qui vous êtes.')}
-              </span>
-            </div>
-
-            {/* Liste */}
-            <div style={{ overflowY:'auto', display:'flex', flexDirection:'column', gap:10, flex:1, WebkitOverflowScrolling:'touch' }}>
-              {loadingG && (
-                <div style={{ textAlign:'center', color:'#888', fontSize:16, padding:24 }}>Chargement…</div>
-              )}
-              {!loadingG && graines.length === 0 && (
-                <div style={{ textAlign:'center', color:'#888', fontSize:17, fontStyle:'italic', padding:24 }}>
-                  {ton('Aucune graine pour l’instant — reviens ce soir 🌙', 'Aucune graine pour l’instant — revenez ce soir 🌙')}
-                </div>
-              )}
-              {graines.map((g, i) => {
-                const d = new Date(g.created_at)
-                const label = new Intl.DateTimeFormat('fr-FR', { weekday:'long', day:'numeric', month:'long' }).format(d)
-                const isToday = today === g.created_at?.slice(0,10)
-                return (
-                  <div key={g.id} style={{
-                    padding: isMobile ? '14px 16px' : '16px 18px',
-                    background: isToday ? C.doux : '#fff',
-                    border: `1.5px solid ${isToday ? C.bordFort : 'rgba(0,0,0,0.08)'}`,
-                    borderRadius: 14,
-                  }}>
-                    <div style={{ fontSize: isMobile ? 13 : 14, color:C.sous, letterSpacing:'.06em', textTransform:'uppercase', marginBottom:7, fontFamily:"'Jost',sans-serif" }}>
-                      {label}
-                      {isToday && <span style={{ marginLeft:8, color:C.libelle, fontWeight:600 }}>· aujourd'hui</span>}
-                    </div>
-                    <div style={{ display:'flex', alignItems:'flex-start', gap:12 }}>
-                      <div style={{ flex:1, fontSize: isMobile ? 18 : 19, color:'#1a1208', lineHeight:1.65, fontStyle:'italic', fontFamily:"'Cormorant Garamond',serif" }}>
-                        « {g.content} »
-                      </div>
-                      {g.tags?.length > 0 && (
-                        <div style={{ display:'flex', gap:6, flexShrink:0, paddingTop:2 }}>
-                          {GRAINE_TAGS.filter(t => g.tags.includes(t.id)).map(t => (
-                            <span key={t.id} title={t.label} style={{ fontSize:24 }}>{t.emoji}</span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-
-            {/* Bouton fermer */}
-            <div
-              onClick={() => setShowModal(false)}
-              style={{ textAlign:'center', minHeight:50, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:12, background:'rgba(0,0,0,0.06)', border:'1px solid rgba(0,0,0,0.1)', fontSize: isMobile ? 16 : 17, color:'#555', cursor:'pointer', fontFamily:"'Jost',sans-serif" }}
-            >
-              Fermer
-            </div>
-          </div>
-        </div>
-      )}
+      {showModal && renderTresor()}
     </>
   )
 }
