@@ -600,7 +600,7 @@ export function AuthPage({ initialView = 'login', resetError, onPasswordUpdated 
                   <button className="auth-submit" type="submit" disabled={isLoading}>{isLoading ? '…' : 'Entrer dans mon Espace'}</button>
                 </form>
                 <div className="auth-switch">Première visite ? <span onClick={() => goTo('register')}>M'inscrire la première fois</span></div>
-                <div className="auth-footer">Votre jardin est privé par défaut.</div>
+                <div className="auth-footer">Votre espace est privé par défaut.</div>
               </div>
             )}
 
