@@ -1317,3 +1317,103 @@ export default function CommunityGarden({ currentUserId, onClose, embedded, cont
     </div>
   )
 }
+
+/* ─────────────────────────────────────────────────────
+   SCÈNE « MA FLEUR » — la fleur du jardin collectif, seule,
+   en grand : même ciel, même soleil, mêmes herbes, même dessin.
+   gardenSettings : réglages au format de la table garden_settings
+   (petal_color1, petal_color2, petal_shape, sunrise_h…).
+───────────────────────────────────────────────────── */
+export function SceneMaFleur({ userId, health, gardenSettings, isSparkling = false }) {
+  const svgW = 380, svgH = 420
+  const groundY = Math.round(svgH * 0.76)
+
+  const hour   = new Date().getHours() + new Date().getMinutes() / 60
+  const riseH  = (gardenSettings?.sunrise_h ?? 7)  + (gardenSettings?.sunrise_m ?? 0) / 60
+  const setH   = (gardenSettings?.sunset_h  ?? 20) + (gardenSettings?.sunset_m  ?? 0) / 60
+  const dp       = Math.max(0, Math.min(1, (hour - riseH) / (setH - riseH)))
+  const isDay    = hour >= riseH && hour <= setH
+  const isNight  = !isDay
+  const isGolden = isDay && (Math.abs(hour - riseH) < 1.2 || Math.abs(hour - setH) < 1.2)
+  const sunX = svgW * 0.12 + dp * (svgW * 0.76)
+  const sunY = svgH * (0.30 - 0.18 * Math.sin(dp * Math.PI))
+  const skyHue = isNight ? null : Math.round(200 - dp * (1 - dp) * 4 * 60)
+  const skyA = isNight ? '#020510'  : isGolden ? '#1a0a04' : '#0b1e3a'
+  const skyB = isNight ? '#060c1e'  : isGolden ? `hsl(${skyHue},72%,22%)` : '#1e4e8a'
+  const skyC = isNight ? '#0a1228'  : isGolden ? '#d96418' : `hsl(${skyHue},60%,46%)`
+  const fogC = isNight ? 'rgba(12,18,42,0.80)' : isGolden ? 'rgba(180,80,20,0.20)' : 'rgba(40,90,155,0.16)'
+  const stars = useMemo(() => isNight
+    ? Array.from({ length: 40 }, (_, i) => ({ x: hash('sx'+i,1) % svgW, y: hash('sy'+i,2) % Math.round(groundY*0.7), r: 0.3 + (hash('sr'+i,3)%10)/12, delay: (hash('sd'+i,4)%50)/10 }))
+    : [], [isNight, groundY])
+
+  const plant = useMemo(() => ({
+    user_id: userId, health,
+    gardenSettings: gardenSettings && String(gardenSettings.petal_color1 || '').startsWith('#') ? gardenSettings : { ...(gardenSettings || {}), petal_color1: null },
+  }), [userId, health, gardenSettings])
+
+  return (
+    <svg width="100%" height="100%" viewBox={`0 0 ${svgW} ${svgH}`} preserveAspectRatio="xMidYMax slice" fill="none" style={{ display: 'block' }}>
+      <style>{`
+        @keyframes cgSway    { 0%,100%{transform:rotate(0deg)} 40%{transform:rotate(var(--sa,2deg))} 75%{transform:rotate(calc(var(--sa,2deg)*-0.68))} }
+        @keyframes cgBreath  { 0%,100%{opacity:1} 50%{opacity:0.80} }
+        @keyframes cgPulse   { 0%,100%{opacity:1} 50%{opacity:0.25} }
+        @keyframes cgPollen  { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
+        @keyframes cgGrass   { 0%,100%{transform:rotate(0deg)} 38%{transform:rotate(2.2deg)} 72%{transform:rotate(-1.6deg)} }
+        @keyframes cgStar    { 0%,100%{opacity:0.72} 50%{opacity:0.18} }
+        @keyframes cgRay     { 0%,100%{opacity:0.50} 50%{opacity:0.20} }
+        @keyframes cgSpk  { 0%{ opacity:0; transform:scale(0.3) rotate(0deg) } 15%{ opacity:1; transform:scale(1.2) rotate(15deg) } 50%{ opacity:0.9; transform:scale(1.0) rotate(30deg) } 80%{ opacity:0.5; transform:scale(0.8) rotate(50deg) } 100%{ opacity:0; transform:scale(0.3) rotate(70deg) } }
+        @keyframes cgSpkR { 0%{ opacity:0; transform:scale(0) } 20%{ opacity:0.65; transform:scale(1.1) } 60%{ opacity:0.25; transform:scale(1.6) } 100%{ opacity:0; transform:scale(2.2) } }
+        @keyframes cgSparkFade { 0%{ opacity:1 } 70%{ opacity:1 } 100%{ opacity:0 } }
+        @keyframes cgRise { 0%{ opacity:1; transform:translateY(0) } 100%{ opacity:0; transform:translateY(-60px) } }
+      `}</style>
+      <defs>
+        <linearGradient id="mfSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={skyA}/><stop offset="58%" stopColor={skyB}/><stop offset="100%" stopColor={skyC}/>
+        </linearGradient>
+        <linearGradient id="mfSoil" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="rgba(30,18,6,0.98)"/><stop offset="100%" stopColor="rgba(10,5,2,1)"/>
+        </linearGradient>
+        <linearGradient id="mfFog" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="rgba(0,0,0,0)"/><stop offset="100%" stopColor={fogC}/>
+        </linearGradient>
+        <radialGradient id="mfVig" cx="50%" cy="50%" r="50%">
+          <stop offset="60%" stopColor="rgba(0,0,0,0)"/><stop offset="100%" stopColor="rgba(0,0,0,0.40)"/>
+        </radialGradient>
+        <filter id="mfGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="mfSoftGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+
+      <rect width={svgW} height={svgH} fill="url(#mfSky)"/>
+      {stars.map((s, i) => (
+        <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="rgba(245,242,235,0.70)" style={{ animation: `cgStar ${2.2+(i%8)*0.4}s ease-in-out infinite ${s.delay}s` }}/>
+      ))}
+      {isNight && <>
+        <circle cx={svgW*0.82} cy={groundY*0.16} r={16} fill="rgba(225,218,198,0.07)" filter="url(#mfSoftGlow)"/>
+        <circle cx={svgW*0.82} cy={groundY*0.16} r={9} fill="rgba(235,228,208,0.88)"/>
+        <circle cx={svgW*0.82+3.5} cy={groundY*0.16-2.5} r={6.8} fill={skyA}/>
+      </>}
+      {!isNight && <>
+        <circle cx={sunX} cy={sunY} r={isGolden ? 46 : 36} fill={isGolden ? 'rgba(255,130,20,0.16)' : 'rgba(255,218,78,0.11)'} filter="url(#mfSoftGlow)"/>
+        <circle cx={sunX} cy={sunY} r={isGolden ? 15 : 11} fill={isGolden ? 'rgba(255,185,35,0.92)' : 'rgba(255,228,85,0.88)'} filter="url(#mfGlow)"/>
+        <circle cx={sunX} cy={sunY} r={isGolden ? 10 : 7} fill={isGolden ? 'rgba(255,248,165,0.97)' : 'rgba(255,252,205,0.94)'}/>
+        {Array.from({ length: isGolden ? 12 : 8 }, (_, i) => {
+          const a = i * (isGolden ? 30 : 45) * Math.PI / 180, r1 = isGolden ? 18 : 13, r2 = isGolden ? 28 : 21
+          return <line key={i} x1={sunX+Math.cos(a)*r1} y1={sunY+Math.sin(a)*r1} x2={sunX+Math.cos(a)*r2} y2={sunY+Math.sin(a)*r2}
+            stroke={isGolden ? 'rgba(255,175,35,0.60)' : 'rgba(255,232,75,0.42)'} strokeWidth={1.2} strokeLinecap="round"
+            style={{ animation: `cgRay ${1.8+i*0.14}s ease-in-out infinite ${i*0.11}s` }}/>
+        })}
+      </>}
+
+      <rect x={0} y={groundY - svgH*0.18} width={svgW} height={svgH*0.22} fill="url(#mfFog)"/>
+      <BackgroundFoliage svgW={svgW} groundY={groundY}/>
+      <rect x={0} y={groundY} width={svgW} height={svgH - groundY + 40} fill="url(#mfSoil)"/>
+      <path d={`M0,${groundY-2} Q${svgW*0.25},${groundY-5} ${svgW*0.5},${groundY-2} Q${svgW*0.75},${groundY-4} ${svgW},${groundY-2} L${svgW},${groundY+3} L0,${groundY+3} Z`} fill="rgba(32,72,16,0.55)"/>
+      <GrassLayer svgW={svgW} groundY={groundY}/>
+      {/* La fleur, un peu agrandie pour être le sujet de l'écran */}
+      <g transform={`translate(${svgW / 2},${groundY + 2}) scale(1.3) translate(${-svgW / 2},${-(groundY + 2)})`}>
+        <FieldFlower plant={plant} isMine={false} x={svgW / 2} groundY={groundY + 2} sceneH={svgH} isSparkling={isSparkling}/>
+      </g>
+      <rect width={svgW} height={svgH} fill="url(#mfVig)"/>
+    </svg>
+  )
+}

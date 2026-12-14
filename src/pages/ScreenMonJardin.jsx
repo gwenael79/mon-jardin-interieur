@@ -15,6 +15,7 @@ import { useSlideInsight } from '../hooks/useSlideInsight'
 import { ExerciseDetail, useRituels, PLANT_RITUALS_EMPTY } from './mafleur_rituels'
 import NeedSelectionModal from '../components/NeedSelectionModal'
 import FleurDuJour, { VitaliteSol } from '../components/FleurDuJour'
+import { SceneMaFleur } from '../components/CommunityGarden'
 import { useUnivers } from '../hooks/useAmbiance'
 import RitualSuggestionModal, { RITUALS as SUGGESTION_RITUALS } from '../components/RitualSuggestionModal'
 
@@ -5704,7 +5705,17 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
         right: isMobile ? 0 : 'min(470px, 40%)',
         animation: isPostRitual ? 'mjFlowerIn 2.2s ease-out forwards' : 'none',
       }}>
-        <PlantSVG key={celebrateKey} health={plant?.health ?? 5} gardenSettings={gardenSettings} lumensLevel={lumens?.level ?? 'faible'} lumensTotal={lumens?.total ?? 0} celebrate={celebrateKey > 0 || isPostRitual} />
+        {/* Même dessin que ma fleur dans le jardin collectif */}
+        <SceneMaFleur
+          key={celebrateKey}
+          userId={userId}
+          health={plant?.health ?? 5}
+          isSparkling={celebrateKey > 0 || isPostRitual}
+          gardenSettings={{
+            petal_color1: gardenSettings?.petalColor1, petal_color2: gardenSettings?.petalColor2, petal_shape: gardenSettings?.petalShape,
+            sunrise_h: gardenSettings?.sunriseH, sunrise_m: gardenSettings?.sunriseM, sunset_h: gardenSettings?.sunsetH, sunset_m: gardenSettings?.sunsetM,
+          }}
+        />
         {/* Voile en haut à gauche pour la lisibilité du titre (le soleil reste lumineux) */}
         <div style={{ position:'absolute', left:0, right:0, top:0, height:'34%', background:'radial-gradient(ellipse 70% 100% at 0% 0%, rgba(5,12,30,.5) 0%, rgba(5,12,30,0) 70%)', pointerEvents:'none' }}/>
       </div>
@@ -5713,7 +5724,7 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
       <div style={{
         position:'absolute', zIndex:1, pointerEvents:'none',
         left: isMobile ? 0 : 0, right: isMobile ? 0 : 'min(470px, 40%)',
-        ...(isMobile ? { top:'calc(min(70vh, 600px) + 18px)' } : { bottom:'6%' }),
+        ...(isMobile ? { top:'calc(76vh + 14px)' } : { bottom:'7%' }),
         display:'flex', justifyContent:'center', animation:'mjPanneauIn .7s ease both',
       }}>
         <VitaliteSol animHealth={animHealth} displayDelta={displayDelta} isMobile={isMobile}/>
@@ -5755,7 +5766,7 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
       {/* Panneau de la journée : colonne à droite sur PC, feuille qui monte sur mobile */}
       <div ref={scrollContainerRef} className="mj-panneau" style={isMobile ? {
         position:'absolute', inset:0, zIndex:1, overflowY:'auto', WebkitOverflowScrolling:'touch',
-        paddingTop:'calc(min(70vh, 600px) + 108px)', boxSizing:'border-box',
+        paddingTop:'calc(76vh + 104px)', boxSizing:'border-box',
       } : {
         position:'absolute', top:0, right:0, bottom:0, width:'min(470px, 40%)', zIndex:1,
         overflowY:'auto', padding:'38px 38px 34px', boxSizing:'border-box',
@@ -5765,7 +5776,7 @@ function ScreenMonJardin({ userId, openCreate, onCreateClose, lumens, awardLumen
           <button
           onClick={() => { setGardenTier(profile?.level ?? 1); setShowGardenSettings(true) }}
           title={tonUnivers('Personnaliser ta fleur', 'Personnaliser votre fleur')}
-          style={{ position:'absolute', zIndex:2, top:'calc(min(70vh, 600px) + 108px - 58px)', right:16, width:44, height:44, padding:0, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'50%', background:'rgba(30,18,10,.38)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', border:'1px solid rgba(255,235,200,.25)', boxShadow:'0 8px 22px rgba(0,0,0,.28)', cursor:'pointer', fontSize:20, transition:'transform .15s' }}
+          style={{ position:'absolute', zIndex:2, top:'calc(76vh + 46px)', right:16, width:44, height:44, padding:0, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'50%', background:'rgba(30,18,10,.38)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', border:'1px solid rgba(255,235,200,.25)', boxShadow:'0 8px 22px rgba(0,0,0,.28)', cursor:'pointer', fontSize:20, transition:'transform .15s' }}
           onMouseEnter={e => { e.currentTarget.style.transform='scale(1.08)' }}
           onMouseLeave={e => { e.currentTarget.style.transform='none' }}
         >🎨</button>
