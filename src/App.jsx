@@ -4,7 +4,7 @@ import { AuthPage } from './pages/AuthPage'
 import DashboardPage from './pages/DashboardV2'
 import AccessPage, { FlowerModal, PremiumModal } from './pages/AccessPage'
 import AmbianceChoiceScreen from './pages/AmbianceChoiceScreen'
-import VideoAccueilUnivers from './pages/VideoAccueilUnivers'
+import VideoAccueilUnivers, { choisirVideoUnivers } from './pages/VideoAccueilUnivers'
 import { useSubscription } from './hooks/useSubscription'
 import { AppAvisModal } from './components/AppAvisModal'
 import { query, supabase } from './core/supabaseClient'
@@ -54,7 +54,7 @@ export default function App() {
   const { activateFree, refresh } = useSubscription()
 
   const [screen,          setScreen]          = useState('loading')
-  const [ambianceVideo,   setAmbianceVideo]   = useState('feerique')
+  const [ambianceVideo,   setAmbianceVideo]   = useState({ ambiance: 'feerique', src: null })
   const [isPro,           setIsPro]           = useState(false)
   const [isPremium,       setIsPremium]       = useState(false)
   const [showProProfile,  setShowProProfile]  = useState(false)
@@ -501,15 +501,22 @@ if (screen === 'loading' || screen === 'activating' || authLoading) {
     )
   }
 
+  // Une vidéo par jour : l'accueil de l'univers à la toute première connexion, puis une vidéo au hasard
+  const lancerVideoUnivers = (id) => {
+    const src = choisirVideoUnivers(user?.id, id)
+    if (!src) { setScreen('dashboard'); return }
+    setAmbianceVideo({ ambiance: id, src }); setScreen('video-univers')
+  }
+
   if (screen === 'ambiance') {
     return (
       <AmbianceChoiceScreen
         userId={user.id}
-        onChoose={id => { setAmbianceVideo(id); setScreen('video-univers') }}
+        onChoose={id => lancerVideoUnivers(id)}
         onSkip={() => {
           let id = 'feerique'
           try { id = localStorage.getItem('mji_ambiance') || 'feerique' } catch { /* */ }
-          setAmbianceVideo(id); setScreen('video-univers')
+          lancerVideoUnivers(id)
         }}
       />
     )
@@ -517,7 +524,7 @@ if (screen === 'loading' || screen === 'activating' || authLoading) {
 
   // Vidéo de l'univers choisi, puis le slide « Ton jardin intérieur »
   if (screen === 'video-univers') {
-    return <VideoAccueilUnivers ambiance={ambianceVideo} onDone={() => setScreen('dashboard')} />
+    return <VideoAccueilUnivers ambiance={ambianceVideo.ambiance} src={ambianceVideo.src} onDone={() => setScreen('dashboard')} />
   }
 
   if (screen === 'pro_welcome') {

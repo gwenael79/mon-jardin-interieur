@@ -1,11 +1,53 @@
 import { useEffect, useRef, useState } from 'react'
 import { ambianceAsset } from '../hooks/useAmbiance'
 
-// Vidéo d'accueil jouée juste après le choix de l'univers, avant le slide « Ton jardin intérieur ».
-// Féerique : /Accueil_lutin.mp4 (le lutin)   ·   Zen : /zen-Accueil_lutin.mp4 (la pousse)
-export default function VideoAccueilUnivers({ ambiance, onDone }) {
+// Vidéo jouée juste après le choix de l'univers, avant le slide « Ton jardin intérieur ».
+//  - Toute première connexion : la vidéo d'accueil de l'univers
+//      Féerique : /Accueil_lutin.mp4 (le lutin)   ·   Zen : /zen-Accueil_lutin.mp4 (la pousse)
+//  - Ensuite : une vidéo tirée au hasard dans l'univers, une seule fois par jour
+//      (pas la même qu'une des dernières vues).
+
+const POOLS = {
+  feerique: Array.from({ length: 20 }, (_, i) => `/video/video${i + 1}.mp4`),
+  zen: ['/video/zen-1v.mp4', '/video/zen-2v.mp4', '/video/zen-3v.mp4', '/video/zen-4v.mp4',
+        '/video/zen-5v.mp4', '/video/zen-6v.mp4', '/video/zen-cheminjours.mp4'],
+}
+const cleAccueil  = uid => `mji_video_accueil_vue__${uid}`
+const cleJour     = uid => `mji_video_jour__${uid}`
+const cleHisto    = (uid, a) => `mji_video_histo__${a}__${uid}`
+
+function lire(k)     { try { return localStorage.getItem(k) } catch { return null } }
+function ecrire(k, v) { try { localStorage.setItem(k, v) } catch { /* */ } }
+
+// Renvoie la vidéo à jouer maintenant, ou null si une vidéo a déjà été vue aujourd'hui.
+// Enregistre aussitôt le choix (une seule vidéo par jour, même si on la passe).
+export function choisirVideoUnivers(userId, ambiance) {
+  const a = ambiance === 'zen' ? 'zen' : 'feerique'
+  const uid = userId || 'anonyme'
+  const aujourdhui = new Date().toLocaleDateString('fr-CA')
+  if (lire(cleJour(uid)) === aujourdhui) return null
+  ecrire(cleJour(uid), aujourdhui)
+
+  if (!lire(cleAccueil(uid))) {
+    ecrire(cleAccueil(uid), aujourdhui)
+    return ambianceAsset('/Accueil_lutin.mp4', a)
+  }
+
+  const pool = POOLS[a]
+  let histo = []
+  try { histo = JSON.parse(lire(cleHisto(uid, a)) || '[]') } catch { /* */ }
+  const ecart = Math.min(5, pool.length - 1)
+  const recents = new Set(histo.slice(-ecart))
+  const possibles = pool.filter(src => !recents.has(src))
+  const src = (possibles.length ? possibles : pool)[Math.floor(Math.random() * (possibles.length || pool.length))]
+  histo = [...histo, src].slice(-ecart)
+  ecrire(cleHisto(uid, a), JSON.stringify(histo))
+  return src
+}
+
+export default function VideoAccueilUnivers({ ambiance, src, onDone }) {
   const zen = ambiance === 'zen'
-  const src = ambianceAsset('/Accueil_lutin.mp4', ambiance)
+  const [ratio, setRatio] = useState(9 / 16)
   const videoRef = useRef(null)
   const finiRef  = useRef(false)
   const [muted,   setMuted]   = useState(false)
@@ -57,9 +99,9 @@ export default function VideoAccueilUnivers({ ambiance, onDone }) {
       display:'flex', alignItems:'center', justifyContent:'center',
     }}>
       <style>{`
-        .vau-cadre { position:relative; height:min(92vh, 900px); aspect-ratio:9/16; border-radius:26px; overflow:hidden;
+        .vau-cadre { position:relative; height:min(92vh, 900px); max-width:92vw; border-radius:26px; overflow:hidden;
           box-shadow:0 30px 90px rgba(0,0,0,.55); }
-        @media (max-width: 640px) { .vau-cadre { height:100%; width:100%; aspect-ratio:auto; border-radius:0; box-shadow:none; } }
+        @media (max-width: 640px) { .vau-cadre { height:100% !important; width:100%; max-width:none; aspect-ratio:auto !important; border-radius:0; box-shadow:none; } }
         .vau-btn:hover { background:rgba(20,14,10,.55) !important; transform:translateY(-1px); }
       `}</style>
 
@@ -69,7 +111,7 @@ export default function VideoAccueilUnivers({ ambiance, onDone }) {
         filter:'blur(38px) brightness(.55) saturate(1.15)', pointerEvents:'none',
       }}/>
 
-      <div className="vau-cadre">
+      <div className="vau-cadre" style={ratio >= 1 ? { aspectRatio:String(ratio), height:'auto', width:'min(88vw, 1280px)' } : { aspectRatio:String(ratio) }}>
         <video
           ref={videoRef}
           src={src}
@@ -77,6 +119,7 @@ export default function VideoAccueilUnivers({ ambiance, onDone }) {
           preload="auto"
           onEnded={terminer}
           onError={terminer}
+          onLoadedMetadata={e => { const v = e.currentTarget; if (v.videoWidth && v.videoHeight) setRatio(v.videoWidth / v.videoHeight) }}
           style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }}
         />
 
