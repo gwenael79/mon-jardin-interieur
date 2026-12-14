@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ambianceAsset } from '../hooks/useAmbiance'
+import { sansLimiteRituels as estCompteTest } from '../utils/ritualSession'
 
 // Vidéo jouée juste après le choix de l'univers, avant le slide « Ton jardin intérieur ».
 //  - Toute première connexion : la vidéo d'accueil de l'univers
@@ -25,6 +26,18 @@ export function choisirVideoUnivers(userId, ambiance) {
   const a = ambiance === 'zen' ? 'zen' : 'feerique'
   const uid = userId || 'anonyme'
   const aujourdhui = new Date().toLocaleDateString('fr-CA')
+  // Compte de test : une vidéo à chaque entrée, en passant par toutes les vidéos de l'univers
+  // (accueil compris) avant d'en revoir une
+  if (estCompteTest()) {
+    const tout = [ambianceAsset('/Accueil_lutin.mp4', a), ...POOLS[a]]
+    let vues = []
+    try { vues = JSON.parse(lire(cleHisto(uid, 'test-' + a)) || '[]') } catch { /* */ }
+    let restantes = tout.filter(v => !vues.includes(v))
+    if (!restantes.length) { vues = []; restantes = tout }
+    const src = restantes[Math.floor(Math.random() * restantes.length)]
+    ecrire(cleHisto(uid, 'test-' + a), JSON.stringify([...vues, src]))
+    return src
+  }
   if (lire(cleJour(uid)) === aujourdhui) return null
   ecrire(cleJour(uid), aujourdhui)
 
