@@ -255,7 +255,7 @@ export function AvisEtoiles() {
   const moy = s.moy.toFixed(1).replace('.', ',')
   return (
     <div aria-label={`${s.n} avis, note moyenne ${moy} sur 5`}
-      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 6, fontFamily: "'Jost',sans-serif", fontSize: 14, color: 'rgba(15,42,8,.70)' }}>
+      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, width: 'fit-content', margin: '10px auto 0', padding: '8px 18px', borderRadius: 999, background: 'rgba(255,255,255,.92)', border: '1px solid rgba(255,255,255,.95)', boxShadow: '0 6px 20px rgba(60,40,30,.14)', backdropFilter: 'blur(6px)', fontFamily: "'Jost',sans-serif", fontSize: 14, fontWeight: 500, color: 'rgba(30,22,12,.78)' }}>
       <span aria-hidden="true" style={{ position: 'relative', display: 'inline-block', fontSize: 19, letterSpacing: 2, lineHeight: 1 }}>
         <span style={{ color: 'rgba(15,42,8,.16)' }}>★★★★★</span>
         <span style={{ position: 'absolute', inset: 0, width: `${pct}%`, overflow: 'hidden', whiteSpace: 'nowrap', color: '#e8b04a' }}>★★★★★</span>

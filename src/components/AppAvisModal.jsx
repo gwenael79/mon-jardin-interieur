@@ -20,10 +20,6 @@ export function AppAvisModal({ userId, displayName: displayNameProp, onClose }) 
         const { data: u } = await supabase.from('users').select('display_name').eq('id', userId).maybeSingle()
         if (u?.display_name) setDisplayName(u.display_name)
       }
-      // Cherche un avis existant ce mois
-      const { data } = await supabase.from('app_reviews').select('id, rating, comment, status')
-        .eq('user_id', userId).eq('mois', mois).maybeSingle()
-      if (data) { setExisting(data); setRating(data.rating); setComment(data.comment || '') }
       setChecking(false)
     }
     init()
@@ -32,11 +28,7 @@ export function AppAvisModal({ userId, displayName: displayNameProp, onClose }) 
   const handleSubmit = async () => {
     if (!rating) return
     setSaving(true)
-    if (existing) {
-      await supabase.from('app_reviews').update({ rating, comment, display_name: displayName, status: 'pending' }).eq('id', existing.id)
-    } else {
-      await supabase.from('app_reviews').insert({ user_id: userId, rating, comment, display_name: displayName, status: 'pending', mois })
-    }
+    await supabase.from('app_avis').insert({ note: rating, commentaire: comment.trim() || null })
     setSaving(false)
     setDone(true)
   }
