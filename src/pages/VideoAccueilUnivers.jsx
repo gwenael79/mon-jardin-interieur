@@ -9,8 +9,8 @@ import { sansLimiteRituels as estCompteTest } from '../utils/ritualSession'
 
 const POOLS = {
   feerique: Array.from({ length: 20 }, (_, i) => `/video/video${i + 1}.mp4`),
-  zen: ['/video/zen-1v.mp4', '/video/zen-2v.mp4', '/video/zen-3v.mp4', '/video/zen-4v.mp4',
-        '/video/zen-5v.mp4', '/video/zen-6v.mp4', '/video/zen-cheminjours.mp4'],
+  // (zen-1v à zen-6v retirées : elles racontent la croissance de la fleur et n'ont pas de sens tirées au hasard)
+  zen: ['/video/zen-cheminjours.mp4'],
 }
 const ACCUEIL = { feerique: '/Accueil_lutin.mp4', zen: '/video/zen-Accueil_lutin.mp4' }
 const cleAccueil  = uid => `mji_video_accueil_vue__${uid}`
