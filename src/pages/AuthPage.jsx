@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../core/supabaseClient'
 import { AvisEtoiles } from '../components/SoutienMensuel'
+import { VideoPresentation } from '../components/VideoPresentation'
 
 const FLOWER_NAMES = [
   'Aubépine','Cèdre','Pivoine','Iris','Verveine','Jasmin','Glycine',
@@ -160,6 +161,11 @@ html,body,#root{height:100%;width:100%}
   box-shadow:0 5px 18px rgba(42,104,8,.28); transition:filter .2s; margin-top:6px;
 }
 .auth-submit:hover { filter:brightness(1.08); }
+.auth-video-lien { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; margin:2px 0 4px; padding:8px 0; border:none; background:none; cursor:pointer;
+  font-size:15px; font-weight:500; color:rgba(15,42,8,.82); letter-spacing:.01em; transition:color .2s; }
+.auth-video-lien:hover { color:#0f2a08; }
+.auth-video-play { width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:10px; padding-left:2px; box-sizing:border-box;
+  background:rgba(255,255,255,.85); color:#a8648c; box-shadow:0 3px 10px rgba(120,80,60,.18); }
 /* Le thème de l'appli impose sa police à tous les boutons et champs (!important) : on garde Jost ici */
 .auth-wrap button, .auth-wrap input, .auth-wrap textarea { font-family:'Jost',sans-serif !important; }
 .auth-submit:disabled { opacity:.4; cursor:not-allowed; filter:none; }
@@ -431,6 +437,7 @@ export function AuthPage({ initialView = 'login', resetError, onPasswordUpdated 
   const [rightPanel, setRightPanel] = useState(
     initialView !== 'login' ? initialView : 'image'
   )
+  const [voirVideo,    setVoirVideo]    = useState(false)
   const [email,        setEmail]        = useState('')
   const [password,     setPassword]     = useState('')
   const [displayName,  setDisplayName]  = useState('')
@@ -574,7 +581,11 @@ export function AuthPage({ initialView = 'login', resetError, onPasswordUpdated 
               <button className="auth-btn-primary" onClick={() => goTo('register')}>
                 M'inscrire la première fois
               </button>
+              <button className="auth-video-lien" onClick={() => setVoirVideo(true)}>
+                <span className="auth-video-play" aria-hidden="true">▶</span> Découvrir l’appli en 1 minute
+              </button>
               <AvisEtoiles />
+              {voirVideo && <VideoPresentation onClose={() => setVoirVideo(false)} />}
             </div>
           </div>
         ) : (

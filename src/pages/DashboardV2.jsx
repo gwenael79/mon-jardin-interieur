@@ -25,6 +25,7 @@ import { useCircle }    from '../hooks/useCircle'
 import { useDefi }      from '../hooks/useDefi'
 import { supabase }     from '../core/supabaseClient'
 import { SoutienMensuel } from '../components/SoutienMensuel'
+import { VideoPresentation } from '../components/VideoPresentation'
 import { useTheme }     from '../hooks/useTheme'
 import { useAmbiance, ambianceAsset, useUnivers } from '../hooks/useAmbiance'
 import { SceneMaFleur } from '../components/CommunityGarden'
@@ -1497,9 +1498,11 @@ const GuidePanel = memo(function GuidePanel({ slides, curIdx, onNavigate, onClos
         { label: 'Faire un rituel rapidement',    done: false, slideId: 'jardin' },
       ]
   const doneCount = steps.filter(s => s.done).length
+  const [voirVideo, setVoirVideo] = useState(false)
 
   return (
     <>
+      {voirVideo && <VideoPresentation onClose={() => setVoirVideo(false)} />}
       <div style={{ position:'absolute', inset:0, background:'rgba(0,0,0,.32)', backdropFilter:'blur(4px)', zIndex:98 }} onClick={onClose} />
       <div style={{ position:'absolute', top:0, right:0, bottom:0, width:'min(360px,94vw)', background:'linear-gradient(170deg,#f4ece6,#ede5de)', borderLeft:'1px solid rgba(200,160,150,.25)', boxShadow:'-24px 0 60px rgba(0,0,0,.18)', display:'flex', flexDirection:'column', overflowY:'auto', zIndex:99 }}>
 
@@ -1509,6 +1512,22 @@ const GuidePanel = memo(function GuidePanel({ slides, curIdx, onNavigate, onClos
             <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:26, fontWeight:500, color:'#0d0905', lineHeight:1 }}>Guide & Repérage</div>
           </div>
           <button onClick={onClose} style={{ width:30, height:30, borderRadius:'50%', border:'1px solid rgba(200,160,150,.3)', background:'rgba(255,255,255,.6)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:14, color:'#0d0905', fontWeight:600, flexShrink:0 }}>✕</button>
+        </div>
+
+        {/* Présentation de l'appli en vidéo */}
+        <div style={{ padding:'14px 16px 0', flexShrink:0 }}>
+          <div onClick={() => setVoirVideo(true)} role="button" style={{
+            display:'flex', alignItems:'center', gap:12, padding:'12px 14px', borderRadius:14, cursor:'pointer',
+            background:'linear-gradient(135deg,#d89ab4 0%,#c07aa0 55%,#a8648c 100%)', color:'#fff',
+            boxShadow:'0 8px 22px rgba(168,100,140,.30)',
+          }}>
+            <div style={{ width:40, height:40, borderRadius:'50%', flexShrink:0, background:'rgba(255,255,255,.25)', border:'1px solid rgba(255,255,255,.55)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:15 }}>▶</div>
+            <div style={{ flex:1 }}>
+              <div style={{ fontSize:16, fontWeight:600, fontFamily:"'Jost',sans-serif" }}>L’appli en 1 minute</div>
+              <div style={{ fontSize:12.5, fontWeight:300, fontFamily:"'Jost',sans-serif", opacity:.92 }}>Les étapes en vidéo</div>
+            </div>
+            <span style={{ fontSize:18, opacity:.8 }}>›</span>
+          </div>
         </div>
 
         {/* Checklist — en haut */}
